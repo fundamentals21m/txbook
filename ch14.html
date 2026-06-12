@@ -44,14 +44,14 @@ document.addEventListener('DOMContentLoaded', function() {
 <body>
 <header class="site-header">
  <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
- <nav><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase" class="active">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase" class="active">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
 </header>
 <div class="content-wrap">
  <span class="chapter-label">Part V · Special Transactions</span>
  <span class="chapter-number">Chapter 14</span>
  <h1>The Coinbase Transaction</h1>
 <div class="epigraph">"The Times 03/Jan/2009 Chancellor on brink of second bailout for banks"<span class="source">—Genesis block coinbase</span></div>
-<p class="lettrine">Every transaction we have parsed so far has one thing in common: it <em>spends</em> existing bitcoin. Inputs reference previous outputs; signatures prove authorization; the chain of ownership extends backward, UTXO by UTXO, all the way to the moment each coin was created. But where does that chain begin? What transaction has no inputs to reference, no previous outputs to spend, no signatures to verify? sloppypar</p>
+<p class="lettrine">Every transaction we have parsed so far has one thing in common: it <em>spends</em> existing bitcoin. Inputs reference previous outputs; signatures prove authorization; the chain of ownership extends backward, UTXO by UTXO, all the way to the moment each coin was created. But where does that chain begin? What transaction has no inputs to reference, no previous outputs to spend, no signatures to verify?</p>
 <p>The answer is the <strong>coinbase transaction</strong>—the first transaction in every block. It is the only transaction type that creates new bitcoin. Its single "input" references nothing: the previous txid is 32 bytes of zeros, the previous vout is <code>0xFFFFFFFF</code>, and the scriptSig contains not a signature but arbitrary data chosen by the miner. Its outputs distribute the block <strong>subsidy</strong> (newly minted bitcoin) plus all <strong>transaction fees</strong> from the block's other transactions.</p>
 <p>Our specimen is the coinbase of block 840,000—the <strong>fourth halving block</strong>—where the subsidy dropped from 6.25 BTC to 3.125 BTC. On this historic day, the Runes protocol launched simultaneously, driving fees so high that the miner collected 37.63 BTC in fees on top of the 3.125 BTC subsidy—<strong>twelve times the subsidy</strong> in a single block.</p>
 <h2 id="the-specimen"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">14.1</span>The Specimen</h2>
@@ -83,7 +83,10 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>The coinbase scriptSig is the miner's canvas—up to 100 bytes of arbitrary data. Our specimen's 96-byte scriptSig contains three distinct components:</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">14.3.1</span>Block Height (<a href="https://bips.magicinternetmath.com/#/section/10" target="_blank" style="color:var(--bitcoin)" title="Study BIP 34 on Magic Internet Math">BIP 34</a>)</h3>
 <p>Since block 227,835 (March 2013), <a href="https://bips.magicinternetmath.com/#/section/10" target="_blank" style="color:var(--bitcoin)" title="Study BIP 34 on Magic Internet Math">BIP 34</a><sup class="footnote-ref"><a href="https://github.com/bitcoin/bips/blob/master/bip-0034.mediawiki" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="BIP 34, &quot;Block v2, Height in Coinbase,&quot; https://github.com/bitcoin/bips/blob/master/bip-0034.mediawiki.">†</a></sup> requires the coinbase scriptSig to begin with the block height encoded as a Script number:</p>
-<p><code>03</code>_push 3 bytes <code>40 d1 0c</code>_840,000 (LE)</p>
+<div style="display:flex;gap:2.2em;justify-content:center;align-items:flex-start;margin:1em 0;font-size:1.05em">
+  <div style="text-align:center"><code>03</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)">push 3 bytes</div></div>
+  <div style="text-align:center"><code>40 d1 0c</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)">840,000 (LE)</div></div>
+</div>
 <p>The first byte <code>03</code> is <code>OP_PUSHBYTES_3</code>, followed by the 3-byte little-endian encoding of 840,000: \[ \texttt{0x0cd140} = 12 \times 65{,}536 + 209 \times 256 + 64 = 840{,}000 \]</p>
 <p><a href="https://bips.magicinternetmath.com/#/section/10" target="_blank" style="color:var(--bitcoin)" title="Study BIP 34 on Magic Internet Math">BIP 34</a> was introduced to prevent <strong>duplicate txids</strong>. Before <a href="https://bips.magicinternetmath.com/#/section/10" target="_blank" style="color:var(--bitcoin)" title="Study BIP 34 on Magic Internet Math">BIP 34</a>, two coinbase transactions in different blocks could have identical content (same outputs, same scriptSig), producing the same txid. By forcing the block height into the scriptSig, every coinbase is guaranteed to be unique.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">14.3.2</span>Mining Pool Tag</h3>
@@ -119,9 +122,10 @@ document.addEventListener('DOMContentLoaded', function() {
 </table>
 <p>After 33 halvings (\(\approx\)2140), the subsidy reaches zero and miners are compensated entirely by transaction fees. The total supply asymptotically approaches 21 million BTC.</p>
 </div>
-<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">14.4.2</span>Output 1: RSK Merge-Mining (OP_RETURN)</h3>
+<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">14.4.2</span>Output 1: Pool OP_RETURN (RSK Merge-Mining in This Block)</h3>
 <p style="text-align:center"><code>OP_RETURN RSKBLOCK:<41-byte hash></code></p>
-<p>This OP_RETURN output commits to an RSK (Rootstock) sidechain block hash. Through <strong>merge-mining</strong>, the same proof-of-work that secures Bitcoin simultaneously secures the RSK network. The miner embeds the RSK block hash in the coinbase at no additional energy cost.</p>
+<p>This output is <strong>specific to block 840,000</strong>, not to coinbases in general. ViaBTC merge-mines the RSK (Rootstock) sidechain and uses this slot to commit to an RSK block hash. Through <strong>merge-mining</strong>, the same proof-of-work that secures Bitcoin simultaneously secures RSK at no additional energy cost.</p>
+<p>A different pool's coinbase may omit this output entirely, use it for a different sidechain (Namecoin, Elements), or carry an unrelated OP_RETURN convention (sponsor tag, protocol beacon). Of the three outputs in our specimen, only the SegWit witness commitment (§14.4.3) is structurally required by consensus — everything else in the scriptSig and extra OP_RETURN outputs is pool-chosen data.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">14.4.3</span>Output 2: SegWit Witness Commitment</h3>
 <p style="text-align:center"><code>OP_RETURN</code> <code>aa21a9ed</code> <code>&lt;32-byte hash&gt;</code></p>
 <p>The 4-byte magic prefix <code>aa21a9ed</code> identifies this as the <strong>SegWit witness commitment</strong> required by <a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>.<sup class="footnote-ref"><a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki#commitment-structure" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="BIP 141 requires the coinbase to contain a witness commitment if any transaction in the block has witness data. See https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki#commitment-structure.">†</a></sup> The 32-byte hash commits to the Merkle root of all witness data in the block:</p>
@@ -143,7 +147,21 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>This rule exists because blockchain reorganizations can invalidate coinbase transactions. If block 840,000 is orphaned (replaced by a competing block at the same height), its coinbase disappears—and any transactions spending it would become invalid. The 100-block wait provides a safety margin, making reorganizations that deep extremely unlikely.</p>
 <div class="box warning">
 <div class="box-title">Coinbase Maturity Is Enforced by Consensus</div>
-<p>Unlike RBF signaling or fee conventions, the 100-block maturity rule is a <strong>hard consensus rule</strong>. Any transaction attempting to spend a coinbase output with fewer than 100 confirmations will be rejected by every node on the network. This is one of the few cases where Bitcoin imposes an absolute timelock at the consensus level rather than through script opcodes.</p>
+<p>The 100-block maturity rule is a <strong>hard consensus rule</strong>, not a social convention like RBF signaling or fee policy. The rule is encoded in two short pieces of Bitcoin Core. First, the constant — defined in <code>src/consensus/consensus.h</code>:</p>
+<pre>/** Coinbase transaction outputs can only be spent after this
+ *  number of new blocks (network rule) */
+static const int COINBASE_MATURITY = 100;</pre>
+<p>Second, the enforcement — inside <code>Consensus::CheckTxInputs</code> in <code>src/consensus/tx_verify.cpp</code>, which runs on every transaction before it can be accepted into a block:</p>
+<pre>// If prev is coinbase, check that it's matured
+if (coin.IsCoinBase() &amp;&amp;
+    nSpendHeight - coin.nHeight &lt; COINBASE_MATURITY) {
+    return state.Invalid(
+        TxValidationResult::TX_PREMATURE_SPEND,
+        "bad-txns-premature-spend-of-coinbase",
+        strprintf("tried to spend coinbase at depth %d",
+                  nSpendHeight - coin.nHeight));
+}</pre>
+<p><code>coin.nHeight</code> is the height of the block that produced the coinbase; <code>nSpendHeight</code> is the height of the block that would spend it. If their difference is less than 100, <code>state.Invalid</code> rejects the transaction, and no spending transaction referencing that coinbase output can enter the mempool or a valid block. This is one of the few cases where Bitcoin imposes an absolute timelock at the consensus level rather than through script opcodes.</p>
 </div>
 <h2 id="weight-analysis"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">14.7</span>Weight Analysis</h2>
 <table>
@@ -169,7 +187,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </ul>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">14.8.1</span>Looking Ahead</h3>
 <p>The coinbase's OP_RETURN outputs hint at a larger story. Chapter 15 explores OP_RETURN as a general-purpose data embedding mechanism—from simple messages to the protocols that drive Ordinals, Runes, and on-chain attestations.</p>
-<p>*Exercises</p>
+<h2>Exercises</h2>
 <h3>Litmus (L)</h3>
 <ol>
 <li>What two values identify the coinbase's null input?</li>
@@ -201,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>The coinbase's OP_RETURN outputs carry data (RSK hash, witness commitment). Chapter 15 explores OP_RETURN in depth. What other protocols use OP_RETURN, and what data do they embed?</li>
 <li>How does the coinbase maturity rule interact with Lightning Network channel funding? Can a Lightning channel be opened with coinbase funds before 100 confirmations?</li>
 </ol>
-<p>*Solutions</p>
+<h2>Solutions</h2>
 <p><strong>L1.</strong> The null input has: (1) a previous txid of 32 zero bytes (<code>00…00</code>), and (2) a previous vout of <code>0xFFFFFFFF</code> (4,294,967,295). Together, these signal that the input is not referencing any existing UTXO but is a coinbase (new coin creation).</p>
 <p><strong>L2.</strong> <a href="https://bips.magicinternetmath.com/#/section/10" target="_blank" style="color:var(--bitcoin)" title="Study BIP 34 on Magic Internet Math">BIP 34</a> requires the coinbase scriptSig to begin with the block height encoded as a Script number (push opcode + little-endian bytes). This prevents duplicate coinbase txids: without the height, two blocks with identical reward structures could produce the same coinbase transaction content and thus the same txid.</p>
 <p><strong>L3.</strong> The SegWit witness commitment is a hash that binds all witness data in the block to the block header. It appears as an OP_RETURN output in the coinbase with the magic prefix <code>aa21a9ed</code> followed by a 32-byte hash: \(\text{SHA-256d}(\text{witness Merkle root} \| \text{coinbase nonce})\).</p>

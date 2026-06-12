@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appendix F: Consensus vs. Relay Policy — Every Byte Tells a Story</title>
+<meta name="description" content="The two rule sets that govern Bitcoin transactions — consensus (what's valid) vs. standardness (what your node will relay). Deep dive into IsStandardTx, with an in-browser standardness checker.">
+<meta property="og:title" content="Every Byte Tells a Story — Appendix F: Consensus vs. Relay Policy">
+<meta property="og:description" content="Consensus rules vs. standardness policy, with an interactive transaction-standardness checker.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://txbook.magicinternetmath.com/appF.html">
+<meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
+<meta property="og:site_name" content="Magic Internet Math">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Every Byte Tells a Story — Appendix F: Consensus vs. Relay Policy">
+<meta name="twitter:description" content="Consensus vs. standardness, with an interactive transaction-standardness checker.">
+<meta name="twitter:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+ function initKaTeX() {
+ if (typeof renderMathInElement === 'function') {
+ renderMathInElement(document.body, {
+ delimiters: [
+ {left: '\\(', right: '\\)', display: false},
+ {left: '\\[', right: '\\]', display: true}
+ ],
+ throwOnError: false
+ });
+ } else {
+ setTimeout(initKaTeX, 100);
+ }
+ }
+ initKaTeX();
+});
+</script>
+</head>
+<body>
+<header class="site-header">
+ <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+</header>
+<div class="content-wrap">
+ <span class="chapter-label">Appendices</span>
+ <span class="chapter-number">Appendix F</span>
+ <h1>Consensus vs. Relay Policy</h1>
+<div class="epigraph">"Policy is what my node does. Consensus is what the network enforces. They are very different things."<span class="source">—common refrain among Bitcoin Core contributors</span></div>
+<p class="lettrine">Bitcoin has two completely separate rule sets, enforced at two different layers. A transaction can be <strong>perfectly valid</strong> and still be refused by every node on the network — because validity and relayability are not the same question. This appendix draws the line between them precisely, walks through every check in Bitcoin Core's <code>IsStandardTx</code>, and provides an in-browser tool that tells you exactly which of those checks a given transaction would pass or fail.</p>
+
+<h2 id="two-rule-sets"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.1</span>The Two Rule Sets</h2>
+
+<p>Every Bitcoin node runs two filters on every transaction it sees:</p>
+
+<table>
+<tr><th>Filter</th><th>Question asked</th><th>Enforced by</th><th>Changing it requires…</th></tr>
+<tr><td><strong>Consensus</strong></td><td>Is this transaction <em>allowed in a valid block</em>?</td><td>Every full node, forever</td><td>A network-wide fork</td></tr>
+<tr><td><strong>Standardness (relay policy)</strong></td><td>Will <em>this</em> node relay it and accept it into its mempool?</td><td>Only nodes running that policy</td><td>Just a Bitcoin Core upgrade</td></tr>
+</table>
+
+<p>A transaction is <strong>valid</strong> if it passes consensus — the signatures verify, the inputs exist, the scripts execute to true, the weight fits, and all the BIP-defined rules hold. A transaction is <strong>standard</strong> if, in addition, it matches a narrower set of conservative patterns that Bitcoin Core considers safe to gossip across the p2p network.</p>
+
+<p>Every standard transaction is valid. Not every valid transaction is standard. A valid-but-non-standard transaction cannot propagate through the default p2p network, but <em>if a miner directly includes it in a block, every node will accept that block</em>. This asymmetry is the whole point.</p>
+
+<div class="box insight">
+<div class="box-title">A Concrete Example</div>
+<p>A bare multisig scriptPubKey with 20 keys (a 3-of-20 <code>OP_CHECKMULTISIG</code>) is perfectly valid under consensus — it just evaluates <code>OP_CHECKMULTISIG</code> in the normal way. But Bitcoin Core's <code>IsStandard</code> rejects bare multisig with <code>n &gt; 3</code>. If you try to broadcast it, every default-policy node will refuse to relay it. But if a miner constructs such an output in a block directly, no node will reject the block. The UTXO exists, it's spendable, and consensus has no objection.</p>
+</div>
+
+<p>Two directories in the Bitcoin Core source tree mirror this separation:</p>
+
+<ul>
+<li><code>src/consensus/</code> — rules that determine block validity. Changes here require a network-wide fork.</li>
+<li><code>src/policy/</code> — rules that determine what a node will relay and mempool. Changes here ship in any release and affect only nodes that adopt them.</li>
+</ul>
+
+<h2 id="consensus-rules"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.2</span>Consensus Rules</h2>
+
+<p>Consensus rules are the invariants that define Bitcoin itself. They govern what makes a block (and the transactions inside it) valid. A handful of the important ones:</p>
+
+<table>
+<tr><th>Rule</th><th>Value</th><th>Source</th></tr>
+<tr><td>Max block weight</td><td>4,000,000 WU</td><td><code>MAX_BLOCK_WEIGHT</code> in <code>consensus/consensus.h</code></td></tr>
+<tr><td>Max block sigops cost</td><td>80,000</td><td><code>MAX_BLOCK_SIGOPS_COST</code></td></tr>
+<tr><td>Coinbase maturity</td><td>100 blocks</td><td><code>COINBASE_MATURITY</code> (see §14.6)</td></tr>
+<tr><td>Subsidy schedule</td><td>halving every 210,000 blocks</td><td><code>GetBlockSubsidy</code> in <code>validation.cpp</code></td></tr>
+<tr><td>P2SH activation</td><td><a href="https://bips.magicinternetmath.com/#/section/9" target="_blank" style="color:var(--bitcoin)" title="Study BIP 16 on Magic Internet Math">BIP 16</a> / block 173,805</td><td><code>CheckInputScripts</code></td></tr>
+<tr><td>Block version ≥ 4 enforcement</td><td><a href="https://bips.magicinternetmath.com/#/section/11" target="_blank" style="color:var(--bitcoin)" title="Study BIP 65 on Magic Internet Math">BIP 65</a> (CLTV)</td><td>Versionbits deployment</td></tr>
+<tr><td>SegWit</td><td><a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>/<a href="https://bips.magicinternetmath.com/#/section/17" target="_blank" style="color:var(--bitcoin)" title="Study BIP 143 on Magic Internet Math">143</a>/<a href="https://bips.magicinternetmath.com/#/section/18" target="_blank" style="color:var(--bitcoin)" title="Study BIP 144 on Magic Internet Math">144</a></td><td>Activated Aug 2017</td></tr>
+<tr><td>Taproot</td><td><a href="https://bips.magicinternetmath.com/#/section/21" target="_blank" style="color:var(--bitcoin)" title="Study BIP 341 on Magic Internet Math">BIP 341</a>/<a href="https://bips.magicinternetmath.com/#/section/22" target="_blank" style="color:var(--bitcoin)" title="Study BIP 342 on Magic Internet Math">342</a></td><td>Activated Nov 2021</td></tr>
+</table>
+
+<p>The consensus filter is unforgiving: if a block violates any of these rules, every full node on the network rejects it — forever. Historical consensus changes have required either a <strong>soft fork</strong> (tightening of the rules, backward-compatible) or a <strong>hard fork</strong> (loosening or incompatible change, not backward-compatible). Soft forks are the only mechanism Bitcoin has used to add new features (SegWit, Taproot, CLTV, CSV) since the early days.</p>
+
+<h2 id="standardness"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.3</span>Standardness: What Nodes Will Relay</h2>
+
+<p>Standardness is a <strong>mempool policy</strong>. Every transaction a node receives over the p2p network is passed through <code>IsStandardTx</code> in <code>src/policy/policy.cpp</code>; failing transactions are dropped without being stored, relayed, or considered for inclusion in a block template.</p>
+
+<p>The full function, reproduced from Bitcoin Core master:</p>
+
+<pre>bool IsStandardTx(const CTransaction&amp; tx,
+                  const std::optional&lt;unsigned&gt;&amp; max_datacarrier_bytes,
+                  bool permit_bare_multisig,
+                  const CFeeRate&amp; dust_relay_fee,
+                  std::string&amp; reason)
+{
+    if (tx.version &gt; TX_MAX_STANDARD_VERSION ||
+        tx.version &lt; TX_MIN_STANDARD_VERSION) {
+        reason = "version";
+        return false;
+    }
+
+    // Extremely large transactions with lots of inputs can cost the network
+    // almost as much to process as they cost the sender in fees...
+    unsigned int sz = GetTransactionWeight(tx);
+    if (sz &gt; MAX_STANDARD_TX_WEIGHT) {
+        reason = "tx-size";
+        return false;
+    }
+
+    for (const CTxIn&amp; txin : tx.vin) {
+        if (txin.scriptSig.size() &gt; MAX_STANDARD_SCRIPTSIG_SIZE) {
+            reason = "scriptsig-size";
+            return false;
+        }
+        if (!txin.scriptSig.IsPushOnly()) {
+            reason = "scriptsig-not-pushonly";
+            return false;
+        }
+    }
+
+    unsigned int datacarrier_bytes_left = max_datacarrier_bytes.value_or(0);
+    TxoutType whichType;
+    for (const CTxOut&amp; txout : tx.vout) {
+        if (!::IsStandard(txout.scriptPubKey, whichType)) {
+            reason = "scriptpubkey";
+            return false;
+        }
+        if (whichType == TxoutType::NULL_DATA) {
+            unsigned int size = txout.scriptPubKey.size();
+            if (size &gt; datacarrier_bytes_left) {
+                reason = "datacarrier";
+                return false;
+            }
+            datacarrier_bytes_left -= size;
+        } else if ((whichType == TxoutType::MULTISIG) &amp;&amp; (!permit_bare_multisig)) {
+            reason = "bare-multisig";
+            return false;
+        }
+    }
+
+    // Only MAX_DUST_OUTPUTS_PER_TX dust is permitted (on otherwise valid ephemeral dust)
+    if (GetDust(tx, dust_relay_fee).size() &gt; MAX_DUST_OUTPUTS_PER_TX) {
+        reason = "dust";
+        return false;
+    }
+
+    return true;
+}</pre>
+
+<p>Every <code>reason</code> string corresponds to one of the standardness checks your node applies before it will gossip the transaction. The sections below walk through each category in turn.</p>
+
+<h3 id="std-version"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.3.1</span>Version (<code>reason = "version"</code>)</h3>
+
+<p>The transaction's version field must be between <code>TX_MIN_STANDARD_VERSION = 1</code> and <code>TX_MAX_STANDARD_VERSION = 3</code>. Versions 1 and 2 are the historical norm; version 3 is the TRUC (Topologically Restricted Until Confirmation) policy introduced to give Lightning-Network fee-bumping tighter guarantees. Consensus itself accepts any version from 1 up to \(2^{31} - 1\); only relay policy narrows the range.</p>
+
+<h3 id="std-weight"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.3.2</span>Weight (<code>reason = "tx-size"</code>)</h3>
+
+<p><code>MAX_STANDARD_TX_WEIGHT = 400,000</code> WU — exactly 10% of a block. Consensus allows a single transaction to fill 100% of a block (i.e., 4,000,000 WU), but relay policy caps each transaction at 400,000 WU to limit the damage a single adversarial transaction can do to the p2p network. If you want to broadcast a transaction above 400k WU, a miner must include it directly.</p>
+
+<h3 id="std-scriptsig"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.3.3</span>ScriptSig Constraints</h3>
+
+<p>Two checks on every input's scriptSig:</p>
+<ul>
+<li><code>scriptSig.size() ≤ MAX_STANDARD_SCRIPTSIG_SIZE = 1650</code> bytes. Derived from the worst-case of a 15-of-15 P2SH multisig. Consensus allows scriptSigs up to 10,000 bytes; policy caps at 1650.</li>
+<li><code>scriptSig.IsPushOnly()</code>. The scriptSig may only contain push opcodes — no arithmetic, no control flow, no anything else. The rationale, from the days before SegWit, was to prevent malleability and keep spending logic entirely in the scriptPubKey.</li>
+</ul>
+
+<h3 id="std-outputs"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.3.4</span>ScriptPubKey Type (<code>reason = "scriptpubkey"</code>)</h3>
+
+<p>Each output's scriptPubKey must classify as one of a fixed list of <code>TxoutType</code>s. Anything else — custom scripts, bare <code>OP_CHECKLOCKTIMEVERIFY</code> scripts, unclassified multi-op scripts — fails standardness. The allowed types:</p>
+
+<table>
+<tr><th>TxoutType</th><th>Pattern</th><th>Notes</th></tr>
+<tr><td><code>PUBKEY</code> (P2PK)</td><td>&lt;pubkey&gt; OP_CHECKSIG</td><td>Legacy; rarely used</td></tr>
+<tr><td><code>PUBKEYHASH</code> (P2PKH)</td><td>OP_DUP OP_HASH160 &lt;h160&gt; OP_EQUALVERIFY OP_CHECKSIG</td><td>Ch. 5</td></tr>
+<tr><td><code>SCRIPTHASH</code> (P2SH)</td><td>OP_HASH160 &lt;h160&gt; OP_EQUAL</td><td>Ch. 6 (<a href="https://bips.magicinternetmath.com/#/section/9" target="_blank" style="color:var(--bitcoin)" title="Study BIP 16 on Magic Internet Math">BIP 16</a>)</td></tr>
+<tr><td><code>WITNESS_V0_KEYHASH</code> (P2WPKH)</td><td>OP_0 &lt;h160&gt;</td><td>Ch. 9 (<a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>)</td></tr>
+<tr><td><code>WITNESS_V0_SCRIPTHASH</code> (P2WSH)</td><td>OP_0 &lt;h256&gt;</td><td>Ch. 10</td></tr>
+<tr><td><code>WITNESS_V1_TAPROOT</code> (P2TR)</td><td>OP_1 &lt;h256&gt;</td><td>Ch. 12 (<a href="https://bips.magicinternetmath.com/#/section/21" target="_blank" style="color:var(--bitcoin)" title="Study BIP 341 on Magic Internet Math">BIP 341</a>)</td></tr>
+<tr><td><code>MULTISIG</code> (bare)</td><td>OP_m &lt;k1&gt;..&lt;kn&gt; OP_n OP_CHECKMULTISIG</td><td>Only n ≤ 3 is standard</td></tr>
+<tr><td><code>NULL_DATA</code> (OP_RETURN)</td><td>OP_RETURN &lt;push&gt;</td><td>See §F.5</td></tr>
+</table>
+
+<p>The classification itself happens in <code>Solver()</code> (<code>src/script/solver.cpp</code>), which matches the scriptPubKey bytes against these known templates.</p>
+
+<h3 id="std-multisig"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.3.5</span>Bare Multisig (<code>reason = "bare-multisig"</code>)</h3>
+
+<p>Bare multisig (<code>MULTISIG</code>) outputs are standard only when <code>n ≤ 3</code>:</p>
+<pre>if (whichType == TxoutType::MULTISIG) {
+    unsigned char m = vSolutions.front()[0];
+    unsigned char n = vSolutions.back()[0];
+    // Support up to x-of-3 multisig txns as standard
+    if (n &lt; 1 || n &gt; 3) return false;
+    if (m &lt; 1 || m &gt; n) return false;
+}</pre>
+<p>Larger multisig setups (5-of-7, 3-of-5, etc.) should use <strong>P2SH</strong> or <strong>P2WSH</strong> to move the multisig script into a witness/redeem script, where the scriptPubKey is a constant-size hash. This keeps UTXO set entries small — a 1-of-15 bare multisig creates a scriptPubKey of 15×34 + 3 = 513 bytes, while the equivalent P2WSH scriptPubKey is always 34 bytes.</p>
+
+<h2 id="dust"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.4</span>Dust and Output Values</h2>
+
+<p>An output is <strong>dust</strong> if its value is less than the cost to spend it. Bitcoin Core computes the threshold dynamically, based on output type and the <code>dustRelayFee</code> (default 3,000 sat/kvB):</p>
+
+<pre>CAmount GetDustThreshold(const CTxOut&amp; txout, const CFeeRate&amp; dustRelayFeeIn)
+{
+    // A typical spendable non-segwit txout is 34 bytes big, and will
+    // need a CTxIn of at least 148 bytes to spend:
+    // so dust is a spendable txout less than
+    // 182 * dustRelayFee / 1000 (in satoshis).
+    // 546 satoshis at the default rate of 3000 sat/kvB.
+    // A typical spendable segwit P2WPKH txout is 31 bytes big, and will
+    // need a CTxIn of at least 67 bytes to spend:
+    // so dust is a spendable txout less than
+    // 98 * dustRelayFee / 1000 (in satoshis).
+    // 294 satoshis at the default rate of 3000 sat/kvB.
+    ...
+}</pre>
+
+<p>At the default fee rate, the common thresholds are:</p>
+
+<table>
+<tr><th>Output type</th><th>Dust threshold</th></tr>
+<tr><td>P2PKH, P2SH (legacy)</td><td>546 sats</td></tr>
+<tr><td>P2WPKH, P2WSH (SegWit v0)</td><td>294 sats</td></tr>
+<tr><td>P2TR (SegWit v1)</td><td>330 sats</td></tr>
+<tr><td>OP_RETURN</td><td>0 (always 0-value)</td></tr>
+</table>
+
+<p>Current policy permits <strong>at most one</strong> dust output per transaction (<code>MAX_DUST_OUTPUTS_PER_TX = 1</code>), and only when that dust is ephemeral (spent within the same package). The dust rule is a policy guardrail against UTXO-set bloat — every unspent output sits in node RAM forever, and an output worth fewer sats than it costs to spend is economically a permanent liability for the network.</p>
+
+<h2 id="op-return-policy"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.5</span>OP_RETURN: A Policy in Flux</h2>
+
+<p>OP_RETURN outputs have always been consensus-valid (see §15.2) — they simply become prunable from the UTXO set (§15.2 and appendix E). What's changed is the <em>size</em> Bitcoin Core is willing to relay.</p>
+
+<table>
+<tr><th>Version</th><th>Year</th><th>Default datacarrier limit</th></tr>
+<tr><td>0.9.0</td><td>2014</td><td>40 bytes</td></tr>
+<tr><td>0.11.0</td><td>2015</td><td>83 bytes (80 data + push header)</td></tr>
+<tr><td>30.0 master</td><td>current</td><td><code>MAX_STANDARD_TX_WEIGHT / 4 = 100,000</code> bytes</td></tr>
+</table>
+
+<p>In current Bitcoin Core master, the default carrier size is:</p>
+
+<pre>static const unsigned int MAX_OP_RETURN_RELAY =
+    MAX_STANDARD_TX_WEIGHT / WITNESS_SCALE_FACTOR;</pre>
+
+<p>This relaxation is one of the most controversial policy changes in recent memory. Proponents argue that the previous 83-byte limit was trivially circumvented (ordinals, witness embedding) and served only to push data into worse locations. Opponents argue that any increase invites more "spam" on-chain. Notably, <em>neither side is arguing about consensus</em> — the debate is entirely about relay policy, which every node operator can override locally with <code>-datacarriersize</code>.</p>
+
+<p>This is the standardness paradigm in miniature: the consensus rules haven't changed (they haven't needed to), but the social question of "what do we relay" is fought out release by release.</p>
+
+<h2 id="checker"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.6</span>Interactive: Would This Transaction Relay?</h2>
+
+<p>The tool below runs the same sequence of checks that <code>IsStandardTx</code> performs — in your browser, against whatever raw transaction hex you paste. It reports every pass and fail with the exact <code>reason</code> string Bitcoin Core would emit. Try pasting our Chapter 1 specimen (the 275-byte Block 170 P2PK spend), or any transaction from mempool.space's "raw hex" view.</p>
+
+<div class="box" style="border:1px solid var(--warm-gray,#807669);padding:1em;margin:1em 0">
+  <div class="box-title" style="font-weight:600;margin-bottom:0.6em">Standardness Checker</div>
+
+  <p style="font-size:0.9em;margin-bottom:0.3em">Paste a raw transaction (hex):</p>
+  <textarea id="tx-hex" style="width:100%;height:7em;font-family:ui-monospace,Menlo,monospace;font-size:0.8em;padding:0.5em;border:1px solid var(--warm-gray,#807669);border-radius:4px;resize:vertical" placeholder="0100000001c997a5e56e104102fa209c6a852dd90660a20b2d9c352423edce25857fcd3704000000004847304402204e45e16932b8af514961a1d3a1a25fdf3f4f7732e9d624c6c61548ab5fb8cd410220181522ec8eca07de4860a4acdd12909d831cc56cbbac4622082221a8768d1d0901ffffffff0200ca9a3b00000000434104ae1a62fe09c5f51b13905f07f06b99a2f7159b2225f374cd378d71302fa28414e7aab37397f554a7df5f142c21c1b7303b8a0626f1baded5c72a704f7e6cd84cac00286bee0000000043410411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3ac00000000"></textarea>
+
+  <div style="display:flex;gap:0.5em;margin:0.5em 0">
+    <button id="check-btn" style="padding:0.4em 1em;font-weight:600">Check</button>
+    <button id="load-ch1-btn" style="padding:0.4em 1em">Load Ch. 1 specimen</button>
+    <button id="clear-btn" style="padding:0.4em 1em">Clear</button>
+  </div>
+
+  <div id="check-output" style="font-family:ui-monospace,Menlo,monospace;font-size:0.82em;min-height:6em;padding:0.7em;background:rgba(0,0,0,0.05);border-radius:4px;white-space:pre-wrap;line-height:1.45">Paste a hex transaction and click Check.</div>
+</div>
+
+<script>
+(function(){
+  // ——— Hex helpers ———
+  function hexToBytes(h){
+    h = h.replace(/\s+/g,'').toLowerCase();
+    if (!/^[0-9a-f]*$/.test(h) || h.length%2) throw new Error('invalid hex');
+    const b = new Uint8Array(h.length/2);
+    for (let i=0;i<b.length;i++) b[i] = parseInt(h.substr(i*2,2),16);
+    return b;
+  }
+  function toHex(b){ let s=''; for (const x of b) s += x.toString(16).padStart(2,'0'); return s; }
+
+  // ——— Byte reader with running position ———
+  function Reader(bytes){
+    let p = 0;
+    return {
+      pos: () => p,
+      remaining: () => bytes.length - p,
+      readN: (n) => { if (p+n > bytes.length) throw new Error('truncated'); const s = bytes.slice(p,p+n); p += n; return s; },
+      readU32LE: () => {
+        const b = bytes; const v = b[p] | (b[p+1]<<8) | (b[p+2]<<16) | (b[p+3]<<24);
+        p += 4; return v >>> 0;
+      },
+      readI32LE: () => {
+        const b = bytes; const v = b[p] | (b[p+1]<<8) | (b[p+2]<<16) | (b[p+3]<<24);
+        p += 4; return v | 0;
+      },
+      readU64LE: () => {
+        const lo = BigInt(bytes[p] | (bytes[p+1]<<8) | (bytes[p+2]<<16) | (bytes[p+3]<<24)>>>0);
+        const hi = BigInt(bytes[p+4] | (bytes[p+5]<<8) | (bytes[p+6]<<16) | (bytes[p+7]<<24)>>>0);
+        p += 8;
+        return (hi << 32n) | (lo & 0xffffffffn);
+      },
+      readVarInt: () => {
+        const b = bytes;
+        const first = b[p++];
+        if (first < 0xfd) return BigInt(first);
+        if (first === 0xfd) { const v = b[p] | (b[p+1]<<8); p += 2; return BigInt(v); }
+        if (first === 0xfe) { const v = (b[p] | (b[p+1]<<8) | (b[p+2]<<16) | (b[p+3]<<24))>>>0; p += 4; return BigInt(v); }
+        // 0xff: 8 bytes
+        const lo = BigInt((b[p] | (b[p+1]<<8) | (b[p+2]<<16) | (b[p+3]<<24))>>>0);
+        const hi = BigInt((b[p+4] | (b[p+5]<<8) | (b[p+6]<<16) | (b[p+7]<<24))>>>0);
+        p += 8;
+        return (hi << 32n) | (lo & 0xffffffffn);
+      },
+      peek: () => bytes[p]
+    };
+  }
+
+  // ——— Transaction parser (legacy + SegWit) ———
+  function parseTx(bytes){
+    const r = Reader(bytes);
+    const tx = { version: 0, hasWitness: false, vin: [], vout: [], locktime: 0, baseSize: 0, totalSize: bytes.length };
+    tx.version = r.readI32LE();
+    let hasWitness = false;
+    if (r.peek() === 0x00 && bytes[r.pos()+1] === 0x01) {
+      hasWitness = true;
+      r.readN(2); // marker + flag
+    }
+    const vinCount = Number(r.readVarInt());
+    for (let i=0;i<vinCount;i++){
+      const prevTxid = r.readN(32);
+      const prevVout = r.readU32LE();
+      const scriptSigLen = Number(r.readVarInt());
+      const scriptSig = r.readN(scriptSigLen);
+      const sequence = r.readU32LE();
+      tx.vin.push({ prevTxid, prevVout, scriptSig, sequence, witness: [] });
+    }
+    const voutCount = Number(r.readVarInt());
+    for (let i=0;i<voutCount;i++){
+      const value = r.readU64LE();
+      const spkLen = Number(r.readVarInt());
+      const scriptPubKey = r.readN(spkLen);
+      tx.vout.push({ value, scriptPubKey });
+    }
+    if (hasWitness){
+      for (const txin of tx.vin){
+        const wCount = Number(r.readVarInt());
+        for (let i=0;i<wCount;i++){
+          const itemLen = Number(r.readVarInt());
+          txin.witness.push(r.readN(itemLen));
+        }
+      }
+      tx.hasWitness = true;
+    }
+    tx.locktime = r.readU32LE();
+    if (r.remaining() !== 0) throw new Error(`extra ${r.remaining()} bytes after locktime`);
+
+    // Compute base size (without marker/flag/witness) by re-serializing in legacy form
+    tx.baseSize = serializeLegacy(tx).length;
+    // Weight per BIP 141: weight = baseSize*3 + totalSize
+    tx.weight = tx.baseSize * 3 + tx.totalSize;
+    return tx;
+  }
+
+  function writeVarInt(arr, n){
+    if (n < 0xfd) arr.push(n);
+    else if (n <= 0xffff) { arr.push(0xfd, n & 0xff, (n>>>8) & 0xff); }
+    else if (n <= 0xffffffff) { arr.push(0xfe, n & 0xff, (n>>>8) & 0xff, (n>>>16) & 0xff, (n>>>24) & 0xff); }
+    else { throw new Error('varint > u32 not supported here'); }
+  }
+  function writeU32LE(arr, n){ arr.push(n & 0xff, (n>>>8) & 0xff, (n>>>16) & 0xff, (n>>>24) & 0xff); }
+  function writeU64LE(arr, big){
+    const lo = Number(big & 0xffffffffn);
+    const hi = Number((big >> 32n) & 0xffffffffn);
+    writeU32LE(arr, lo >>> 0);
+    writeU32LE(arr, hi >>> 0);
+  }
+  function serializeLegacy(tx){
+    const a = [];
+    writeU32LE(a, tx.version >>> 0);
+    writeVarInt(a, tx.vin.length);
+    for (const i of tx.vin){
+      for (const b of i.prevTxid) a.push(b);
+      writeU32LE(a, i.prevVout >>> 0);
+      writeVarInt(a, i.scriptSig.length);
+      for (const b of i.scriptSig) a.push(b);
+      writeU32LE(a, i.sequence >>> 0);
+    }
+    writeVarInt(a, tx.vout.length);
+    for (const o of tx.vout){
+      writeU64LE(a, o.value);
+      writeVarInt(a, o.scriptPubKey.length);
+      for (const b of o.scriptPubKey) a.push(b);
+    }
+    writeU32LE(a, tx.locktime >>> 0);
+    return new Uint8Array(a);
+  }
+
+  // ——— scriptPubKey classification ———
+  const TXO = {
+    NONSTANDARD: 'NONSTANDARD',
+    PUBKEY:      'PUBKEY',
+    PUBKEYHASH:  'PUBKEYHASH',
+    SCRIPTHASH:  'SCRIPTHASH',
+    WITNESS_V0_KEYHASH:    'WITNESS_V0_KEYHASH',
+    WITNESS_V0_SCRIPTHASH: 'WITNESS_V0_SCRIPTHASH',
+    WITNESS_V1_TAPROOT:    'WITNESS_V1_TAPROOT',
+    WITNESS_UNKNOWN:       'WITNESS_UNKNOWN',
+    MULTISIG:  'MULTISIG',
+    NULL_DATA: 'NULL_DATA'
+  };
+  function classifyScript(spk){
+    const s = spk;
+    const n = s.length;
+    // P2PK: <pubkey> OP_CHECKSIG  — pubkey is 33 or 65 bytes
+    if ((n === 35 && s[0] === 33 && s[34] === 0xac) ||
+        (n === 67 && s[0] === 65 && s[66] === 0xac)) return { type: TXO.PUBKEY };
+    // P2PKH: OP_DUP OP_HASH160 <20> OP_EQUALVERIFY OP_CHECKSIG
+    if (n === 25 && s[0] === 0x76 && s[1] === 0xa9 && s[2] === 0x14 && s[23] === 0x88 && s[24] === 0xac) return { type: TXO.PUBKEYHASH };
+    // P2SH: OP_HASH160 <20> OP_EQUAL
+    if (n === 23 && s[0] === 0xa9 && s[1] === 0x14 && s[22] === 0x87) return { type: TXO.SCRIPTHASH };
+    // P2WPKH: OP_0 <20>
+    if (n === 22 && s[0] === 0x00 && s[1] === 0x14) return { type: TXO.WITNESS_V0_KEYHASH };
+    // P2WSH: OP_0 <32>
+    if (n === 34 && s[0] === 0x00 && s[1] === 0x20) return { type: TXO.WITNESS_V0_SCRIPTHASH };
+    // P2TR: OP_1 <32>
+    if (n === 34 && s[0] === 0x51 && s[1] === 0x20) return { type: TXO.WITNESS_V1_TAPROOT };
+    // OP_RETURN (NULL_DATA): 0x6a followed by push data
+    if (n >= 1 && s[0] === 0x6a){
+      // Rough data-size extraction — the "size" check below uses the entire scriptPubKey size
+      return { type: TXO.NULL_DATA, dataSize: n };
+    }
+    // Bare multisig: OP_m <k1..kn> OP_n OP_CHECKMULTISIG
+    if (n >= 1 && s[n-1] === 0xae){  // OP_CHECKMULTISIG
+      const mOp = s[0];
+      const nOp = s[n-2];
+      // OP_1..OP_16 are 0x51..0x60
+      if (mOp >= 0x51 && mOp <= 0x60 && nOp >= 0x51 && nOp <= 0x60){
+        const m = mOp - 0x50;
+        const nk = nOp - 0x50;
+        // Quick sanity: try to count pushed pubkeys between position 1 and n-2
+        let pos = 1;
+        let keyCount = 0;
+        while (pos < n - 2){
+          const len = s[pos];
+          if (len !== 33 && len !== 65) return { type: TXO.NONSTANDARD };
+          pos += 1 + len;
+          keyCount++;
+        }
+        if (pos !== n - 2 || keyCount !== nk) return { type: TXO.NONSTANDARD };
+        return { type: TXO.MULTISIG, m, n: nk };
+      }
+    }
+    // Witness unknown: version 1 .. 16 (OP_1..OP_16) then 2..40 bytes push
+    if (n >= 4 && n <= 42 && s[1] === (n - 2) && ((s[0] === 0x00) || (s[0] >= 0x51 && s[0] <= 0x60))){
+      return { type: TXO.WITNESS_UNKNOWN };
+    }
+    return { type: TXO.NONSTANDARD };
+  }
+
+  function isPushOnly(script){
+    let p = 0;
+    while (p < script.length){
+      const op = script[p++];
+      if (op <= 0x4b){ // direct push
+        if (p + op > script.length) return false;
+        p += op;
+      } else if (op === 0x4c){ // OP_PUSHDATA1
+        if (p >= script.length) return false;
+        const l = script[p++]; if (p + l > script.length) return false; p += l;
+      } else if (op === 0x4d){ // OP_PUSHDATA2
+        if (p + 2 > script.length) return false;
+        const l = script[p] | (script[p+1]<<8); p += 2; if (p + l > script.length) return false; p += l;
+      } else if (op === 0x4e){ // OP_PUSHDATA4
+        if (p + 4 > script.length) return false;
+        const l = (script[p] | (script[p+1]<<8) | (script[p+2]<<16) | (script[p+3]<<24)) >>> 0;
+        p += 4; if (p + l > script.length) return false; p += l;
+      } else if (op === 0x4f || (op >= 0x51 && op <= 0x60)){
+        // OP_1NEGATE, OP_1..OP_16 — push-only
+        continue;
+      } else {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // ——— Dust threshold (simplified: default 3000 sat/kvB) ———
+  // Per Bitcoin Core: dust = 3 * (output serialized size + per-type spend-input overhead) sats
+  function dustThreshold(outType, scriptPubKeySize){
+    // value(8B) + varint(len) + spk_bytes
+    const outSerSize = 8 + 1 + scriptPubKeySize;
+    // Per-type input-spending estimate, per Bitcoin Core's GetDustThreshold
+    let spendIn;
+    if (outType === TXO.WITNESS_V0_KEYHASH) spendIn = 67;
+    else if (outType === TXO.WITNESS_V0_SCRIPTHASH) spendIn = 67;
+    else if (outType === TXO.WITNESS_V1_TAPROOT) spendIn = 57; // simplified
+    else spendIn = 148; // legacy
+    // 3000 sat/kvB * (outSize + spendIn) / 1000 = 3 * (outSize + spendIn)
+    return 3 * (outSerSize + spendIn);
+  }
+
+  // ——— Run the full standardness suite ———
+  function check(tx){
+    const results = [];
+    const MAX_STANDARD_TX_WEIGHT = 400000;
+    const MAX_STANDARD_SCRIPTSIG_SIZE = 1650;
+    const TX_MIN = 1, TX_MAX = 3;
+    const MAX_OP_RETURN_RELAY = 100000; // Bitcoin Core master default
+    const MAX_DUST_OUTPUTS_PER_TX = 1;
+
+    // 1 version
+    const versionOK = tx.version >= TX_MIN && tx.version <= TX_MAX;
+    results.push({ ok: versionOK, name: 'version', note: `tx.version = ${tx.version} (standard range: ${TX_MIN}..${TX_MAX})` });
+
+    // 2 weight
+    const weightOK = tx.weight <= MAX_STANDARD_TX_WEIGHT;
+    results.push({ ok: weightOK, name: 'tx-size',
+      note: `weight = ${tx.weight.toLocaleString()} WU (≤ ${MAX_STANDARD_TX_WEIGHT.toLocaleString()} WU); base=${tx.baseSize} B, total=${tx.totalSize} B` });
+
+    // 3 per-input scriptSig size and push-only
+    let scriptsigSizeOK = true, pushOnlyOK = true;
+    let sizeDetail = [], pushDetail = [];
+    tx.vin.forEach((vin, i) => {
+      if (vin.scriptSig.length > MAX_STANDARD_SCRIPTSIG_SIZE){
+        scriptsigSizeOK = false;
+        sizeDetail.push(`input #${i}: scriptSig = ${vin.scriptSig.length} B (> ${MAX_STANDARD_SCRIPTSIG_SIZE})`);
+      } else {
+        sizeDetail.push(`input #${i}: scriptSig = ${vin.scriptSig.length} B`);
+      }
+      if (!isPushOnly(vin.scriptSig)){
+        pushOnlyOK = false;
+        pushDetail.push(`input #${i}: scriptSig contains non-push opcodes`);
+      } else {
+        pushDetail.push(`input #${i}: scriptSig is push-only`);
+      }
+    });
+    results.push({ ok: scriptsigSizeOK, name: 'scriptsig-size', note: sizeDetail.join('; ') });
+    results.push({ ok: pushOnlyOK,      name: 'scriptsig-not-pushonly', note: pushDetail.join('; ') });
+
+    // 4, 5 per-output type, OP_RETURN datacarrier, bare multisig
+    let spkOK = true, spkDetail = [];
+    let datacarrierBytesLeft = MAX_OP_RETURN_RELAY;
+    let datacarrierOK = true, dcDetail = [];
+    let bareMultisigOK = true, bmDetail = [];
+    tx.vout.forEach((vout, i) => {
+      const c = classifyScript(vout.scriptPubKey);
+      let line = `output #${i}: ${c.type}`;
+      if (c.type === TXO.MULTISIG) line += ` (${c.m}-of-${c.n})`;
+      if (c.type === TXO.NONSTANDARD){ spkOK = false; }
+      line += ` [${vout.scriptPubKey.length} B spk, ${vout.value.toString()} sats]`;
+      spkDetail.push(line);
+
+      if (c.type === TXO.NULL_DATA){
+        const sz = vout.scriptPubKey.length;
+        if (sz > datacarrierBytesLeft){
+          datacarrierOK = false;
+          dcDetail.push(`output #${i}: OP_RETURN size ${sz} B exceeds remaining budget ${datacarrierBytesLeft} B`);
+        } else {
+          dcDetail.push(`output #${i}: OP_RETURN size ${sz} B (budget remaining: ${datacarrierBytesLeft} → ${datacarrierBytesLeft-sz})`);
+          datacarrierBytesLeft -= sz;
+        }
+      }
+      if (c.type === TXO.MULTISIG){
+        bmDetail.push(`output #${i}: bare multisig ${c.m}-of-${c.n}`);
+        // n ≤ 3 required by IsStandard; DEFAULT_PERMIT_BAREMULTISIG = true so policy accepts ≤3
+        if (c.n > 3){ bareMultisigOK = false; bmDetail[bmDetail.length-1] += ' — n > 3 rejected by IsStandard'; }
+      }
+    });
+    results.push({ ok: spkOK, name: 'scriptpubkey', note: spkDetail.join('\n  ') });
+    results.push({ ok: datacarrierOK, name: 'datacarrier',
+      note: dcDetail.length ? dcDetail.join('\n  ') : 'no OP_RETURN outputs' });
+    results.push({ ok: bareMultisigOK, name: 'bare-multisig',
+      note: bmDetail.length ? bmDetail.join('\n  ') : 'no bare multisig outputs' });
+
+    // 6 dust — at most MAX_DUST_OUTPUTS_PER_TX outputs below threshold
+    let dustCount = 0;
+    let dustDetail = [];
+    tx.vout.forEach((vout, i) => {
+      const c = classifyScript(vout.scriptPubKey);
+      if (c.type === TXO.NULL_DATA) return; // Unspendable — no dust check
+      const thr = dustThreshold(c.type, vout.scriptPubKey.length);
+      if (vout.value < BigInt(thr)){
+        dustCount++;
+        dustDetail.push(`output #${i} (${c.type}): ${vout.value} sats < ${thr} sats threshold`);
+      }
+    });
+    const dustOK = dustCount <= MAX_DUST_OUTPUTS_PER_TX;
+    results.push({ ok: dustOK, name: 'dust',
+      note: dustDetail.length ? `${dustCount} dust output(s) ${dustOK ? '(within ephemeral limit of 1)' : '(exceeds limit of 1)'}:\n  ${dustDetail.join('\n  ')}` : 'no outputs below dust threshold' });
+
+    return results;
+  }
+
+  // ——— Output formatter ———
+  function format(tx, results){
+    const lines = [];
+    lines.push(`parsed: version=${tx.version}, ${tx.vin.length} input(s), ${tx.vout.length} output(s), ${tx.hasWitness ? 'SegWit' : 'legacy'}, locktime=${tx.locktime}`);
+    lines.push(`weight=${tx.weight.toLocaleString()} WU (base=${tx.baseSize}, total=${tx.totalSize}), vsize=${Math.ceil(tx.weight/4)}`);
+    lines.push('');
+    const allPass = results.every(r => r.ok);
+    lines.push(allPass ? '=== STANDARD — this transaction would relay under default policy ===' : '=== NON-STANDARD — would be rejected by default relay policy ===');
+    lines.push('');
+    for (const r of results){
+      const mark = r.ok ? '✓' : '✗';
+      lines.push(`${mark} ${r.name.padEnd(24)} ${r.ok ? 'OK' : 'FAIL'}`);
+      if (r.note) lines.push(`  ${r.note}`);
+    }
+    return lines.join('\n');
+  }
+
+  // ——— UI wiring ———
+  const txHex   = document.getElementById('tx-hex');
+  const btnChk  = document.getElementById('check-btn');
+  const btnCh1  = document.getElementById('load-ch1-btn');
+  const btnClr  = document.getElementById('clear-btn');
+  const out     = document.getElementById('check-output');
+
+  const CH1_HEX = '0100000001c997a5e56e104102fa209c6a852dd90660a20b2d9c352423edce25857fcd3704000000004847304402204e45e16932b8af514961a1d3a1a25fdf3f4f7732e9d624c6c61548ab5fb8cd410220181522ec8eca07de4860a4acdd12909d831cc56cbbac4622082221a8768d1d0901ffffffff0200ca9a3b00000000434104ae1a62fe09c5f51b13905f07f06b99a2f7159b2225f374cd378d71302fa28414e7aab37397f554a7df5f142c21c1b7303b8a0626f1baded5c72a704f7e6cd84cac00286bee0000000043410411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3ac00000000';
+
+  btnCh1.addEventListener('click', () => { txHex.value = CH1_HEX; });
+  btnClr.addEventListener('click', () => { txHex.value = ''; out.textContent = 'Paste a hex transaction and click Check.'; });
+
+  btnChk.addEventListener('click', () => {
+    const hex = txHex.value.trim();
+    if (!hex){ out.textContent = 'No hex provided.'; return; }
+    let tx;
+    try {
+      const bytes = hexToBytes(hex);
+      tx = parseTx(bytes);
+    } catch (e){
+      out.textContent = `parse error: ${e.message}`;
+      return;
+    }
+    try {
+      const results = check(tx);
+      out.textContent = format(tx, results);
+    } catch (e){
+      out.textContent = `check error: ${e.message}`;
+    }
+  });
+})();
+</script>
+
+<div class="box insight" style="margin-top:1em">
+<div class="box-title">What the Checker Captures (and What It Doesn't)</div>
+<p>This tool implements the main <code>IsStandardTx</code> checks: version, weight, scriptSig size and push-only, scriptPubKey classification, OP_RETURN data carrier, bare-multisig limits, and dust thresholds. It does <strong>not</strong> evaluate the full set of Bitcoin Core checks — missing are: mempool sigops cost (<code>MAX_STANDARD_TX_SIGOPS_COST</code>), non-mandatory script-verification flags (CLEANSTACK, MINIMALDATA, LOW_S), ancestor/descendant package limits, minimum feerate, and Taproot-specific witness constraints. A transaction that passes here is <em>likely</em> standard, not certified standard — the authoritative verdict comes from running it against a real <code>bitcoind</code> with <code>testmempoolaccept</code>.</p>
+</div>
+
+<h2 id="escape-hatches"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.7</span>The Escape Hatches</h2>
+
+<p>A non-standard transaction cannot enter the public mempool, but it can still reach a block. Several pathways exist:</p>
+
+<ul>
+<li><strong>Direct-to-miner submission.</strong> Mining pools run submission APIs (Slush Pool's "custom transactions," ViaBTC's Transaction Accelerator, Marathon's Slipstream, F2Pool's PriorityHash). Transactions submitted this way skip the p2p network entirely — the pool constructs its block template with the transaction directly included, and the block propagates as usual.</li>
+<li><strong>Out-of-band relay via side channels.</strong> Protocols that need non-standard patterns (complex covenants, experimental opcodes, certain Lightning-related constructs) have developed ad-hoc peer-to-peer networks that bypass the main p2p relay and feed transactions directly to cooperating miners.</li>
+<li><strong>Patched node software.</strong> A miner running a Bitcoin Core fork with relaxed standardness (or set <code>-permitbaremultisig=1</code>, <code>-datacarriersize=N</code>, etc.) will accept and mine transactions the default-policy majority rejects. Consensus is not touched; only the miner's own policy is.</li>
+</ul>
+
+<p>These escape hatches are why the OP_RETURN debate is mostly symbolic: a datacarrier limit is relaxed in one release, but even before the relaxation, anyone willing to pay a miner directly could already embed data by other means. Policy is a default, not a gate.</p>
+
+<h2 id="history"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.8</span>Historical Evolution</h2>
+
+<p>Relay policy is always in motion. Selected milestones:</p>
+
+<table>
+<tr><th>Year</th><th>Change</th><th>Effect</th></tr>
+<tr><td>2014</td><td>OP_RETURN made standard (<a href="https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-0.9.0.md#op_return-and-data-in-the-block-chain" target="_blank" style="color:var(--bitcoin)" title="Bitcoin Core 0.9.0 release notes on GitHub">Core 0.9.0</a>)</td><td>Prunable data channel (40 B)</td></tr>
+<tr><td>2015</td><td>OP_RETURN limit raised to 83 B</td><td>More room for anchor-style protocols</td></tr>
+<tr><td>2016</td><td>SegWit v0 standardness (deployed with <a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>)</td><td>Pre-activation relay for P2WPKH/P2WSH</td></tr>
+<tr><td>2018</td><td>Full RBF signal enforcement</td><td>Fee-bumping clarity</td></tr>
+<tr><td>2021</td><td>Taproot v1 standardness (with <a href="https://bips.magicinternetmath.com/#/section/21" target="_blank" style="color:var(--bitcoin)" title="Study BIP 341 on Magic Internet Math">BIP 341</a>/<a href="https://bips.magicinternetmath.com/#/section/22" target="_blank" style="color:var(--bitcoin)" title="Study BIP 342 on Magic Internet Math">342</a>)</td><td>Pre-activation relay for P2TR</td></tr>
+<tr><td>2024</td><td>TRUC (v3) transactions added</td><td>LN fee-bumping safety</td></tr>
+<tr><td>2024–2026</td><td>Package relay + ephemeral dust</td><td>Coordinated multi-tx submission</td></tr>
+<tr><td>2025</td><td>OP_RETURN datacarrier default relaxed to <code>MAX_STANDARD_TX_WEIGHT / 4</code></td><td>Policy-level concession to de facto on-chain data usage</td></tr>
+</table>
+
+<p>None of these changes touched consensus. They all shipped as default-policy adjustments in successive Bitcoin Core releases, and any node operator can override them with command-line flags.</p>
+
+<h2 id="why-matters"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.9</span>Why This Distinction Matters</h2>
+
+<p>Three consequences follow from the consensus-vs-policy split:</p>
+
+<ol>
+<li><strong>A standardness tightening is <em>not</em> a soft fork.</strong> When Core stops relaying bare multisig with n = 3, nothing changes at the consensus layer — miners can still include such outputs in blocks, and nodes accept those blocks. A soft fork requires adding new <em>consensus</em> rules that reject previously-valid blocks, not just refusing to relay some transactions.</li>
+<li><strong>Policy changes do not require coordination.</strong> A miner who relaxes their local policy mines non-standard transactions alone — no network-wide signaling or majority is required. Conversely, a miner who tightens policy simply misses revenue the rest of the network happily collects.</li>
+<li><strong>Consensus is a floor, policy is a ceiling.</strong> Consensus defines the outer boundary of what is possible. Policy defines the inner boundary of what most nodes are willing to participate in. The gap between the two is where every interesting debate about Bitcoin's direction happens.</li>
+</ol>
+
+<h2 id="summary"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.10</span>What We Learned</h2>
+
+<ul>
+<li>Bitcoin has <strong>two rule sets</strong>: consensus (block validity) and standardness (mempool relay). They live in <code>src/consensus/</code> and <code>src/policy/</code> respectively.</li>
+<li><strong>Every standard transaction is valid; not every valid transaction is standard.</strong> The gap is where non-standard-but-consensus-valid transactions flow through escape hatches.</li>
+<li>Bitcoin Core's <code>IsStandardTx</code> runs a tight sequence of checks — version, weight, scriptSig constraints, scriptPubKey classification, datacarrier size, bare-multisig limits, and dust.</li>
+<li>Standard <code>TxoutType</code>s are limited to P2PK, P2PKH, P2SH, P2WPKH, P2WSH, P2TR, NULL_DATA, and MULTISIG with n ≤ 3.</li>
+<li>Dust is defined dynamically by <code>dustRelayFee</code>: an output worth less than it costs to spend is rejected by default (546 sats for legacy, 294 sats for SegWit v0, 330 sats for Taproot at 3,000 sat/kvB).</li>
+<li>OP_RETURN datacarrier size started at 40 bytes, grew to 83 bytes, and was most recently relaxed to effectively the full standard-tx size — all at the policy layer, without any consensus change.</li>
+<li>Tightening standardness is <strong>not</strong> a soft fork; loosening standardness is <strong>not</strong> a hard fork. The two questions live on entirely separate layers of the system.</li>
+</ul>
+
+ <div class="chapter-nav">
+ <a href="appE.html">← Previous</a>
+ <a href="appG.html">Next →</a>
+ </div>
+</div>
+<footer style="text-align:center;padding:2rem;color:var(--warm-gray);font-size:0.8rem;">
+ <em>Every Byte Tells a Story</em> · Imagined by Brian Hirschfield · Magic Internet Math Academy · 2026
+</footer>
+</body>
+</html>

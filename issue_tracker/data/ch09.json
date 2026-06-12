@@ -1,0 +1,46 @@
+{
+  "unit": "ch09",
+  "title": "Ch. 9: P2WPKH: Native SegWit",
+  "kind": "chapter",
+  "html_file": "ch09.html",
+  "latex_chapter": 9,
+  "latex_line_range": [
+    6187,
+    6668
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": "2026-04-17T20:51:40Z",
+  "audit_completed": "2026-04-17T20:52:38Z",
+  "auditor_agent": "agent-2",
+  "issues": [
+    {
+      "id": "ch09-001",
+      "location": "ch09.html line 143",
+      "category": "ux-a11y",
+      "dimension": "ux-deploy",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "Redundant BIP 143 link/citation in warning box",
+      "evidence": "Text says \"BIP 143 Digest, Not Legacy\" then immediately links BIP 143 three times in same sentence. Repetitive.",
+      "expected": "Link once or use em-reference without repeated hyperlinks",
+      "created": "2026-04-17T20:51:40Z",
+      "updated": "2026-04-17T21:50:01Z",
+      "fix": "Dedupe: removed 3 redundant BIP 143 links in the warning box; kept one plain-text mention, removed the chapter-8-subsection parenthetical.",
+      "fix_files": [
+        "ch09.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 1,
+    "verified": 0
+  }
+}

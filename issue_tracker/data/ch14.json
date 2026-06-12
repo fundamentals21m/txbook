@@ -1,0 +1,113 @@
+{
+  "unit": "ch14",
+  "title": "Ch. 14: The Coinbase Transaction",
+  "kind": "chapter",
+  "html_file": "ch14.html",
+  "latex_chapter": 13,
+  "latex_line_range": [
+    8999,
+    9410
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": "2026-04-17T20:51:50Z",
+  "audit_completed": "2026-04-17T20:52:38Z",
+  "auditor_agent": "agent-2",
+  "issues": [
+    {
+      "id": "ch14-001",
+      "location": "ch14.html line 54",
+      "category": "ux-a11y",
+      "dimension": "ux-deploy",
+      "severity": "high",
+      "format": "html",
+      "status": "fixed",
+      "description": "Text corruption/typo mid-paragraph",
+      "evidence": "Text reads: \"...chain of ownership extends backward, UTXO by UTXO, all the way to the moment each coin was created. But where does that chain begin? What transaction has no inputs to reference, no previous outputs to spend, no signatures to verify? sloppypar\" \u2014 nonsensical word \"sloppypar\" at end of sentence",
+      "expected": "Remove or correct the word \"sloppypar\" and complete the sentence",
+      "created": "2026-04-17T20:52:28Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "Removed leaked LaTeX command sloppypar from end of first paragraph.",
+      "fix_files": [
+        "ch14.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "LaTeX commands like \\sloppypar, \\noindent, \\par leak into HTML when the converter doesn't strip them. Grep the HTML output for backslash-prefixed identifiers; any match is a leak that the converter missed.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch14-002",
+      "location": "ch14.html / \u00a714.3.1",
+      "category": "ux-katex",
+      "dimension": "ux-deploy",
+      "severity": "high",
+      "format": "html",
+      "status": "verified",
+      "description": "LaTeX \\underbrace block fell through HTML conversion as literal underscored text: '03_push 3 bytes 40 d1 0c_840,000 (LE)' rendered with visible underscores instead of the stacked-label structure.",
+      "evidence": "<p><code>03</code>_push 3 bytes <code>40 d1 0c</code>_840,000 (LE)</p>",
+      "expected": "",
+      "created": "2026-04-25T11:32:51Z",
+      "updated": "2026-04-25T11:35:30Z",
+      "fix": "Replaced with flexbox layout that stacks each code block over its label, mirroring \\underbrace{}_{} structure. LaTeX source already correct.",
+      "fix_files": [
+        "txbook/ch14.html"
+      ],
+      "verified": true,
+      "verified_at": "2026-04-25T11:32:51Z",
+      "learning": "Markdown\u2192HTML converters drop \\underbrace into literal underscored prose; grep all chapters for this pattern when fixing one.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch14-003",
+      "location": "ch14.html / \u00a714.8",
+      "category": "ux-katex",
+      "dimension": "ux-deploy",
+      "severity": "med",
+      "format": "html",
+      "status": "verified",
+      "description": "Section markers '*Exercises' and '*Solutions' rendered as literal <p>*Exercises</p> instead of <h2>. Same pattern affects 7 other chapters (ch05\u201307, ch16\u201319) per session-time scan.",
+      "evidence": "<p>*Exercises</p>\n<p>*Solutions</p>",
+      "expected": "",
+      "created": "2026-04-25T11:32:51Z",
+      "updated": "2026-04-25T11:35:30Z",
+      "fix": "Converted both <p>* prefixed lines to <h2> in ch14. Other chapters flagged but left for a separate sweep.",
+      "fix_files": [
+        "txbook/ch14.html"
+      ],
+      "verified": true,
+      "verified_at": "2026-04-25T11:32:51Z",
+      "learning": "Conversion artifacts of \\section*{...} appear as <p>*Title</p>. Pattern present in ch05, ch06, ch07, ch16, ch17, ch18, ch19 \u2014 fix in batch when convenient.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch14-004",
+      "location": "ch14.html \u00a714.4.2 / LaTeX L9326",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "both",
+      "status": "verified",
+      "description": "Output 1 (RSK merge-mining OP_RETURN) framed as if it's a standard coinbase output. In reality it's specific to block 840,000 because ViaBTC merge-mines RSK; other pools may omit or repurpose this output entirely.",
+      "evidence": "Section header 'Output 1: RSK Merge-Mining (OP_RETURN)' + body asserting RSK semantics universally.",
+      "expected": "",
+      "created": "2026-04-25T11:32:51Z",
+      "updated": "2026-04-25T11:48:24Z",
+      "fix": "Retitled to 'Output 1: Pool OP_RETURN (RSK Merge-Mining in This Block)'. Opened body with 'specific to block 840,000, not coinbases in general.' Added paragraph noting other pools may omit or use different sidechain. Pair-edited LaTeX, rebuilt PDF (3-pass), deployed.",
+      "fix_files": [
+        "txbook/ch14.html",
+        "hermes/study-guides/drafts/bitcoin-transactions/bitcoin-transactions.tex"
+      ],
+      "verified": true,
+      "verified_at": "2026-04-25T11:32:51Z",
+      "learning": "When parsing specimens, separate 'universal to this transaction type' from 'specific to this miner/pool/era/block.' Pool-chosen OP_RETURN outputs are pool-chosen, not coinbase-mandatory. Watch for section headers that imply universality ('Output 1: RSK Merge-Mining') when the body is actually specimen-specific.",
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 1,
+    "verified": 3
+  }
+}

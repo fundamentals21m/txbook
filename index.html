@@ -4,18 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Every Byte Tells a Story — A Complete Guide to Bitcoin Transaction Anatomy</title>
-<meta name="description" content="Interactive guide to Bitcoin transaction anatomy. Parse real blockchain transactions byte by byte with hoverable hex, Script VM, and 10 interactive tools.">
+<meta name="description" content="Interactive guide to Bitcoin transaction anatomy. 20 chapters, 5 appendices, 23 interactive tools — parse real blockchain transactions byte by byte with hoverable hex, a Script VM, and an in-browser mining nonce grinder.">
 <meta property="og:title" content="Every Byte Tells a Story — Bitcoin Transaction Anatomy">
-<meta property="og:description" content="Interactive web book: parse real Bitcoin transactions byte by byte. 20 chapters, 13 real blockchain specimens, 10 interactive tools.">
+<meta property="og:description" content="Interactive web book: 20 chapters, 5 appendices, 23 interactive tools. Parse real Bitcoin transactions byte by byte.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://txbook.magicinternetmath.com">
 <meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Every Byte Tells a Story">
-<meta name="twitter:description" content="Interactive Bitcoin transaction anatomy guide with real blockchain specimens">
+<meta name="twitter:description" content="Interactive Bitcoin transaction anatomy guide — 20 chapters, 5 appendices, 23 interactive tools.">
 <meta name="twitter:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <meta property="og:site_name" content="Magic Internet Math">
 <link rel="canonical" href="https://txbook.magicinternetmath.com/">
+<link rel="icon" href="images/mim_logo.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
@@ -24,8 +25,15 @@
   .hero {
     background: var(--midnight);
     color: white;
-    padding: 4rem 2rem 3rem;
+    padding: 3rem 2rem 3rem;
     text-align: center;
+  }
+  .hero img.mim-logo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 4px 20px rgba(247,147,26,0.25);
   }
   .hero h1 {
     font-family: 'Cinzel', 'EB Garamond', serif;
@@ -57,9 +65,20 @@
     color: var(--bitcoin);
     font-family: 'Inter', sans-serif;
   }
+  .hero .stats {
+    margin-top: 1.3rem;
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    opacity: 0.85;
+  }
+  .hero .stats span strong { color: var(--bitcoin); font-size: 1.1rem; }
 
   .toc {
-    max-width: 700px;
+    max-width: 720px;
     margin: 2rem auto;
     padding: 0 1.5rem;
   }
@@ -101,39 +120,74 @@
   }
 
   .tools-section {
-    max-width: 700px;
+    max-width: 980px;
     margin: 3rem auto;
     padding: 0 1.5rem;
   }
+  .tools-section h2 {
+    text-align: center;
+    margin-bottom: 0.3rem;
+    font-family: 'Cinzel', serif;
+  }
+  .tools-section .tools-intro {
+    text-align: center;
+    color: var(--warm-gray);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .tools-group {
+    margin: 2rem 0 0.8rem;
+    font-family: 'Cinzel', serif;
+    font-size: 1.05rem;
+    color: var(--midnight);
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0.3rem;
+  }
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.8rem;
+  }
   .tool-card {
     display: flex;
-    gap: 1rem;
-    padding: 1rem;
+    gap: 0.9rem;
+    padding: 0.9rem;
     border: 1px solid var(--border);
     border-radius: 8px;
-    margin: 0.8rem 0;
     transition: all 0.2s;
     text-decoration: none;
     color: var(--text);
+    align-items: flex-start;
   }
   .tool-card:hover {
     border-color: var(--bitcoin);
     box-shadow: 0 2px 8px rgba(247,147,26,0.12);
     transform: translateY(-1px);
   }
-  .tool-icon { font-size: 2rem; }
-  .tool-info h3 { font-size: 1rem; color: var(--midnight); margin-bottom: 0.2rem; }
-  .tool-info p { font-size: 0.85rem; color: var(--warm-gray); margin: 0; }
+  .tool-icon { font-size: 1.7rem; line-height: 1; flex-shrink: 0; }
+  .tool-info h3 { font-size: 0.95rem; color: var(--midnight); margin: 0 0 0.25rem 0; }
+  .tool-info p { font-size: 0.8rem; color: var(--warm-gray); margin: 0; line-height: 1.4; }
 </style>
 </head>
 <body>
 
 <div class="hero">
+  <a href="https://magicinternetmath.com" title="Magic Internet Math Hub"><img src="images/mim_logo.png" alt="Magic Internet Math" class="mim-logo"></a>
   <h1>Every Byte Tells a Story</h1>
   <div class="subtitle">A Complete Guide to Bitcoin Transaction Anatomy</div>
   <div class="author">Imagined by Brian Hirschfield</div>
   <div class="author">Magic Internet Math Academy · 2026</div>
   <div class="badge">Web Edition — Interactive</div>
+  <div class="stats">
+    <span><strong>20</strong> chapters</span>
+    <span><strong>5</strong> appendices</span>
+    <span><strong>23</strong> tools</span>
+    <span><strong>13</strong> real specimens</span>
+  </div>
 </div>
 
 <div class="toc">
@@ -189,34 +243,147 @@
   <div class="toc-desc">Ordinal theory, the envelope protocol, commit/reveal, inscription #0.</div>
   <div class="toc-chapter"><span class="toc-num">20</span><span class="toc-title"><a href="ch20.html">Runes: Fungible Tokens</a></span></div>
   <div class="toc-desc">Runestones, LEB128, etching, minting, edicts, cenotaphs.</div>
+
+  <div class="toc-part">Appendices</div>
+  <div class="toc-chapter"><span class="toc-num">A</span><span class="toc-title"><a href="appA.html">Complete Opcode Reference</a></span></div>
+  <div class="toc-desc">Every Script opcode by functional category — hex, decimal, behavior, status.</div>
+  <div class="toc-chapter"><span class="toc-num">B</span><span class="toc-title"><a href="appB.html">Transaction Size Calculator</a></span></div>
+  <div class="toc-desc">Byte-level sizing for every standard input and output type; weight and vsize tables.</div>
+  <div class="toc-chapter"><span class="toc-num">C</span><span class="toc-title"><a href="appC.html">Hex Parsing Cheat Sheet</a></span></div>
+  <div class="toc-desc">Field-by-field lookup for reading any raw transaction hex at sight.</div>
+  <div class="toc-chapter"><span class="toc-num">D</span><span class="toc-title"><a href="appD.html">Rust Implementations</a></span></div>
+  <div class="toc-desc">Self-contained Rust code: parser, hasher, DER decoder, Script interpreter, weight calculator.</div>
+  <div class="toc-chapter"><span class="toc-num">E</span><span class="toc-title"><a href="appE.html">Mining a Block — From Mempool to Chain</a></span></div>
+  <div class="toc-desc">The eight-stage mining pipeline with an in-browser nonce grinder that hashes real 80-byte headers.</div>
+  <div class="toc-chapter"><span class="toc-num">F</span><span class="toc-title"><a href="appF.html">Consensus vs. Relay Policy</a></span></div>
+  <div class="toc-desc">The two rule sets, side by side. Every check in Bitcoin Core's <code>IsStandardTx</code>, with an in-browser standardness checker.</div>
+  <div class="toc-chapter"><span class="toc-num">G</span><span class="toc-title"><a href="appG.html">Selective Witness Pruning</a></span></div>
+  <div class="toc-desc">Why a node operator can't strip just inscription data — the C++ code, the on-disk byte layout, and the two architectures that could make it work.</div>
 </div>
 
 <div class="tools-section">
-  <h2 style="text-align:center;margin-bottom:1rem">Interactive Tools</h2>
+  <h2>Interactive Tools</h2>
+  <p class="tools-intro">Twenty-three browser-native demos — all real Bitcoin math, no mocks. Click any card to open the tool in a new context.</p>
 
-  <a class="tool-card" href="tools/dissector.html">
-    <div class="tool-icon">🔬</div>
-    <div class="tool-info">
-      <h3>Transaction Dissector</h3>
-      <p>Paste any raw transaction hex — get instant color-coded byte-by-byte parsing with structure tree.</p>
-    </div>
-  </a>
+  <div class="tools-group">Parsing &amp; Analysis</div>
+  <div class="tools-grid">
+    <a class="tool-card" href="tools/dissector.html">
+      <div class="tool-icon">🔬</div>
+      <div class="tool-info"><h3>Transaction Dissector</h3><p>Paste raw hex — get color-coded byte-by-byte parsing with a structure tree.</p></div>
+    </a>
+    <a class="tool-card" href="tools/tx-validator.html">
+      <div class="tool-icon">✅</div>
+      <div class="tool-info"><h3>Transaction Validator</h3><p>End-to-end transaction validation: structure, scripts, sighash, signatures.</p></div>
+    </a>
+    <a class="tool-card" href="tools/weight-lab.html">
+      <div class="tool-icon">⚖️</div>
+      <div class="tool-info"><h3>Weight Lab</h3><p>Interactively compute weight, size, and vsize for any transaction shape.</p></div>
+    </a>
+    <a class="tool-card" href="tools/malleability.html">
+      <div class="tool-icon">🪞</div>
+      <div class="tool-info"><h3>Malleability Attack</h3><p>Reproduce the Mt. Gox OP_PUSHDATA2 malleability technique from February 2014.</p></div>
+    </a>
+    <a class="tool-card" href="tools/pruning-explained.html">
+      <div class="tool-icon">🧹</div>
+      <div class="tool-info"><h3>Why Selective Pruning Fails</h3><p>Bitcoin Core's block storage internals — why witness pruning requires rewriting the storage layer.</p></div>
+    </a>
+  </div>
 
-  <a class="tool-card" href="tools/script-vm.html">
-    <div class="tool-icon">⚙️</div>
-    <div class="tool-info">
-      <h3>Script VM</h3>
-      <p>Step through Bitcoin Script execution with animated stack. P2PK, P2PKH, P2SH multisig, P2WPKH.</p>
-    </div>
-  </a>
+  <div class="tools-group">Script Execution</div>
+  <div class="tools-grid">
+    <a class="tool-card" href="tools/script-vm.html">
+      <div class="tool-icon">⚙️</div>
+      <div class="tool-info"><h3>Script VM</h3><p>Step through Bitcoin Script with animated stack. P2PK, P2PKH, P2SH multisig, P2WPKH.</p></div>
+    </a>
+    <a class="tool-card" href="tools/p2sh-evaluator.html">
+      <div class="tool-icon">🔒</div>
+      <div class="tool-info"><h3>P2SH Two-Phase Evaluator</h3><p>Watch the push-phase and redeem-phase evaluation of a P2SH spend unfold step by step.</p></div>
+    </a>
+    <a class="tool-card" href="tools/redeem-script.html">
+      <div class="tool-icon">🗝️</div>
+      <div class="tool-info"><h3>Redeem Script Explorer</h3><p>Build redeem scripts and observe how they hash into the P2SH scriptPubKey.</p></div>
+    </a>
+    <a class="tool-card" href="tools/redeem-anatomy.html">
+      <div class="tool-icon">🔎</div>
+      <div class="tool-info"><h3>Redeem Script Anatomy</h3><p>From redeem-script bytes to 3-address, field by field.</p></div>
+    </a>
+    <a class="tool-card" href="tools/linear-scan.html">
+      <div class="tool-icon">📏</div>
+      <div class="tool-info"><h3>Linear Scan Visualizer</h3><p>The OP_CHECKMULTISIG key-ordering pitfall visualized across an m-of-n scan.</p></div>
+    </a>
+  </div>
 
-  <a class="tool-card" href="../anyonecanpay-demo/index.html">
-    <div class="tool-icon">⚡</div>
-    <div class="tool-info">
-      <h3>ANYONECANPAY Demo</h3>
-      <p>Walk through the real Block 207,733 assurance contract — the first 0x81 transaction on mainnet.</p>
-    </div>
-  </a>
+  <div class="tools-group">Addresses &amp; Hashing Pipelines</div>
+  <div class="tools-grid">
+    <a class="tool-card" href="tools/address-pipeline.html">
+      <div class="tool-icon">🧬</div>
+      <div class="tool-info"><h3>Address Pipeline</h3><p>Public-key → Hash160 → Base58Check / Bech32 — every step live.</p></div>
+    </a>
+    <a class="tool-card" href="tools/hash160-pipeline.html">
+      <div class="tool-icon">🧮</div>
+      <div class="tool-info"><h3>Hash160 Pipeline</h3><p>SHA-256 then RIPEMD-160, with intermediate state exposed.</p></div>
+    </a>
+    <a class="tool-card" href="tools/p2sh-address.html">
+      <div class="tool-icon">🧾</div>
+      <div class="tool-info"><h3>P2SH Address Derivation</h3><p>From redeem-script hash to "3-address," checksum and all.</p></div>
+    </a>
+    <a class="tool-card" href="tools/first-p2pkh.html">
+      <div class="tool-icon">🥇</div>
+      <div class="tool-info"><h3>The First P2PKH</h3><p>Block 728, August 19 2009 — the first "1-address" output on the chain, parsed live.</p></div>
+    </a>
+    <a class="tool-card" href="tools/genesis-message.html">
+      <div class="tool-icon">📜</div>
+      <div class="tool-info"><h3>Genesis Block Message</h3><p>Decode "The Times 03/Jan/2009 Chancellor on brink of second bailout for banks" from its raw scriptSig.</p></div>
+    </a>
+  </div>
+
+  <div class="tools-group">Signatures &amp; SIGHASH</div>
+  <div class="tools-grid">
+    <a class="tool-card" href="tools/ecdsa-signer.html">
+      <div class="tool-icon">✍️</div>
+      <div class="tool-info"><h3>ECDSA Signing Lab</h3><p>Generate deterministic (RFC 6979) signatures over secp256k1 with visible r, s, k.</p></div>
+    </a>
+    <a class="tool-card" href="tools/sighash-surgeon.html">
+      <div class="tool-icon">🩺</div>
+      <div class="tool-info"><h3>Sighash Surgeon</h3><p>Build the exact preimage for every SIGHASH flag — ALL, NONE, SINGLE, ANYONECANPAY.</p></div>
+    </a>
+    <a class="tool-card" href="tools/der-autopsy.html">
+      <div class="tool-icon">🧪</div>
+      <div class="tool-info"><h3>DER Signature Autopsy</h3><p>Dissect every byte of a DER-encoded ECDSA signature; catch low-S and length quirks.</p></div>
+    </a>
+    <a class="tool-card" href="anyonecanpay-demo/index.html">
+      <div class="tool-icon">⚡</div>
+      <div class="tool-info"><h3>ANYONECANPAY Demo</h3><p>The real Block 207,733 assurance contract — the first 0x81 transaction on mainnet.</p></div>
+    </a>
+  </div>
+
+  <div class="tools-group">Taproot &amp; Schnorr</div>
+  <div class="tools-grid">
+    <a class="tool-card" href="tools/schnorr-verifier.html">
+      <div class="tool-icon">🌱</div>
+      <div class="tool-info"><h3>Schnorr Verifier</h3><p>secp256k1 math playground: lift_x, scalar multiplication, full BIP 340 verification.</p></div>
+    </a>
+    <a class="tool-card" href="tools/taptweak-demo.html">
+      <div class="tool-icon">🌿</div>
+      <div class="tool-info"><h3>TapTweak Demo</h3><p>Derive the Taproot output key Q = P + H(P‖c)·G, with script-tree and key-path modes.</p></div>
+    </a>
+    <a class="tool-card" href="tools/taproot-tree.html">
+      <div class="tool-icon">🌳</div>
+      <div class="tool-info"><h3>Taproot Tree Builder</h3><p>Assemble a TapLeaf / TapBranch Merkle tree and inspect the resulting commitment.</p></div>
+    </a>
+  </div>
+
+  <div class="tools-group">Timelocks &amp; Data Protocols</div>
+  <div class="tools-grid">
+    <a class="tool-card" href="tools/timelock-decoder.html">
+      <div class="tool-icon">⏳</div>
+      <div class="tool-info"><h3>Timelock Decoder</h3><p>Decode nLockTime, nSequence, CLTV, and CSV values into wall-clock and block meanings.</p></div>
+    </a>
+    <a class="tool-card" href="tools/runestone-decoder.html">
+      <div class="tool-icon">ᚱ</div>
+      <div class="tool-info"><h3>Runestone Decoder</h3><p>Parse a raw Runes protocol OP_RETURN: tags, edicts, LEB128-encoded fields.</p></div>
+    </a>
+  </div>
 </div>
 
 <footer style="text-align:center;padding:2rem;color:var(--warm-gray);font-size:0.8rem;">

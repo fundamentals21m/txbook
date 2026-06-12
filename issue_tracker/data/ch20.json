@@ -1,0 +1,68 @@
+{
+  "unit": "ch20",
+  "title": "Ch. 20: Runes",
+  "kind": "chapter",
+  "html_file": "ch20.html",
+  "latex_chapter": 19,
+  "latex_line_range": [
+    11655,
+    12017
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": null,
+  "audit_completed": "2026-04-17T20:58:10Z",
+  "auditor_agent": "agent-3b-manual",
+  "issues": [
+    {
+      "id": "ch20-001",
+      "location": "ch20.html L96 / LaTeX L11729",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "format": "both",
+      "status": "fixed",
+      "description": "Text states \u201cUnrecognized odd tags are safely ignored. Unrecognized even tags produce a cenotaph\u201d but does not explain the design intent: odd = forward-compatible (future features, safely ignored by old clients), even = breaking change (must burn to be safe). Reader sees the rule but not the motivation.",
+      "evidence": "\u201cUnrecognized odd tags are safely ignored. Unrecognized even tags produce a cenotaph\u201d",
+      "expected": "Add one line of motivation, e.g., \u201cThis is the same forward-compatibility pattern Lightning uses for TLVs: odd = optional/new, even = required/breaking.\u201d",
+      "created": "2026-04-17T20:58:09Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "HTML edit (prior) + LaTeX L11737 appended TLV parity motivation (odd=optional, even=required) to odd/even tag rule. PDF rebuilt.",
+      "fix_files": [
+        "ch* .html (prior)",
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Protocol rules with named conventions (TLV odd/even, BIP feature bits, etc.) need their design intent stated, not just the rule. 'Odd tags are optional; even tags are required for backward compatibility' is more useful than 'unrecognized odd tags are ignored, even tags fail.'",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch20-002",
+      "location": "ch20.html \u00a720.5 intro / LaTeX \u00a712683",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "both",
+      "status": "fixed",
+      "description": "Ch20 mentioned Runes activation at block 840,000 as a bare fact without explaining the apparent paradox: a fungible-token protocol intentionally chose the rarest-sat block to compete with ordinals collectors. Readers (in conversation) immediately asked why.",
+      "evidence": "",
+      "expected": "",
+      "created": "2026-05-24T07:16:08Z",
+      "updated": "2026-05-24T07:22:11Z",
+      "fix": "Initial insightbox treatment was too dense (nested table + ul + ol + multiple paragraphs inside a callout box) and looked terrible. Stripped the box wrapper entirely; rewrote as four short prose paragraphs at the top of \u00a720.5: (1) Casey hard-coded 840k as the deliberate three-scarcity collision point; (2) the apparent paradox resolves by separating fungibility of tokens vs etchings; (3) the two reasons it was a feature (narrative coupling + fee-market stress test); (4) bridge sentence into the specimen. Same restructure on LaTeX side. Adjusted the intro forward-ref in both formats from \"the \u00a720.5 callout explains\" to plain \"\u00a720.5 explains.\"",
+      "fix_files": [],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 2,
+    "verified": 0
+  }
+}

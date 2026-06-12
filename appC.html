@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <body>
 <header class="site-header">
  <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
- <nav><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
 </header>
 <div class="content-wrap">
  <span class="chapter-label">Appendices</span>
@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><th>Bytes</th><th>Meaning</th><th>Context</th></tr>
 <tr><td><code>01000000</code></td><td>Version 1</td><td>Pre-<a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> transactions</td></tr>
 <tr><td><code>02000000</code></td><td>Version 2</td><td>Enables relative timelocks (<a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a>)</td></tr>
-<tr><td><code>03000000</code></td><td>Version 3 (TRUC)</td><td>BIP 431 transaction relay policy</td></tr>
+<tr><td><code>03000000</code></td><td>Version 3 (TRUC)</td><td><a href="https://github.com/bitcoin/bips/blob/master/bip-0431.mediawiki" target="_blank" style="color:var(--bitcoin)" title="BIP 431 on GitHub (no Magic Internet Math page yet)">BIP 431</a> transaction relay policy</td></tr>
 <tr><td><code>0001</code></td><td>SegWit marker+flag</td><td>Immediately after version in SegWit txs</td></tr>
 <tr><td><code>ffffffff</code></td><td><code>nSequence</code> max</td><td>Disables RBF; disables <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a></td></tr>
 <tr><td><code>fdffffff</code></td><td><code>nSequence</code> \(-2\)</td><td>RBF signal; <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> disabled</td></tr>
@@ -133,8 +133,16 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td>4</td><td>\(r\)-value</td><td>Prepend <code>00</code> if high bit set</td></tr>
 <tr><td></td><td><code>02</code></td><td>Integer tag for \(s\)</td></tr>
 <tr><td></td><td>\(s\)-length</td><td>Usually 32 bytes (low-\(s\) normalized)</td></tr>
-<tr><td></td><td>\(s\)-value</td><td>BIP 146 requires \(s \leq n/2\)</td></tr>
+<tr><td></td><td>\(s\)-value</td><td><a href="https://github.com/bitcoin/bips/blob/master/bip-0146.mediawiki" target="_blank" style="color:var(--bitcoin)" title="BIP 146 on GitHub (no Magic Internet Math page yet)">BIP 146</a> requires \(s \leq n/2\)</td></tr>
 <tr><td>last</td><td>sighash byte</td><td><code>01</code>=ALL, <code>02</code>=NONE, <code>03</code>=SINGLE, <code>81</code>=ANYONECANPAY</td></tr>
+</table>
+<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">C.6.1</span>Signature Encoding (Schnorr, <a href="https://bips.magicinternetmath.com/#/section/20" target="_blank" style="color:var(--bitcoin)" title="Study BIP 340 on Magic Internet Math">BIP 340</a>)</h3>
+<p>Taproot signatures are raw 64 bytes — no DER wrapper:</p>
+<table>
+<tr><th>Offset</th><th>Field</th><th>Notes</th></tr>
+<tr><td>0–31</td><td>\(R_x\)</td><td>32-byte x-only commitment to the signer's nonce</td></tr>
+<tr><td>32–63</td><td>\(s\)</td><td>32-byte scalar</td></tr>
+<tr><td>64 (optional)</td><td>sighash byte</td><td>Omitted means <code>SIGHASH_DEFAULT</code> (equivalent to <code>ALL</code>). If present: same values as DER table above.</td></tr>
 </table>
 <h2 id="sighash-types"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">C.7</span>Sighash Types</h2>
 <table>

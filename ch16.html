@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <body>
 <header class="site-header">
  <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
- <nav><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks" class="active">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks" class="active">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
 </header>
 <div class="content-wrap">
  <span class="chapter-label">Part V · Special Transactions</span>
@@ -111,7 +111,21 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>This was Satoshi's original design: nSequence was intended for transaction "replacement"—parties could update a transaction by incrementing the sequence number, with the highest-sequence version being final. Once all sequences reached the maximum, no more updates were possible, and nLockTime became irrelevant.</p>
 <p>In practice, this replacement mechanism was never used (it was a denial-of-service vector). But the nSequence/nLockTime interaction remains in consensus and has been repurposed by <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> (relative timelocks) and <a href="https://bips.magicinternetmath.com/#/section/41" target="_blank" style="color:var(--bitcoin)" title="Study BIP 125 on Magic Internet Math">BIP 125</a> (Replace-by-Fee).</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">16.1.4</span>Anti-Fee-Sniping</h3>
-<p>Modern wallets set nLockTime to the <strong>current block height</strong> as an <strong>anti-fee-sniping</strong> measure. Fee sniping is a theoretical attack where a miner re-mines a previous block to steal its fees. By setting nLockTime to the current height, the transaction cannot be included in any earlier block—making fee sniping slightly harder.</p>
+<p>Modern wallets set nLockTime to the <strong>current block height</strong> as an <strong>anti-fee-sniping</strong> measure. Fee sniping is a game-theoretic attack where a miner re-mines a recent block to claim its fees for themselves. By setting nLockTime to the current height, the transaction cannot be included in any earlier block—making fee sniping unprofitable unless an attacker controls overwhelming hashpower.</p>
+
+<div class="box insight">
+<div class="box-title">Worked Example: The Whale-Fee Block</div>
+<p>Suppose block 840,000 has just been mined and contains a single whale consolidation paying a <strong>2 BTC</strong> fee—enough that the block is worth <strong>5.125 BTC</strong> to its finder (3.125 BTC subsidy + 2 BTC in fees). The mempool available for block 840,001 is thin: 0.2 BTC of aggregate fees.</p>
+<table>
+<tr><th>Miner strategy</th><th>Block built</th><th>Reward on success</th></tr>
+<tr><td>Honest: build on tip</td><td>840,001 (new block on top of 840,000)</td><td>3.125 BTC subsidy + 0.2 BTC mempool fees = <strong>3.325 BTC</strong></td></tr>
+<tr><td>Fee sniper: re-mine the tip</td><td>840,000&prime; (alternative block at same height, includes the whale tx)</td><td>3.125 BTC subsidy + 2 BTC whale fee = <strong>5.125 BTC</strong></td></tr>
+</table>
+<p>The sniper's incentive is <strong>1.8 BTC per block</strong>—for the same hashing effort—so long as their alternative chain can outpace the honest network long enough to become the longest chain. In a cycle of blocks where one block is much fatter than the next, every new block becomes a potential target.</p>
+<p><strong>How nLockTime defeats this.</strong> If the whale's wallet set <code>nLockTime = 840,000</code> when constructing the transaction, the tx is only consensus-valid in block 840,001 or later. A sniper re-mining block 840,000 <em>cannot include the whale tx</em>—it would make the block invalid. The 2 BTC fee is reachable only by miners building <em>forward</em>, destroying the reorg incentive for that specific transaction.</p>
+<p>The defense is probabilistic, not absolute: an attacker with overwhelming hashpower could re-mine 840,000 AND 840,001, including the whale tx in their 840,001. But that requires two blocks of wasted work racing the honest network, making the strategy economically unattractive for any miner with less than a clear majority share. Anti-fee-sniping wins by making the attack's expected value negative for every rational minority miner—Bitcoin's usual security posture.</p>
+</div>
+
 <p>Our Chapter 12 specimen's \(\texttt{nLockTime} = 709,631\) is exactly this: the transaction was created when the chain tip was block 709,631, ensuring it could only be mined in block 709,632 or later. The corresponding \(\texttt{nSequence} = \texttt{0xFFFFFFFD}\) enables both nLockTime enforcement and RBF signaling.</p>
 <h2 id="op-checklocktimeverify-bip-65"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">16.2</span>OP_CHECKLOCKTIMEVERIFY (<a href="https://bips.magicinternetmath.com/#/section/11" target="_blank" style="color:var(--bitcoin)" title="Study BIP 65 on Magic Internet Math">BIP 65</a>)</h2>
 <p>nLockTime constrains the <em>transaction</em>. But what if you want to constrain the <em>output</em>—ensuring that no transaction, regardless of who creates it, can spend the funds before a certain time? This requires a <strong>script-level</strong> lock.</p>
@@ -126,7 +140,33 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="box parsebox">
 <p><code>03 a0 bb 0d</code> <code>OP_CLTV</code> <code>OP_DROP</code> <code>&lt;pubkey&gt;</code> <code>OP_CHECKSIG</code></p>
 </div>
-<p>where <code>03 a0 bb 0d</code> pushes the 3-byte little-endian encoding of 900,000 (\(= \texttt{0x0DBBA0}\)).</p>
+<p>The <code>03 a0 bb 0d</code> prefix encodes the expiry as a Script push, and it decomposes into <strong>two distinct pieces</strong> — this is the rule that makes the raw bytes reconcile to 900,000:</p>
+<div style="display:flex;gap:2.2em;justify-content:center;align-items:flex-start;margin:1em 0;font-size:1.05em">
+  <div style="text-align:center"><code>03</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)"><code>OP_PUSHBYTES_3</code><br>(the opcode, not data)</div></div>
+  <div style="text-align:center"><code>a0 bb 0d</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)">3-byte little-endian value<br>= <code>0x0DBBA0</code> = 900,000</div></div>
+</div>
+<p>The leading <code>03</code> is the <strong>push opcode</strong>, which tells the interpreter "the next 3 bytes are data to push onto the stack." Only the <em>following</em> three bytes encode the number. Reversing them to big-endian gives \(\texttt{0x0DBBA0} = 13 \times 65{,}536 + 187 \times 256 + 160 = 900{,}000\). If you treated all four bytes as the number (little-endian \(\texttt{0x0DBBA003}\) = 230,498,307) it would not reconcile — the <code>03</code> is structural, not numeric.</p>
+<p>A subtle related rule worth flagging: Script numbers use a <strong>sign bit</strong> in the high bit of the most-significant byte (the last byte in little-endian). Because 900,000's top byte is <code>0x0d</code> (high bit clear), no sign-padding is needed. If the value were instead, say, \(\texttt{0x80BBA0}\), the interpreter would read it as negative, so the encoder would append a trailing <code>00</code> byte to preserve the positive sign — changing both the byte count <em>and</em> the push opcode (<code>04</code> instead of <code>03</code>). The opcode-and-payload are not independent choices; the sign-bit rule forces them to travel together.</p>
+
+<div class="box insight">
+<div class="box-title">Worked Example: When the Sign Bit Fires</div>
+<p>The smallest block height where the sign-bit rule actually forces an extra byte is <strong>8,388,608 = 2<sup>23</sup> = 0x800000</strong>. Compare its encoding to the 900,000 example:</p>
+
+<table style="margin:0.6em 0">
+<tr><th></th><th>Case A: block 900,000</th><th>Case B: block 8,388,608</th></tr>
+<tr><td>Big-endian (minimal)</td><td><code>0d bb a0</code></td><td><code>80 00 00</code></td></tr>
+<tr><td>Naive little-endian</td><td><code>a0 bb 0d</code></td><td><code>00 00 80</code></td></tr>
+<tr><td>Top byte (last in LE)</td><td><code>0x0d</code> = <code>0000_1101</code><sub>2</sub></td><td><code>0x80</code> = <code>1000_0000</code><sub>2</sub></td></tr>
+<tr><td>Sign bit</td><td><strong style="color:#009646">clear</strong> → valid positive number</td><td><strong style="color:#dc3232">set</strong> → interpreter reads as <code>&minus;0</code>, fails CLTV</td></tr>
+<tr><td>Correction</td><td>none needed</td><td>append trailing <code>00</code> byte</td></tr>
+<tr><td>Final LE bytes</td><td><code>a0 bb 0d</code> (3 bytes)</td><td><code>00 00 80 00</code> (4 bytes)</td></tr>
+<tr><td>Push opcode</td><td><code>OP_PUSHBYTES_3</code> = <code>0x03</code></td><td><code>OP_PUSHBYTES_4</code> = <code>0x04</code></td></tr>
+<tr><td>Full script push</td><td><code>03 a0 bb 0d</code></td><td><code>04 00 00 80 00</code></td></tr>
+</table>
+
+<p>Moving from Case A to Case B grows the lock script by exactly one byte — the trailing <code>00</code> — and bumps the push opcode by one. Wallet software that builds CLTV scripts has to apply the sign-bit check <em>after</em> computing the naïve minimal encoding; a bug here produces a script whose <code>&lt;expiry&gt;</code> value is interpreted as negative, and CLTV rejects negative lock times outright.</p>
+</div>
+
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">16.2.2</span>How CLTV Works</h3>
 <p>When the Script interpreter encounters <code>OP_CHECKLOCKTIMEVERIFY</code>:</p>
 <ol>
@@ -137,6 +177,278 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>If all checks pass, execution continues. If any check fails, the script fails immediately.</li>
 </ol>
 <p>The <code>OP_DROP</code> after CLTV removes the lock-time value from the stack (CLTV doesn't pop it), leaving the stack clean for <code>OP_CHECKSIG</code>.</p>
+
+<div class="box" style="border:1px solid var(--warm-gray,#807669);padding:1em;margin:1em 0">
+  <div class="box-title" style="font-weight:600;margin-bottom:0.6em">Interactive: Step Through a CLTV Spend</div>
+  <p>The locking script is fixed: it requires the spender to prove the lock-time has expired past <strong>block 900,000</strong>. Pick values for the spending transaction's <code>nLockTime</code> and <code>nSequence</code>, then step through script execution. Each CLTV sub-check lights up ✓ or ✗ independently, so you can see exactly which rule triggered success or failure.</p>
+
+  <div style="display:flex;gap:0.4em;flex-wrap:wrap;margin:0.8em 0 0.4em 0">
+    <button data-cltv-scenario="happy"    style="padding:0.35em 0.8em">Happy path</button>
+    <button data-cltv-scenario="early"    style="padding:0.35em 0.8em">Too early</button>
+    <button data-cltv-scenario="typemm"   style="padding:0.35em 0.8em">Type mismatch</button>
+    <button data-cltv-scenario="maxseq"   style="padding:0.35em 0.8em">Max sequence</button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:max-content 1fr;gap:0.3em 0.8em;margin:0.8em 0;align-items:center;font-size:0.9em">
+    <label for="cltv-locktime">tx.nLockTime:</label>
+    <div><input type="number" id="cltv-locktime" value="900000" min="0" max="2000000000" style="width:14em;font-family:ui-monospace,Menlo,monospace"> <span id="cltv-locktime-kind" style="font-size:0.85em;color:var(--warm-gray,#807669)">height</span></div>
+
+    <label for="cltv-sequence">tx.input[0].nSequence:</label>
+    <select id="cltv-sequence" style="font-family:ui-monospace,Menlo,monospace">
+      <option value="4294967294">0xFFFFFFFE — final, nLockTime enforced</option>
+      <option value="4294967293">0xFFFFFFFD — RBF signal, nLockTime enforced</option>
+      <option value="4294967295">0xFFFFFFFF — final, nLockTime disabled</option>
+      <option value="0">0x00000000 — max replaceable</option>
+    </select>
+  </div>
+
+  <div style="display:flex;gap:0.5em;margin:0.5em 0">
+    <button id="cltv-step-btn"  style="padding:0.4em 1em;font-weight:600">Step →</button>
+    <button id="cltv-run-btn"   style="padding:0.4em 1em">Run to end</button>
+    <button id="cltv-reset-btn" style="padding:0.4em 1em">Reset</button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:0.8em;font-family:ui-monospace,Menlo,monospace;font-size:0.82em">
+    <div>
+      <div style="font-weight:600;margin-bottom:0.3em">Script (▶ = current op):</div>
+      <div id="cltv-script" style="background:rgba(0,0,0,0.05);padding:0.6em;border-radius:4px;min-height:9em;line-height:1.6"></div>
+    </div>
+    <div>
+      <div style="font-weight:600;margin-bottom:0.3em">Stack (top on right):</div>
+      <div id="cltv-stack" style="background:rgba(0,0,0,0.05);padding:0.6em;border-radius:4px;min-height:3em;line-height:1.6"></div>
+      <div style="font-weight:600;margin:0.6em 0 0.3em 0">CLTV sub-checks:</div>
+      <div id="cltv-checks" style="background:rgba(0,0,0,0.05);padding:0.6em;border-radius:4px;min-height:6em;line-height:1.65"></div>
+    </div>
+  </div>
+
+  <div id="cltv-narr" style="margin-top:0.8em;padding:0.7em;background:rgba(0,0,0,0.05);border-radius:4px;font-size:0.88em;line-height:1.45;min-height:3em"></div>
+</div>
+
+<script>
+(function(){
+  const EXPIRY = 900000; // the script's locktime threshold
+  const THRESHOLD = 500000000; // < = height, >= = UNIX timestamp
+
+  const $ = (id) => document.getElementById(id);
+  const elLocktime  = $('cltv-locktime');
+  const elLockKind  = $('cltv-locktime-kind');
+  const elSequence  = $('cltv-sequence');
+  const btnStep     = $('cltv-step-btn');
+  const btnRun      = $('cltv-run-btn');
+  const btnReset    = $('cltv-reset-btn');
+  const elScript    = $('cltv-script');
+  const elStack     = $('cltv-stack');
+  const elChecks    = $('cltv-checks');
+  const elNarr      = $('cltv-narr');
+
+  const SCENARIOS = {
+    happy:  { locktime: 900000,    sequence: 4294967294 },
+    early:  { locktime: 899999,    sequence: 4294967294 },
+    typemm: { locktime: 1713888000, sequence: 4294967294 }, // UNIX timestamp ~2024
+    maxseq: { locktime: 900000,    sequence: 4294967295 }
+  };
+  document.querySelectorAll('[data-cltv-scenario]').forEach(b => {
+    b.addEventListener('click', () => {
+      const s = SCENARIOS[b.dataset.cltvScenario];
+      elLocktime.value = s.locktime;
+      elSequence.value = s.sequence;
+      updateLockKind();
+      reset();
+    });
+  });
+
+  function updateLockKind(){
+    const v = +elLocktime.value;
+    elLockKind.textContent = v === 0 ? '(no lock)'
+      : v < THRESHOLD ? `(height — block ${v.toLocaleString()})`
+      : `(timestamp — ${new Date(v*1000).toISOString().slice(0,19).replace('T',' ')}Z)`;
+  }
+  elLocktime.addEventListener('input', () => { updateLockKind(); reset(); });
+  elSequence.addEventListener('change', reset);
+  updateLockKind();
+
+  // Script steps. Each step mutates state.stack/state.checks/state.narr and is
+  // labeled with a cursor position in the script.
+  const STEPS = [
+    {
+      script: 0, label: 'initial',
+      narr: 'Script loaded. scriptPubKey executes from left to right. The lock-time value 900,000 will be pushed first, then OP_CHECKLOCKTIMEVERIFY will inspect it against the spending transaction\'s nLockTime and nSequence.',
+      mutate: (s) => { s.stack = []; s.checks = []; }
+    },
+    {
+      script: 1, label: 'push <900000>',
+      narr: 'OP_PUSHBYTES_3 pushes the 3-byte little-endian encoding of 900,000 onto the stack. CLTV will read this as the required minimum lock-time for spending.',
+      mutate: (s) => { s.stack = [900000]; }
+    },
+    {
+      script: 2, label: 'OP_CLTV: read top',
+      narr: 'OP_CHECKLOCKTIMEVERIFY peeks at the top stack value (900,000). It does NOT pop — the value stays on the stack for OP_DROP to remove. Four sub-checks now run against tx.nLockTime and tx.input[0].nSequence.',
+      mutate: (s, ctx) => {
+        s.checks.push({ label: 'Peek top of stack → 900000', ok: true });
+      }
+    },
+    {
+      script: 2, label: 'OP_CLTV: nLockTime ≥ stack',
+      narr: null,
+      mutate: (s, ctx) => {
+        const ok = ctx.lt >= 900000;
+        s.checks.push({
+          label: `tx.nLockTime (${ctx.lt.toLocaleString()}) ≥ stack top (900000)`,
+          ok,
+          note: ok ? 'satisfied' : `requires at least 900000; got ${ctx.lt}`
+        });
+        if (!ok) s.failed = 'OP_CLTV: stack value exceeds nLockTime';
+      }
+    },
+    {
+      script: 2, label: 'OP_CLTV: type match',
+      narr: null,
+      mutate: (s, ctx) => {
+        const stackIsHeight = 900000 < THRESHOLD;
+        const txIsHeight    = ctx.lt < THRESHOLD;
+        const ok = stackIsHeight === txIsHeight;
+        s.checks.push({
+          label: `Lock-time type match: stack is ${stackIsHeight?'height':'timestamp'}, nLockTime is ${txIsHeight?'height':'timestamp'}`,
+          ok,
+          note: ok ? 'same type' : 'height vs timestamp — script fails'
+        });
+        if (!ok && !s.failed) s.failed = 'OP_CLTV: lock-time type mismatch';
+      }
+    },
+    {
+      script: 2, label: 'OP_CLTV: nSequence ≠ 0xFFFFFFFF',
+      narr: null,
+      mutate: (s, ctx) => {
+        const ok = ctx.seq !== 0xFFFFFFFF;
+        s.checks.push({
+          label: `tx.input[0].nSequence (0x${ctx.seq.toString(16).toUpperCase().padStart(8,'0')}) ≠ 0xFFFFFFFF`,
+          ok,
+          note: ok ? 'nLockTime is enforced' : 'max sequence disables nLockTime — CLTV cannot verify'
+        });
+        if (!ok && !s.failed) s.failed = 'OP_CLTV: nSequence is 0xFFFFFFFF (nLockTime disabled)';
+      }
+    },
+    {
+      script: 2, label: 'OP_CLTV: verdict',
+      narr: null,
+      mutate: (s) => {
+        if (s.failed){
+          s.halted = true;
+          s.narr = `CLTV FAILED: ${s.failed}. Execution halts; the output stays locked.`;
+        } else {
+          s.narr = 'All four CLTV sub-checks passed. Execution continues with the stack unchanged (CLTV is a non-destructive verification).';
+        }
+      }
+    },
+    {
+      script: 3, label: 'OP_DROP',
+      narr: 'OP_DROP pops the 900,000 off the stack, leaving it empty. CLTV intentionally didn\'t pop so OP_DROP could clean up afterward — this lets future extensions read the stack value at multiple places without dragging a duplicate.',
+      mutate: (s) => { s.stack.pop(); }
+    },
+    {
+      script: 4, label: 'push <pubkey>',
+      narr: 'The owner\'s 33-byte compressed public key is pushed onto the stack. Combined with the signature already in the scriptSig (pushed earlier), this sets up OP_CHECKSIG.',
+      mutate: (s) => { s.stack.push('pubkey'); }
+    },
+    {
+      script: 5, label: 'OP_CHECKSIG',
+      narr: 'OP_CHECKSIG pops the pubkey and the signature (from the scriptSig), verifies the ECDSA signature against the transaction digest, and pushes TRUE if valid. We assume a valid signature here; the timelock is what this widget is about.',
+      mutate: (s) => { s.stack = ['TRUE']; }
+    },
+    {
+      script: 6, label: 'done',
+      narr: 'Script terminates with TRUE on the stack. Spend is valid: the output has been unlocked because (a) block height has passed 900,000, (b) the spender provided a valid signature, and (c) nSequence allowed nLockTime to be enforced.',
+      mutate: (s) => { s.done = true; }
+    }
+  ];
+
+  const SCRIPT_TOKENS = ['', '<900000>', 'OP_CHECKLOCKTIMEVERIFY', 'OP_DROP', '<pubkey>', 'OP_CHECKSIG', ''];
+
+  let state = null;
+  let stepIdx = 0;
+
+  function renderScript(){
+    const parts = SCRIPT_TOKENS.slice(1,6).map((tok, i) => {
+      const cursor = (state.scriptCursor === i+1) ? '▶ ' : '   ';
+      const active = (state.scriptCursor === i+1) ? 'font-weight:700' : 'opacity:0.6';
+      const completed = (state.scriptCursor > i+1) ? 'text-decoration:line-through;opacity:0.45' : '';
+      return `<div style="${active};${completed}">${cursor}${tok}</div>`;
+    });
+    elScript.innerHTML = parts.join('');
+  }
+
+  function renderStack(){
+    if (state.stack.length === 0){
+      elStack.innerHTML = '<em style="opacity:0.6">(empty)</em>';
+    } else {
+      elStack.innerHTML = state.stack.map((v,i) =>
+        `<div style="${i===state.stack.length-1?'font-weight:700':''}">[${i}] ${v}</div>`
+      ).join('');
+    }
+  }
+
+  function renderChecks(){
+    if (state.checks.length === 0){
+      elChecks.innerHTML = '<em style="opacity:0.6">(CLTV not yet entered)</em>';
+      return;
+    }
+    elChecks.innerHTML = state.checks.map(c => {
+      const mark = c.ok ? '<span style="color:#2a8000;font-weight:700">✓</span>' : '<span style="color:#c00000;font-weight:700">✗</span>';
+      const note = c.note ? ` <span style="opacity:0.7">— ${c.note}</span>` : '';
+      return `<div>${mark} ${c.label}${note}</div>`;
+    }).join('');
+  }
+
+  function renderNarr(customNarr){
+    const text = customNarr || state.narr || '';
+    if (state.halted){
+      elNarr.innerHTML = `<div style="color:#c00000;font-weight:700">✗ ${text}</div>`;
+    } else if (state.done){
+      elNarr.innerHTML = `<div style="color:#2a8000;font-weight:700">✓ ${text}</div>`;
+    } else {
+      elNarr.innerHTML = `<div>${text}</div>`;
+    }
+  }
+
+  function reset(){
+    state = { stack: [], checks: [], scriptCursor: 0, failed: null, halted: false, done: false, narr: STEPS[0].narr };
+    stepIdx = 0;
+    STEPS[0].mutate(state, { lt: +elLocktime.value, seq: +elSequence.value });
+    renderScript(); renderStack(); renderChecks(); renderNarr();
+    btnStep.disabled = false;
+    btnRun.disabled  = false;
+  }
+
+  function step(){
+    if (stepIdx >= STEPS.length - 1){
+      btnStep.disabled = true;
+      btnRun.disabled  = true;
+      return;
+    }
+    stepIdx++;
+    const s = STEPS[stepIdx];
+    state.scriptCursor = s.script;
+    if (s.narr) state.narr = s.narr;
+    s.mutate(state, { lt: +elLocktime.value, seq: +elSequence.value });
+    if (state.halted){
+      // halt at this step; don't advance further
+      btnStep.disabled = true;
+      btnRun.disabled  = true;
+    }
+    renderScript(); renderStack(); renderChecks(); renderNarr();
+  }
+
+  function run(){
+    while (stepIdx < STEPS.length - 1 && !state.halted) step();
+  }
+
+  btnStep.addEventListener('click', step);
+  btnRun.addEventListener('click', run);
+  btnReset.addEventListener('click', reset);
+  reset();
+})();
+</script>
+
 <div class="box insight">
 <div class="box-title">CLTV Makes nLockTime Enforceable</div>
 <p>CLTV solves nLockTime's fundamental weakness. Without CLTV, the sender can always bypass nLockTime by creating a competing transaction with \(\texttt{nLockTime} = 0\). With CLTV, the lock is embedded in the <strong>output script</strong>—the funds literally cannot be spent until the time has passed, regardless of who creates the spending transaction. The lock is on the <em>coins</em>, not the <em>transaction</em>.</p>
@@ -156,6 +468,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td>\(<\) <code>0xFFFFFFFE</code>, bit 31 set</td><td>RBF signal only</td><td><a href="https://bips.magicinternetmath.com/#/section/41" target="_blank" style="color:var(--bitcoin)" title="Study BIP 125 on Magic Internet Math">BIP 125</a></td></tr>
 <tr><td>\(<\) <code>0xFFFFFFFE</code>, bit 31 clear</td><td>Relative timelock + RBF</td><td><a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a></td></tr>
 </table>
+<p>A transaction is considered to signal RBF if any of its inputs carries <code>nSequence</code> \(<\) <code>0xFFFFFFFE</code>, or if it is a descendant of a transaction that already signals RBF (<em>inherited signaling</em>, <a href="https://bips.magicinternetmath.com/#/section/41" target="_blank" style="color:var(--bitcoin)" title="Study BIP 125 on Magic Internet Math">BIP 125</a> Rule 1). Chapter 17 develops this in detail.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">16.3.1</span><a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> Encoding</h3>
 <p>When bit 31 is <strong>clear</strong> (0), the nSequence value encodes a relative timelock per <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a><sup class="footnote-ref"><a href="https://github.com/bitcoin/bips/blob/master/bip-0068.mediawiki" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="BIP 68, &quot;Relative lock-time using consensus-enforced sequence numbers,&quot; https://github.com/bitcoin/bips/blob/master/bip-0068.mediawiki. Activated at block 419,328 (July 2016).">†</a></sup>:</p>
 <div style="margin:1.5rem auto;max-width:600px;font-family:monospace;font-size:0.75rem">
@@ -193,13 +506,56 @@ document.addEventListener('DOMContentLoaded', function() {
 <li><strong>Bits 0–15 (Value):</strong> The lock duration. For blocks: the number of blocks. For time: multiply by 512 to get seconds.</li>
 </ul>
 <table>
-<tr><th>nSequence</th><th>Encoding</th><th>Meaning</th></tr>
-<tr><td><code>0x00000001</code></td><td>1 block, block-based</td><td>Not before 1 confirmation</td></tr>
-<tr><td><code>0x00000090</code></td><td>144 blocks, block-based</td><td>Not before 1 day</td></tr>
-<tr><td><code>0x004000A9</code></td><td>169 units \(\times\) 512s, time-based</td><td>Not before 24 hours</td></tr>
-<tr><td><code>0xFFFFFFFF</code></td><td><a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> disabled</td><td>No relative timelock</td></tr>
-<tr><td><code>0xFFFFFFFD</code></td><td><a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> disabled (bit 31 set)</td><td>RBF signal only</td></tr>
+<tr><th>nSequence</th><th>Bit 31<br><small>(disable)</small></th><th>Bit 22<br><small>(type)</small></th><th>Value<br><small>(bits 0–15)</small></th><th>Meaning</th></tr>
+<tr>
+  <td><code>0x00000001</code></td>
+  <td><strong style="color:#dc3232">0</strong> · BIP 68 active</td>
+  <td><strong style="color:#8000c8">0</strong> · blocks</td>
+  <td><strong style="color:#2962ff">1</strong></td>
+  <td>1 block (~10 min)</td>
+</tr>
+<tr>
+  <td><code>0x00000090</code></td>
+  <td><strong style="color:#dc3232">0</strong> · BIP 68 active</td>
+  <td><strong style="color:#8000c8">0</strong> · blocks</td>
+  <td><strong style="color:#2962ff">144</strong></td>
+  <td>144 blocks ≈ 1 day</td>
+</tr>
+<tr>
+  <td><code>0x004000A9</code></td>
+  <td><strong style="color:#dc3232">0</strong> · BIP 68 active</td>
+  <td><strong style="color:#8000c8">1</strong> · 512-s units</td>
+  <td><strong style="color:#2962ff">169</strong></td>
+  <td>169 × 512 s ≈ 24 h</td>
+</tr>
+<tr>
+  <td><code>0xFFFFFFFF</code></td>
+  <td><strong style="color:#dc3232">1</strong> · BIP 68 disabled</td>
+  <td>(ignored)</td>
+  <td>(ignored)</td>
+  <td>no relative timelock; max sequence (does <em>not</em> signal RBF)</td>
+</tr>
+<tr>
+  <td><code>0xFFFFFFFD</code></td>
+  <td><strong style="color:#dc3232">1</strong> · BIP 68 disabled</td>
+  <td>(ignored)</td>
+  <td>(ignored)</td>
+  <td>RBF signal only (&lt; 0xFFFFFFFE per <a href="https://bips.magicinternetmath.com/#/section/41" target="_blank" style="color:var(--bitcoin)" title="Study BIP 125 on Magic Internet Math">BIP 125</a>)</td>
+</tr>
 </table>
+
+<p style="font-size:0.92em"><strong>Reading the hex by eye:</strong> bit 31 is the high bit of the leftmost hex digit — if that digit is <code>0</code>–<code>7</code>, bit 31 = 0 (BIP 68 active); if <code>8</code>–<code>F</code>, bit 31 = 1 (disabled). Bit 22 is the second-highest bit of the third hex digit (which carries bits 23–20) — that digit value is <code>4</code>, <code>5</code>, <code>6</code>, <code>7</code>, <code>C</code>, <code>D</code>, <code>E</code>, or <code>F</code> when bit 22 is set. Bits 15–0 are the rightmost four hex digits.</p>
+
+<div class="box insight">
+<div class="box-title">Tracing the Bits in <code>0x004000A9</code></div>
+<p>To see how a single hex value carries three independent control fields, expand <code>0x004000A9</code> bit by bit. Position 0 is bit 31 (leftmost / most significant); position 31 is bit 0 (rightmost / least significant).</p>
+<div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.95em;text-align:center;margin:0.8em 0;letter-spacing:0.05em;line-height:1.4">
+  <span style="color:#dc3232;background:rgba(220,50,50,0.18);padding:1px 3px;border-radius:3px;font-weight:700">0</span><span style="color:#807669"> 0000000</span> <span style="color:#807669">0</span><span style="color:#8000c8;background:rgba(128,0,200,0.18);padding:1px 3px;border-radius:3px;font-weight:700">1</span><span style="color:#807669">000000</span> <span style="color:#2962ff;background:rgba(41,98,255,0.13);padding:1px 3px;border-radius:3px;font-weight:700">0000000010101001</span><br>
+  <span style="font-size:0.78em;color:#807669">↑ bit 31 = <strong style="color:#dc3232">0</strong>&nbsp;&nbsp;&nbsp;&nbsp;↑ bit 22 = <strong style="color:#8000c8">1</strong>&nbsp;&nbsp;&nbsp;&nbsp;bits 15–0 = <strong style="color:#2962ff">0xA9 = 169</strong></span>
+</div>
+<p style="margin:0.4em 0;font-size:0.92em">Reading left-to-right: BIP 68 is <strong>active</strong> (bit 31 = 0), the unit is <strong>512-second intervals</strong> (bit 22 = 1), and the count is <strong>169</strong>. So the input cannot be spent until 169 × 512 ≈ 86,528 seconds ≈ 24 hours after the referenced output was confirmed.</p>
+</div>
+
 <p>The relative timelock is measured from the block in which the <strong>referenced output was confirmed</strong>. If the input spends an output confirmed in block 800,000, and nSequence encodes 144 blocks, the spending transaction cannot be mined before block 800,144.</p>
 <h2 id="op-checksequenceverify-bip-112"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">16.4</span>OP_CHECKSEQUENCEVERIFY (<a href="https://bips.magicinternetmath.com/#/section/14" target="_blank" style="color:var(--bitcoin)" title="Study BIP 112 on Magic Internet Math">BIP 112</a>)</h2>
 <p>Just as CLTV enforces nLockTime at the script level, <code>OP_CHECKSEQUENCEVERIFY</code> (CSV, opcode <code>0xb2</code>) enforces <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> relative timelocks at the script level.</p>
@@ -218,12 +574,252 @@ document.addEventListener('DOMContentLoaded', function() {
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">16.4.2</span>How CSV Works</h3>
 <p>When the Script interpreter encounters <code>OP_CHECKSEQUENCEVERIFY</code>:</p>
 <ol>
-<li>Read the top stack value (the required relative delay).</li>
-<li>Verify the spending input's nSequence satisfies <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> (bit 31 clear).</li>
-<li>Verify the type flags match (both block-based or both time-based).</li>
-<li>Verify the input's nSequence value \(\geq\) the stack value.</li>
-<li>If all checks pass, continue. Otherwise, script failure.</li>
+<li>Read the top stack value (the required relative delay). The value is <strong>not popped</strong>—it stays on the stack.</li>
+<li>Verify the spending transaction's <code>version</code> \(\geq\) 2 (<a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> only enforces relative locks on v2+ transactions).</li>
+<li>Verify the spending input's <code>nSequence</code> has bit 31 <strong>clear</strong> (BIP 68 must be enabled for this input).</li>
+<li>Verify the <strong>type-flag bits</strong> match: bit 22 of the stack value and bit 22 of <code>nSequence</code> must agree (both block-based, or both time-based at 512-second granularity).</li>
+<li>Verify the lower 16 bits of <code>nSequence</code> \(\geq\) the lower 16 bits of the stack value.</li>
+<li>If all checks pass, execution continues. If any check fails, the script fails immediately.</li>
 </ol>
+<p>The <code>OP_DROP</code> after CSV removes the lock-time value from the stack (CSV doesn't pop it), leaving the stack clean for <code>OP_CHECKSIG</code>.</p>
+
+<div class="box" style="border:1px solid var(--warm-gray,#807669);padding:1em;margin:1em 0">
+  <div class="box-title" style="font-weight:600;margin-bottom:0.6em">Interactive: Step Through a CSV Spend</div>
+  <p>The locking script is fixed: it requires <strong>144 blocks of confirmation</strong> (~24 hours) before the output can be spent. Pick values for the spending transaction's <code>version</code> and the input's <code>nSequence</code>, then step through script execution. Each CSV sub-check lights up ✓ or ✗ independently so you can see exactly which BIP 68/112 rule triggered success or failure.</p>
+
+  <div style="display:flex;gap:0.4em;flex-wrap:wrap;margin:0.8em 0 0.4em 0">
+    <button data-csv-scenario="happy"     style="padding:0.35em 0.8em">Happy path</button>
+    <button data-csv-scenario="oldver"    style="padding:0.35em 0.8em">v1 transaction</button>
+    <button data-csv-scenario="disabled"  style="padding:0.35em 0.8em">BIP 68 disabled</button>
+    <button data-csv-scenario="typemm"    style="padding:0.35em 0.8em">Type mismatch</button>
+    <button data-csv-scenario="tooshort"  style="padding:0.35em 0.8em">Too short</button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:max-content 1fr;gap:0.4em 0.8em;margin:1em 0;align-items:center;font-size:0.9em">
+    <label for="csv-version">tx.version:</label>
+    <select id="csv-version" style="font-family:ui-monospace,Menlo,monospace">
+      <option value="2">2 — BIP 68 active</option>
+      <option value="1">1 — pre-BIP 68 (relative locks ignored)</option>
+    </select>
+
+    <label for="csv-sequence">tx.input[0].nSequence:</label>
+    <div><input type="text" id="csv-sequence" value="0x00000090" style="width:9em;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase"> <span id="csv-seq-decoded" style="font-size:0.82em;color:var(--warm-gray,#807669)"></span></div>
+
+    <span style="color:var(--warm-gray,#807669)">script requires:</span>
+    <span style="font-family:ui-monospace,Menlo,monospace;font-size:0.88em">144 blocks (stack-top = <code>0x00000090</code>, type-bit clear)</span>
+  </div>
+
+  <div style="display:flex;gap:0.5em;margin:0.5em 0">
+    <button id="csv-step-btn"  style="padding:0.4em 1em;font-weight:600">Step →</button>
+    <button id="csv-run-btn"   style="padding:0.4em 1em">Run to end</button>
+    <button id="csv-reset-btn" style="padding:0.4em 1em">Reset</button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1em;margin-top:0.8em;font-family:ui-monospace,Menlo,monospace;font-size:0.82em">
+    <div>
+      <div style="font-weight:600;margin-bottom:0.3em">Script (▶ = current op):</div>
+      <div id="csv-script" style="background:rgba(0,0,0,0.05);padding:0.6em;border-radius:4px;min-height:9em;line-height:1.6"></div>
+    </div>
+    <div>
+      <div style="font-weight:600;margin-bottom:0.3em">Stack (top on right):</div>
+      <div id="csv-stack" style="background:rgba(0,0,0,0.05);padding:0.6em;border-radius:4px;min-height:3em;line-height:1.6"></div>
+      <div style="font-weight:600;margin:0.6em 0 0.3em 0">CSV sub-checks:</div>
+      <div id="csv-checks" style="background:rgba(0,0,0,0.05);padding:0.6em;border-radius:4px;min-height:7em;line-height:1.65"></div>
+    </div>
+  </div>
+
+  <div id="csv-narr" style="margin-top:0.8em;padding:0.7em;background:rgba(0,0,0,0.05);border-radius:4px;font-size:0.88em;line-height:1.45;min-height:3em"></div>
+</div>
+
+<script>
+(function(){
+  const STACK_VAL = 144;          // the script's required delay (decimal)
+  const STACK_HEX = 0x00000090;   // same value as 32-bit field for type-bit check (bit 22 = 0 → block-mode)
+  const BIT_31 = 0x80000000;
+  const BIT_22 = 0x00400000;
+  const LOW_16 = 0x0000FFFF;
+
+  const $ = (id) => document.getElementById(id);
+  const elVer       = $('csv-version');
+  const elSeq       = $('csv-sequence');
+  const elSeqDec    = $('csv-seq-decoded');
+  const btnStep     = $('csv-step-btn');
+  const btnRun      = $('csv-run-btn');
+  const btnReset    = $('csv-reset-btn');
+  const elScript    = $('csv-script');
+  const elStack     = $('csv-stack');
+  const elChecks    = $('csv-checks');
+  const elNarr      = $('csv-narr');
+
+  const SCENARIOS = {
+    happy:    { ver: 2, seq: '0x00000090' },
+    oldver:   { ver: 1, seq: '0x00000090' },
+    disabled: { ver: 2, seq: '0x80000090' },
+    typemm:   { ver: 2, seq: '0x00400090' },  // type-bit set in nSeq but not in stack
+    tooshort: { ver: 2, seq: '0x00000010' }   // 16 < 144
+  };
+  document.querySelectorAll('[data-csv-scenario]').forEach(b => {
+    b.addEventListener('click', () => {
+      const s = SCENARIOS[b.dataset.csvScenario];
+      elVer.value = s.ver;
+      elSeq.value = s.seq;
+      decodeSeq();
+      reset();
+    });
+  });
+
+  function parseSeq(){
+    const s = (elSeq.value || '').trim().replace(/^0x/i,'');
+    if (!/^[0-9a-fA-F]{1,8}$/.test(s)) return NaN;
+    return parseInt(s, 16) >>> 0;
+  }
+  function decodeSeq(){
+    const v = parseSeq();
+    if (Number.isNaN(v)){ elSeqDec.textContent = '(invalid hex)'; return; }
+    const disabled = !!(v & BIT_31);
+    const isTime   = !!(v & BIT_22);
+    const value    = v & LOW_16;
+    const tag = disabled ? 'BIP 68 DISABLED'
+              : (isTime ? `time: ${value} × 512s = ${(value*512/60).toFixed(1)} min`
+                        : `blocks: ${value}`);
+    elSeqDec.textContent = `→ ${tag}`;
+  }
+  elSeq.addEventListener('input', () => { decodeSeq(); reset(); });
+  elVer.addEventListener('change', reset);
+  decodeSeq();
+
+  const STEPS = [
+    { script: 0, narr: 'Script loaded. CSV will inspect the stack value (144) against tx.version, the BIP 68 enable bit, the type flag, and the masked sequence value.',
+      mutate: (s) => { s.stack = []; s.checks = []; } },
+    { script: 1, narr: 'OP_PUSHBYTES_2 pushes the 2-byte little-endian encoding of 144 (0x0090) onto the stack. CSV will read this as the required minimum sequence value.',
+      mutate: (s) => { s.stack = [144]; } },
+    { script: 2, narr: 'OP_CHECKSEQUENCEVERIFY peeks at the top stack value (144). It does NOT pop — OP_DROP will clean up afterward. Five sub-checks now run against tx.version and tx.input[0].nSequence.',
+      mutate: (s) => { s.checks.push({ label: 'Peek top of stack → 144', ok: true }); } },
+    { script: 2, narr: null,
+      mutate: (s, ctx) => {
+        const ok = ctx.version >= 2;
+        s.checks.push({ label: `tx.version (${ctx.version}) ≥ 2`, ok,
+          note: ok ? 'BIP 68 active' : 'BIP 68 only enforces relative locks on v2+ transactions' });
+        if (!ok) s.failed = 'OP_CSV: transaction version too old';
+      } },
+    { script: 2, narr: null,
+      mutate: (s, ctx) => {
+        const enabled = (ctx.seq & BIT_31) === 0;
+        s.checks.push({
+          label: `nSequence bit 31 clear (${enabled ? 'BIP 68 enabled' : 'BIP 68 disabled by this input'})`,
+          ok: enabled,
+          note: enabled ? 'relative lock will be enforced for this input'
+                        : 'bit 31 set — input opted out of BIP 68'
+        });
+        if (!enabled && !s.failed) s.failed = 'OP_CSV: BIP 68 disabled by nSequence bit 31';
+      } },
+    { script: 2, narr: null,
+      mutate: (s, ctx) => {
+        const stackTime = (STACK_HEX & BIT_22) !== 0;
+        const seqTime   = (ctx.seq    & BIT_22) !== 0;
+        const ok = stackTime === seqTime;
+        s.checks.push({
+          label: `Type flag (bit 22) match: stack = ${stackTime?'time':'blocks'}, nSeq = ${seqTime?'time':'blocks'}`,
+          ok,
+          note: ok ? 'same units' : 'mixing block-mode and time-mode — script fails'
+        });
+        if (!ok && !s.failed) s.failed = 'OP_CSV: type-flag mismatch';
+      } },
+    { script: 2, narr: null,
+      mutate: (s, ctx) => {
+        const stackVal = STACK_HEX & LOW_16;
+        const seqVal   = ctx.seq    & LOW_16;
+        const ok = seqVal >= stackVal;
+        s.checks.push({
+          label: `nSequence value (${seqVal}) ≥ stack value (${stackVal})`,
+          ok,
+          note: ok ? `delay satisfied: ${seqVal} ≥ ${stackVal}` : `only ${seqVal} elapsed; need ${stackVal}`
+        });
+        if (!ok && !s.failed) s.failed = `OP_CSV: insufficient delay (${seqVal} < ${stackVal})`;
+      } },
+    { script: 2, narr: null,
+      mutate: (s) => {
+        if (s.failed){
+          s.halted = true;
+          s.narr = `CSV FAILED: ${s.failed}. Execution halts; the output stays time-locked.`;
+        } else {
+          s.narr = 'All four CSV sub-checks passed. Execution continues with the stack unchanged (CSV is non-destructive).';
+        }
+      } },
+    { script: 3, narr: 'OP_DROP pops the 144 off the stack, leaving it empty. CSV intentionally didn\'t pop so OP_DROP could clean up afterward — symmetric to CLTV\'s pattern.',
+      mutate: (s) => { s.stack.pop(); } },
+    { script: 4, narr: 'The owner\'s 33-byte compressed public key is pushed onto the stack, ready for OP_CHECKSIG.',
+      mutate: (s) => { s.stack.push('pubkey'); } },
+    { script: 5, narr: 'OP_CHECKSIG pops the pubkey and the signature (from the scriptSig), verifies the ECDSA signature against the transaction digest, and pushes TRUE if valid. We assume a valid signature here; the timelock is what this widget is about.',
+      mutate: (s) => { s.stack = ['TRUE']; } },
+    { script: 6, narr: 'Script terminates with TRUE on the stack. Spend is valid: the relative timelock has elapsed (≥144 blocks since this output was mined), the spender provided a valid signature, and tx.version + nSequence cooperated to let CSV enforce the delay.',
+      mutate: (s) => { s.done = true; } }
+  ];
+
+  const SCRIPT_TOKENS = ['', '<144>', 'OP_CHECKSEQUENCEVERIFY', 'OP_DROP', '<pubkey>', 'OP_CHECKSIG', ''];
+
+  let state = null;
+  let stepIdx = 0;
+
+  function renderScript(){
+    const parts = SCRIPT_TOKENS.slice(1,6).map((tok, i) => {
+      const cursor   = (state.scriptCursor === i+1) ? '▶ ' : '   ';
+      const active   = (state.scriptCursor === i+1) ? 'font-weight:700' : 'opacity:0.6';
+      const completed= (state.scriptCursor > i+1) ? 'text-decoration:line-through;opacity:0.45' : '';
+      return `<div style="${active};${completed}">${cursor}${tok}</div>`;
+    });
+    elScript.innerHTML = parts.join('');
+  }
+  function renderStack(){
+    if (state.stack.length === 0){ elStack.innerHTML = '<em style="opacity:0.6">(empty)</em>'; return; }
+    elStack.innerHTML = state.stack.map((v,i) =>
+      `<div style="${i===state.stack.length-1?'font-weight:700':''}">[${i}] ${v}</div>`
+    ).join('');
+  }
+  function renderChecks(){
+    if (state.checks.length === 0){ elChecks.innerHTML = '<em style="opacity:0.6">(CSV not yet entered)</em>'; return; }
+    elChecks.innerHTML = state.checks.map(c => {
+      const mark = c.ok ? '<span style="color:#2a8000;font-weight:700">✓</span>'
+                        : '<span style="color:#c00000;font-weight:700">✗</span>';
+      const note = c.note ? ` <span style="opacity:0.7">— ${c.note}</span>` : '';
+      return `<div>${mark} ${c.label}${note}</div>`;
+    }).join('');
+  }
+  function renderNarr(){
+    const text = state.narr || '';
+    if (state.halted){ elNarr.innerHTML = `<div style="color:#c00000;font-weight:700">✗ ${text}</div>`; }
+    else if (state.done){ elNarr.innerHTML = `<div style="color:#2a8000;font-weight:700">✓ ${text}</div>`; }
+    else { elNarr.innerHTML = `<div>${text}</div>`; }
+  }
+
+  function ctx(){ return { version: parseInt(elVer.value,10), seq: parseSeq() >>> 0 }; }
+
+  function reset(){
+    state = { stack: [], checks: [], scriptCursor: 0, failed: null, halted: false, done: false, narr: STEPS[0].narr };
+    stepIdx = 0;
+    STEPS[0].mutate(state, ctx());
+    renderScript(); renderStack(); renderChecks(); renderNarr();
+    btnStep.disabled = false; btnRun.disabled = false;
+  }
+  function step(){
+    if (stepIdx >= STEPS.length - 1){ btnStep.disabled = true; btnRun.disabled = true; return; }
+    stepIdx++;
+    const s = STEPS[stepIdx];
+    state.scriptCursor = s.script;
+    if (s.narr) state.narr = s.narr;
+    s.mutate(state, ctx());
+    if (state.halted){ btnStep.disabled = true; btnRun.disabled = true; }
+    renderScript(); renderStack(); renderChecks(); renderNarr();
+  }
+  function run(){ while (stepIdx < STEPS.length - 1 && !state.halted) step(); }
+
+  btnStep.addEventListener('click', step);
+  btnRun.addEventListener('click', run);
+  btnReset.addEventListener('click', reset);
+  reset();
+})();
+</script>
+
 <div class="box insight">
 <div class="box-title">CSV Enables Lightning Network</div>
 <p>CSV is the critical building block for the Lightning Network. In a Lightning commitment transaction, the <strong>to_local</strong> output (the channel partner's own funds) is locked with a CSV delay—typically 144 blocks (1 day) to 2,016 blocks (2 weeks). This delay gives the counterparty time to detect a revoked commitment and broadcast a penalty transaction. Without CSV, Lightning's security model would not work.</p>

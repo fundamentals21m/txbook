@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <body>
 <header class="site-header">
  <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
- <nav><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript" class="active">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript" class="active">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
 </header>
 <div class="content-wrap">
  <span class="chapter-label">Part IV · The Taproot Era</span>
@@ -151,15 +151,304 @@ document.addEventListener('DOMContentLoaded', function() {
 </table>
 </div>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">13.5.1</span>The First Byte: Leaf Version and Parity</h3>
-<p>The first byte <code>c0</code> encodes two pieces of information:</p>
-<ul>
-<li><strong>Leaf version</strong> (bits 1–7): \(\texttt{c0} &amp; \texttt{fe} = \texttt{c0} = 192\). This is the initial TapScript leaf version defined by <a href="https://bips.magicinternetmath.com/#/section/22" target="_blank" style="color:var(--bitcoin)" title="Study BIP 342 on Magic Internet Math">BIP 342</a>. Future soft forks can introduce new leaf versions with different script semantics.</li>
-<li><strong>Output key parity</strong> (bit 0): \(\texttt{c0} &amp; \texttt{01} = 0\). The output key \(Q\) has an <strong>even</strong> \(y\)-coordinate. This bit is needed because the verifier must reconstruct \(Q\) from the internal key and tweak, and needs to know which square root to select.</li>
-</ul>
+<p>The first byte <code>c0</code> packs two pieces of information into 8 bits: the top 7 bits are the leaf version, the bottom bit is the output-key parity. Remember that <strong>bit 0 is the rightmost (least-significant) bit</strong> of the byte — it still lives inside the same 8 bits as everything else.</p>
+
+<div style="margin:0.9rem auto;max-width:520px;text-align:center">
+ <div style="font-size:0.72rem;color:#807669;margin-bottom:0.15rem">byte c0, bit layout</div>
+ <table style="border-collapse:collapse;margin:0 auto;font-family:'Courier New',monospace">
+  <tr style="font-size:0.7rem;color:#807669">
+   <td style="padding:0 0.35rem">7</td><td style="padding:0 0.35rem">6</td><td style="padding:0 0.35rem">5</td><td style="padding:0 0.35rem">4</td>
+   <td style="padding:0 0.35rem">3</td><td style="padding:0 0.35rem">2</td><td style="padding:0 0.35rem">1</td><td style="padding:0 0.35rem">0</td>
+  </tr>
+  <tr style="font-weight:700;font-size:1rem">
+   <td style="background:rgba(41,98,255,0.14);color:#2962ff;border:1px solid #c8d8ff;padding:0.45rem 0.6rem">1</td>
+   <td style="background:rgba(41,98,255,0.14);color:#2962ff;border:1px solid #c8d8ff;padding:0.45rem 0.6rem">1</td>
+   <td style="background:rgba(41,98,255,0.14);color:#2962ff;border:1px solid #c8d8ff;padding:0.45rem 0.6rem">0</td>
+   <td style="background:rgba(41,98,255,0.14);color:#2962ff;border:1px solid #c8d8ff;padding:0.45rem 0.6rem">0</td>
+   <td style="background:rgba(41,98,255,0.14);color:#2962ff;border:1px solid #c8d8ff;padding:0.45rem 0.6rem">0</td>
+   <td style="background:rgba(41,98,255,0.14);color:#2962ff;border:1px solid #c8d8ff;padding:0.45rem 0.6rem">0</td>
+   <td style="background:rgba(41,98,255,0.14);color:#2962ff;border:1px solid #c8d8ff;padding:0.45rem 0.6rem">0</td>
+   <td style="background:rgba(128,0,200,0.14);color:#8000c8;border:1px solid #d6b8f0;padding:0.45rem 0.6rem">0</td>
+  </tr>
+  <tr style="font-size:0.72rem;font-weight:700">
+   <td colspan="7" style="color:#2962ff;padding-top:0.35rem">leaf version (bits 1–7) = 192</td>
+   <td style="color:#8000c8;padding-top:0.35rem">parity<br>(bit 0) = 0</td>
+  </tr>
+ </table>
+ <div style="font-size:0.7rem;color:#807669;margin-top:0.35rem;font-style:italic">The colour change marks the field boundary; the byte itself is still one contiguous row of 8 bits.</div>
+</div>
+
+<p>Masking with AND is how the verifier separates the two fields from the packed byte:</p>
+
+<p><strong>Leaf version</strong> — keep bits 1–7, zero bit 0:</p>
+<pre style="background:var(--field-bg);border:1px solid var(--border);border-radius:6px;padding:0.9rem 1.2rem;font-family:'Courier New',monospace;font-size:0.85rem;line-height:1.55;margin:0.5rem 0 0.9rem;overflow-x:auto;color:var(--text)">
+            hex   binary
+  byte      c0    1100 0000
+  mask      fe    1111 1110
+  ─────────────────────────
+  c0 AND fe  =    1100 0000  =  c0  =  192
+</pre>
+<p style="margin-top:-0.3rem">The leaf version <code>c0</code> is the initial TapScript leaf version defined by <a href="https://bips.magicinternetmath.com/#/section/22" target="_blank" style="color:var(--bitcoin)" title="Study BIP 342 on Magic Internet Math">BIP 342</a>. Future soft forks can introduce new leaf versions with different script semantics, so checking the version tells the verifier which rules to apply.</p>
+
+<p><strong>Output-key parity</strong> — keep only bit 0:</p>
+<pre style="background:var(--field-bg);border:1px solid var(--border);border-radius:6px;padding:0.9rem 1.2rem;font-family:'Courier New',monospace;font-size:0.85rem;line-height:1.55;margin:0.5rem 0 0.9rem;overflow-x:auto;color:var(--text)">
+            hex   binary
+  byte      c0    1100 0000
+  mask      01    0000 0001
+  ─────────────────────────
+  c0 AND 01  =    0000 0000  =  0   →  Q has EVEN y
+</pre>
+<p style="margin-top:-0.3rem">The parity bit is 0, so the output key <em>Q</em> has an <strong>even</strong> <em>y</em>-coordinate. This bit is needed because the verifier must reconstruct <em>Q</em> from the internal key and tweak, and needs to know which of the two square roots to select. A parity of 1 would mean odd <em>y</em>.</p>
+
+<div class="box parsebox" style="padding:0.9rem 1rem;margin-top:1rem">
+<div class="box-title" style="margin-bottom:0.5rem">Live: extract version and parity, step by step</div>
+<p style="font-size:0.78rem;color:#807669;margin-bottom:0.6rem">
+Change the byte below and click <em>Step</em> to walk through the two AND-mask extractions. Try <code>c1</code> to see the parity flip to ODD y, or <code>c2</code> for a reserved future leaf version.
+</p>
+
+<div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;margin-bottom:0.6rem">
+ <label style="font-size:0.78rem;color:#191970;font-weight:600">byte:</label>
+ <input type="text" id="bx-byte" value="c0" maxlength="2" onchange="bxReset()" style="font-family:'Courier New',monospace;font-size:1rem;padding:0.35rem 0.5rem;border:1px solid #e0ddd6;border-radius:4px;width:4rem;text-align:center">
+ <button onclick="bxStep()" id="bx-btn" style="padding:0.35rem 0.9rem;background:#f7931a;color:#fff;border:none;border-radius:4px;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit">Step →</button>
+ <button onclick="bxReset()" style="padding:0.35rem 0.8rem;background:#fafaf5;color:#191970;border:1px solid #e0ddd6;border-radius:4px;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit">Reset</button>
+ <span id="bx-counter" style="font-family:'Courier New',monospace;font-size:0.74rem;color:#807669">step 0 / 5</span>
+</div>
+
+<div id="bx-narr" style="font-family:'Courier New',monospace;font-size:0.8rem;color:#191970;font-weight:600;min-height:1.5rem;margin-bottom:0.5rem;padding:0.4rem 0.6rem;background:#fafaf5;border-radius:4px">type a hex byte, click Step</div>
+
+<div id="bx-vars" style="font-family:'Courier New',monospace;font-size:0.82rem;line-height:1.7"></div>
+</div>
+
+<script>
+(function(){
+  const toBin = n => n.toString(2).padStart(8,"0").replace(/^(....)(....)$/, "$1 $2");
+  let step = 0;
+  let data = null;
+
+  function prepare(){
+    const raw = document.getElementById("bx-byte").value.trim().toLowerCase();
+    if (!/^[0-9a-f]{1,2}$/.test(raw)) return null;
+    const byte = parseInt(raw, 16);
+    const ver = byte & 0xfe;
+    const par = byte & 0x01;
+    const verNote = ver === 0xc0
+      ? "c0 — the initial TapScript leaf version (BIP 342)."
+      : ver === 0xc2
+        ? "c2 — not currently defined; soft-forks can assign new meanings to unused versions."
+        : "0x"+ver.toString(16).padStart(2,"0")+" — non-standard leaf version.";
+    const parNote = par === 0
+      ? "parity = 0 → Q has EVEN y-coordinate."
+      : "parity = 1 → Q has ODD y-coordinate (verifier picks the other square root).";
+    return { byte, ver, par, verNote, parNote };
+  }
+
+  function defs(d){
+    return [
+      { narr:"Input byte — show it in hex and as 8 binary bits.",
+        row:'<span style="color:#807669">byte       </span> = <span style="color:#191970;font-weight:700">'+d.byte.toString(16).padStart(2,"0")+'</span> = <span style="color:#191970">'+toBin(d.byte)+'</span>' },
+      { narr:"Version mask is fe = 1111 1110 — keeps the top 7 bits, zeros bit 0.",
+        row:'<span style="color:#807669">mask (fe)  </span> = <span style="color:#2962ff">'+toBin(0xfe)+'</span>' },
+      { narr:"Bitwise AND: byte & fe. Every bit that was 1 in BOTH byte and mask stays 1; everything else is 0. Since the mask zeroes only bit 0, the top 7 bits of byte survive.",
+        row:'<span style="color:#807669">byte & fe  </span> = <span style="color:#2962ff;font-weight:700">'+toBin(d.ver)+'</span> = <span style="color:#2962ff;font-weight:700">'+d.ver.toString(16).padStart(2,"0")+'</span> = <span style="color:#2962ff;font-weight:700">'+d.ver+'</span> decimal <span style="color:#807669;font-style:italic"> — '+d.verNote+'</span>' },
+      { narr:"Parity mask is 01 = 0000 0001 — keeps only bit 0, zeros everything else.",
+        row:'<span style="color:#807669">mask (01)  </span> = <span style="color:#8000c8">'+toBin(0x01)+'</span>' },
+      { narr:"Bitwise AND: byte & 01. Only bit 0 survives; its value is the parity.",
+        row:'<span style="color:#807669">byte & 01  </span> = <span style="color:#8000c8;font-weight:700">'+toBin(d.par)+'</span> = <span style="color:#8000c8;font-weight:700">'+d.par+'</span> <span style="color:#807669;font-style:italic"> — '+d.parNote+'</span>' },
+    ];
+  }
+
+  window.bxStep = function(){
+    if (!data) data = prepare();
+    if (!data){
+      document.getElementById("bx-narr").textContent = "enter a valid 1–2 digit hex byte";
+      return;
+    }
+    const d = defs(data);
+    if (step >= d.length) return;
+    step++;
+    const cur = d[step-1];
+    document.getElementById("bx-narr").textContent = cur.narr;
+    document.getElementById("bx-counter").textContent = "step "+step+" / "+d.length;
+    const line = document.createElement("div");
+    line.innerHTML = cur.row;
+    document.getElementById("bx-vars").appendChild(line);
+  };
+  window.bxReset = function(){
+    step = 0; data = null;
+    document.getElementById("bx-vars").innerHTML = "";
+    document.getElementById("bx-narr").textContent = "type a hex byte, click Step";
+    document.getElementById("bx-counter").textContent = "step 0 / 5";
+  };
+})();
+</script>
+
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">13.5.2</span>The Internal Key</h3>
 <p>The next 32 bytes are the <strong>internal key</strong> \(P\) (x-only):</p>
 <p style="text-align:center"><code>d9dfdf0f e3c83e98 70095d67 fff59a80 56dad28c 6dfb944b b71cf64b 90ace9a7</code></p>
 <p>This is the key that was <em>hidden</em> during key path spending. In a key path spend (Input 0), the internal key is never revealed—only the tweaked output key \(Q\) appears. In a script path spend, the internal key must be disclosed so the verifier can recompute the tweak and confirm that \(Q = P + tG\).</p>
+
+<div class="box parsebox" style="padding:0.9rem 1rem;margin-top:1rem">
+<div class="box-title" style="margin-bottom:0.5rem">Live: reconstruct Q step by step</div>
+<p style="font-size:0.78rem;color:#807669;margin-bottom:0.6rem">
+Each click reveals one intermediate value. Variables accumulate as you go, so you can see exactly how <em>Q</em> is built from <em>P<sub>x</sub></em> and the Merkle root <em>c</em>.
+</p>
+
+<div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.7rem;flex-wrap:wrap">
+ <button onclick="rcStep()" id="rc-btn" style="padding:0.35rem 1rem;background:#f7931a;color:#fff;border:none;border-radius:4px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit">Step →</button>
+ <button onclick="rcReset()" style="padding:0.35rem 0.8rem;background:#fafaf5;color:#191970;border:1px solid #e0ddd6;border-radius:4px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit">Reset</button>
+ <span id="rc-counter" style="font-family:'Courier New',monospace;font-size:0.74rem;color:#807669">step 0 / 12</span>
+ <span style="flex:1"></span>
+ <span id="rc-phase" style="font-size:0.7rem;color:#807669;font-style:italic"></span>
+</div>
+
+<div id="rc-narr" style="font-family:'Courier New',monospace;font-size:0.8rem;color:#191970;font-weight:600;min-height:1.5rem;margin-bottom:0.5rem;padding:0.4rem 0.6rem;background:#fafaf5;border-radius:4px">click Step to begin</div>
+
+<div id="rc-vars" style="font-family:'Courier New',monospace;font-size:0.76rem;line-height:1.6"></div>
+
+<div id="rc-verdict" style="margin-top:0.6rem;padding:0.7rem 0.9rem;border-radius:6px;border:2px solid transparent;font-weight:700;text-align:center;font-family:Inter,sans-serif;font-size:0.88rem"></div>
+</div>
+
+<script>
+(function(){
+  const P_=0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2Fn,
+        N_=0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141n,
+        GX=0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798n,
+        GY=0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8n;
+  const mod=(a,m)=>((a%m)+m)%m;
+  function modPow(b,e,m){let r=1n;b=mod(b,m);while(e>0n){if(e&1n)r=(r*b)%m;e>>=1n;b=(b*b)%m;}return r;}
+  const modInv=(a,m)=>modPow(mod(a,m),m-2n,m);
+  const modSqrt=a=>modPow(a,(P_+1n)/4n,P_);
+  function liftX(x){const c=mod(mod(x*x*x,P_)+7n,P_);const y=modSqrt(c);return(y&1n)===0n?[x,y]:[x,P_-y];}
+  function ptDbl(A){if(!A)return null;const[x,y]=A;if(y===0n)return null;const s=mod(3n*x*x*modInv(2n*y,P_),P_);const x3=mod(s*s-2n*x,P_);return[x3,mod(s*(x-x3)-y,P_)];}
+  function ptAdd(A,B){if(!A)return B;if(!B)return A;const[x1,y1]=A,[x2,y2]=B;if(x1===x2){if(mod(y1+y2,P_)===0n)return null;return ptDbl(A);}const s=mod((y2-y1)*modInv(mod(x2-x1,P_),P_),P_);const x3=mod(s*s-x1-x2,P_);return[x3,mod(s*(x1-x3)-y1,P_)];}
+  function mul(k,Pt){k=mod(k,N_);if(k===0n)return null;let r=null,a=Pt;while(k>0n){if(k&1n)r=ptAdd(r,a);a=ptDbl(a);k>>=1n;}return r;}
+
+  const h2b=h=>{h=h.replace(/\s+/g,"");const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a;};
+  const b2h=b=>Array.from(b).map(x=>x.toString(16).padStart(2,"0")).join("");
+  const i2h=(x,len=32)=>x.toString(16).padStart(len*2,"0");
+  const h2i=h=>BigInt("0x"+h.replace(/\s+/g,""));
+  async function sha256(b){return new Uint8Array(await crypto.subtle.digest("SHA-256",b));}
+
+  const SPECIMEN = {
+    px:"d9dfdf0fe3c83e9870095d67fff59a8056dad28c6dfb944bb71cf64b90ace9a7",
+    c: "fc547ac3bb0bc2d6bfd4c647e8342ad62ed89a15b005ccc2dde9efc4cb8573f0",
+    qx:"5f4237bd7f93c69403a30c6b641f27ccf5201090152fcf1596474221307831c3",
+  };
+
+  let step = 0;
+  let computed = null;
+
+  async function compute(){
+    if (computed) return computed;
+    const px = h2i(SPECIMEN.px);
+    const cBig = h2i(SPECIMEN.c);
+    const qxExp = h2i(SPECIMEN.qx);
+    const x3 = mod(px*px*px, P_);
+    const cEq = mod(x3 + 7n, P_);
+    const yCand = modSqrt(cEq);
+    const Py = (yCand & 1n) === 0n ? yCand : P_ - yCand;
+    const tagHash = await sha256(new TextEncoder().encode("TapTweak"));
+    const data = new Uint8Array(64);
+    data.set(h2b(SPECIMEN.px), 0);
+    data.set(h2b(SPECIMEN.c), 32);
+    const preimage = new Uint8Array(tagHash.length*2 + data.length);
+    preimage.set(tagHash, 0); preimage.set(tagHash, tagHash.length); preimage.set(data, tagHash.length*2);
+    const tRawBytes = await sha256(preimage);
+    const tRaw = h2i(b2h(tRawBytes));
+    const t = mod(tRaw, N_);
+    const tG = mul(t, [GX, GY]);
+    const Q = ptAdd([px, Py], tG);
+    computed = { px, Py, x3, cEq, yCand, tagHash, data, preimage, tRaw, t, tG, Q, qxExp };
+    return computed;
+  }
+
+  function stepDefs(c){
+    return [
+      { phase:"inputs", narr:"Load the three inputs from the chapter: P.x, Merkle root c, and the on-chain Q.x we're trying to reproduce.",
+        rows:[
+          { k:"P.x       ", v:SPECIMEN.px,  col:"#2962ff" },
+          { k:"c         ", v:SPECIMEN.c,   col:"#50a000" },
+          { k:"Q.x (goal)", v:SPECIMEN.qx,  col:"#8000c8" },
+        ]},
+      { phase:"A. lift P", narr:"Compute x³ mod p — the left side of the secp256k1 curve equation y² = x³ + 7.",
+        rows:[{ k:"x³ mod p  ", v:i2h(c.x3), col:"#2962ff" }]},
+      { phase:"A. lift P", narr:"Add 7 (the curve constant) to get the candidate y² value.",
+        rows:[{ k:"x³+7 mod p", v:i2h(c.cEq), col:"#2962ff" }]},
+      { phase:"A. lift P", narr:"Take the modular square root. Since p ≡ 3 (mod 4), y = c^((p+1)/4) mod p works directly.",
+        rows:[{ k:"y candidate", v:i2h(c.yCand), col:"#2962ff" }]},
+      { phase:"A. lift P", narr:"BIP 340 convention: pick the even y. Flip if the candidate was odd.",
+        rows:[{ k:"P.y (even)", v:i2h(c.Py), col:"#2962ff", note: (c.yCand & 1n) === 0n ? "candidate already even" : "candidate was odd, used p − y" }]},
+      { phase:"B. tweak", narr:"tag_hash = SHA256(\"TapTweak\"). Constant per tag — reused across every TapTweak call in Bitcoin.",
+        rows:[{ k:"tag_hash  ", v:b2h(c.tagHash), col:"#f7931a" }]},
+      { phase:"B. tweak", narr:"Build preimage = tag_hash ‖ tag_hash ‖ P.x ‖ c. The double-prepended tag gives domain separation.",
+        rows:[{ k:"preimage  ", v:b2h(c.preimage), col:"#f7931a", note:c.preimage.length+" bytes (32+32+32+32)" }]},
+      { phase:"B. tweak", narr:"t_raw = SHA256(preimage). A 256-bit output interpreted as a big-endian integer.",
+        rows:[{ k:"t_raw     ", v:i2h(c.tRaw), col:"#f7931a" }]},
+      { phase:"B. tweak", narr:"Reduce mod n (the secp256k1 group order) to get the scalar t.",
+        rows:[{ k:"t         ", v:i2h(c.t), col:"#f7931a", note: c.tRaw < N_ ? "t_raw < n, so t = t_raw" : "t_raw ≥ n, subtracted n once" }]},
+      { phase:"C. tG", narr:"Scalar-multiply t by the generator G via double-and-add. The result is a point on the curve.",
+        rows:[
+          { k:"(tG).x    ", v:i2h(c.tG[0]), col:"#009646" },
+          { k:"(tG).y    ", v:i2h(c.tG[1]), col:"#009646" },
+        ]},
+      { phase:"D. Q", narr:"Point-add P + tG using affine addition (slope = (y2−y1)/(x2−x1), x3 = slope² − x1 − x2).",
+        rows:[
+          { k:"Q.x (ours)", v:i2h(c.Q[0]), col:"#8000c8", bold:true },
+          { k:"Q.y       ", v:i2h(c.Q[1]), col:"#8000c8" },
+        ]},
+      { phase:"done", narr:"Compare our Q.x to the Q.x pulled from the scriptPubKey on-chain.",
+        rows:[
+          { k:"computed  ", v:i2h(c.Q[0]), col:"#8000c8" },
+          { k:"on-chain  ", v:SPECIMEN.qx, col:"#8000c8" },
+        ], verdict:true, ok: c.Q[0] === c.qxExp },
+    ];
+  }
+
+  window.rcStep = async function(){
+    try {
+      const c = await compute();
+      const defs = stepDefs(c);
+      if (step >= defs.length) return;
+      step++;
+      renderStep(defs);
+    } catch (e) {
+      document.getElementById("rc-narr").textContent = "error: " + e.message;
+    }
+  };
+  window.rcReset = function(){
+    step = 0;
+    document.getElementById("rc-vars").innerHTML = "";
+    document.getElementById("rc-narr").textContent = "click Step to begin";
+    document.getElementById("rc-counter").textContent = "step 0 / 12";
+    document.getElementById("rc-phase").textContent = "";
+    const v = document.getElementById("rc-verdict");
+    v.style.borderColor = "transparent"; v.style.background = "transparent"; v.textContent = "";
+  };
+
+  function renderStep(defs){
+    const cur = defs[step-1];
+    document.getElementById("rc-counter").textContent = "step " + step + " / " + defs.length;
+    document.getElementById("rc-phase").textContent = cur.phase;
+    document.getElementById("rc-narr").textContent = cur.narr;
+    const varsEl = document.getElementById("rc-vars");
+    for (const row of cur.rows){
+      const el = document.createElement("div");
+      el.innerHTML = '<span style="color:#807669">'+row.k+'</span> = <span style="color:'+row.col+';'+(row.bold?'font-weight:700':'')+';word-break:break-all">'+row.v+'</span>' + (row.note ? ' <span style="color:#807669;font-style:italic;font-size:0.72rem">— '+row.note+'</span>' : '');
+      varsEl.appendChild(el);
+    }
+    if (cur.verdict){
+      const v = document.getElementById("rc-verdict");
+      if (cur.ok){
+        v.style.borderColor="#28a745"; v.style.background="rgba(40,167,69,0.08)"; v.style.color="#28a745";
+        v.textContent = "✓ computed Q.x matches on-chain Q.x — the script tree is genuinely committed to this output";
+      } else {
+        v.style.borderColor="#dc3545"; v.style.background="rgba(220,53,69,0.08)"; v.style.color="#dc3545";
+        v.textContent = "✗ mismatch — should not happen for the specimen; recheck inputs";
+      }
+    }
+  }
+})();
+</script>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">13.5.3</span>The Merkle Proof</h3>
 <p>The remaining bytes are the <strong>Merkle proof</strong>: a sequence of 32-byte hashes, one per level of the tree. Our specimen has exactly one hash:</p>
 <p style="text-align:center"><code>776b22a1 185fb2dc 9524f6b1 78e26931 89bf0165 5d7f38f0 43923668 dc5af45b</code></p>
@@ -173,7 +462,8 @@ document.addEventListener('DOMContentLoaded', function() {
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">13.6.1</span>Step 1: TapLeaf Hash</h3>
 <p>Each leaf in the tree is hashed with the <code>TapLeaf</code> tag: \[ \text{TapLeaf}(s) = \text{tagged\_hash}(\texttt{"TapLeaf"},\; v \| \text{compact\_size}(|s|) \| s) \] where \(v\) is the leaf version byte and \(s\) is the TapScript.</p>
 <p>For our specimen:</p>
-<p>v = <code>c0</code> <br> s = <code>20f5b059… f4ac</code> (34 bytes) <br> compact_size(34) = <code>22</code> <br> TapLeaf(s) = tagged_hash(<code>"TapLeaf"</code>, <code>c0</code> \| <code>22</code> \| s)</p>
+<p>v = <code>c0</code> <br> s = <code>20f5b059… f4ac</code> (34 bytes) <br> compact_size(34) = <code>22</code> (just 34 in decimal written as one hex byte: <code>0x22</code>)</p>
+<p>\[ \text{TapLeaf}(s) \;=\; \text{tagged\_hash}(\texttt{"TapLeaf"},\; \texttt{c0} \,\|\, \texttt{22} \,\|\, s) \]</p>
 <p>The resulting leaf hash is:</p>
 <p style="text-align:center"><code>36471a88 c27bfaba f3f6ffd3 84fc7981 6b595d23 48f50f82 a08b4dde 15f2933e</code></p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">13.6.2</span>Step 2: TapBranch Hash</h3>
@@ -199,6 +489,160 @@ document.addEventListener('DOMContentLoaded', function() {
  <div style="font-size:0.7rem;color:#807669;margin-top:0.5rem">a &lt; b lexicographically → concatenate a ‖ b (canonical ordering)</div>
  </div>
 </div>
+
+<div class="box parsebox" style="padding:0.9rem 1rem;margin-top:1rem">
+<div class="box-title" style="margin-bottom:0.5rem">Live: build the Merkle root step by step</div>
+<p style="font-size:0.78rem;color:#807669;margin-bottom:0.6rem">
+Each click reveals one intermediate value as the verifier constructs <em>c</em> — the Merkle root that feeds into the TapTweak of §13.5.2. The variables accumulate; nothing is hidden once computed.
+</p>
+
+<div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.7rem;flex-wrap:wrap">
+ <button onclick="mrStep()" id="mr-btn" style="padding:0.35rem 1rem;background:#f7931a;color:#fff;border:none;border-radius:4px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit">Step →</button>
+ <button onclick="mrReset()" style="padding:0.35rem 0.8rem;background:#fafaf5;color:#191970;border:1px solid #e0ddd6;border-radius:4px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit">Reset</button>
+ <span id="mr-counter" style="font-family:'Courier New',monospace;font-size:0.74rem;color:#807669">step 0 / 11</span>
+ <span style="flex:1"></span>
+ <span id="mr-phase" style="font-size:0.7rem;color:#807669;font-style:italic"></span>
+</div>
+
+<div id="mr-narr" style="font-family:'Courier New',monospace;font-size:0.8rem;color:#191970;font-weight:600;min-height:1.5rem;margin-bottom:0.5rem;padding:0.4rem 0.6rem;background:#fafaf5;border-radius:4px">click Step to begin</div>
+
+<div id="mr-vars" style="font-family:'Courier New',monospace;font-size:0.76rem;line-height:1.6"></div>
+
+<div id="mr-verdict" style="margin-top:0.6rem;padding:0.7rem 0.9rem;border-radius:6px;border:2px solid transparent;font-weight:700;text-align:center;font-family:Inter,sans-serif;font-size:0.88rem"></div>
+</div>
+
+<script>
+(function(){
+  const h2b=h=>{h=h.replace(/\s+/g,"");const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a;};
+  const b2h=b=>Array.from(b).map(x=>x.toString(16).padStart(2,"0")).join("");
+  const short=h=>h.length<=26?h:h.slice(0,12)+"…"+h.slice(-12);
+  async function sha256(b){return new Uint8Array(await crypto.subtle.digest("SHA-256",b));}
+
+  const SPEC = {
+    v:0xc0,
+    s:"20f5b059b9a72298ccbefff59d9b943f7e0fc91d8a3b944a95e7b6390cc99eb5f4ac",
+    sib:"776b22a1185fb2dc9524f6b178e2693189bf01655d7f38f043923668dc5af45b",
+    expectedRoot:"fc547ac3bb0bc2d6bfd4c647e8342ad62ed89a15b005ccc2dde9efc4cb8573f0",
+  };
+
+  // Each row: {label, value, color, phase}
+  let step = 0;
+  let computed = null; // cache after first Step press
+
+  async function compute(){
+    if (computed) return computed;
+    const leafTagHash = await sha256(new TextEncoder().encode("TapLeaf"));
+    const s = h2b(SPEC.s);
+    const cs = s.length;
+    const leafInput = new Uint8Array(1 + 1 + s.length);
+    leafInput[0] = SPEC.v; leafInput[1] = cs; leafInput.set(s, 2);
+    const leafPre = new Uint8Array(leafTagHash.length*2 + leafInput.length);
+    leafPre.set(leafTagHash, 0);
+    leafPre.set(leafTagHash, leafTagHash.length);
+    leafPre.set(leafInput, leafTagHash.length*2);
+    const leafHash = await sha256(leafPre);
+    const sibling = h2b(SPEC.sib);
+    const cmp = (function(a,b){for(let i=0;i<a.length;i++){if(a[i]!==b[i])return a[i]-b[i];}return 0;})(leafHash, sibling);
+    const [first, second] = cmp < 0 ? [leafHash, sibling] : [sibling, leafHash];
+    const brTagHash = await sha256(new TextEncoder().encode("TapBranch"));
+    const brInput = new Uint8Array(first.length + second.length);
+    brInput.set(first, 0); brInput.set(second, first.length);
+    const brPre = new Uint8Array(brTagHash.length*2 + brInput.length);
+    brPre.set(brTagHash, 0);
+    brPre.set(brTagHash, brTagHash.length);
+    brPre.set(brInput, brTagHash.length*2);
+    const root = await sha256(brPre);
+    computed = { leafTagHash, s, cs, leafInput, leafPre, leafHash, sibling, cmp, first, second, brTagHash, brInput, brPre, root };
+    return computed;
+  }
+
+  function stepDefs(c){
+    return [
+      { phase:"A. TapLeaf", narr:"Inputs: leaf version v, TapScript s (34 B), sibling hash.",
+        rows:[
+          {k:"v            ", v:c.s ? "c0" : "c0", col:"#2962ff"},
+          {k:"s            ", v:SPEC.s, col:"#50a000", full:true},
+          {k:"sibling hash ", v:SPEC.sib, col:"#f7931a", full:true},
+        ]},
+      { phase:"A. TapLeaf", narr:"tag_hash = SHA256(\"TapLeaf\"). Computed once, reused for every leaf in the tree.",
+        rows:[{k:"tag_hash    ", v:b2h(c.leafTagHash), col:"#50a000", full:true}]},
+      { phase:"A. TapLeaf", narr:"compact_size(|s|) — 34 in decimal written as a single hex byte.",
+        rows:[{k:"compact_size", v:c.cs.toString(16).padStart(2,"0") + "  (34 decimal → 0x22)", col:"#50a000"}]},
+      { phase:"A. TapLeaf", narr:"Build preimage = tag_hash ‖ tag_hash ‖ v ‖ compact_size ‖ s.",
+        rows:[{k:"leaf preimg ", v:b2h(c.leafPre), col:"#50a000", full:true, note:(c.leafPre.length)+" bytes (32+32+1+1+34)"}]},
+      { phase:"A. TapLeaf", narr:"TapLeaf hash = SHA256(preimage).",
+        rows:[{k:"TapLeaf hash", v:b2h(c.leafHash), col:"#50a000", full:true,
+               note:(b2h(c.leafHash) === "36471a88c27bfabaf3f6ffd384fc79816b595d2348f50f82a08b4dde15f2933e" ? "✓ matches specimen's 36471a88…15f2933e" : "mismatch")}]},
+      { phase:"B. Sort", narr:"Compare the two children byte-by-byte to enforce canonical ordering.",
+        rows:[
+          {k:"a (leaf)    ", v:b2h(c.leafHash), col:"#2962ff", full:true},
+          {k:"b (sibling) ", v:b2h(c.sibling), col:"#2962ff", full:true},
+          {k:"a[0] vs b[0]", v:"0x"+c.leafHash[0].toString(16).padStart(2,"0")+" vs 0x"+c.sibling[0].toString(16).padStart(2,"0"), col:"#2962ff"},
+        ]},
+      { phase:"B. Sort", narr:"Because a[0] < b[0], we have a < b lexicographically. Concatenate a then b.",
+        rows:[{k:"ordering    ", v:c.cmp<0 ? "a ‖ b (a is smaller)" : "b ‖ a (b is smaller)", col:"#2962ff"}]},
+      { phase:"C. TapBranch", narr:"tag_hash = SHA256(\"TapBranch\"). Different tag than TapLeaf → same bytes cannot collide with a leaf hash.",
+        rows:[{k:"tag_hash    ", v:b2h(c.brTagHash), col:"#f7931a", full:true}]},
+      { phase:"C. TapBranch", narr:"Build preimage = tag_hash ‖ tag_hash ‖ sort(a, b).",
+        rows:[{k:"branch pre  ", v:b2h(c.brPre), col:"#f7931a", full:true, note:(c.brPre.length)+" bytes (32+32+32+32)"}]},
+      { phase:"C. TapBranch", narr:"Merkle root = SHA256(preimage). This is the c that the output key Q commits to.",
+        rows:[{k:"Merkle root ", v:b2h(c.root), col:"#8000c8", full:true, bold:true}]},
+      { phase:"done", narr:"Compare against the on-chain value.",
+        rows:[
+          {k:"computed    ", v:b2h(c.root), col:"#8000c8", full:true},
+          {k:"expected    ", v:SPEC.expectedRoot, col:"#8000c8", full:true},
+        ], verdict:true},
+    ];
+  }
+
+  window.mrStep = async function(){
+    try {
+      const c = await compute();
+      const defs = stepDefs(c);
+      if (step >= defs.length) return;
+      step++;
+      render(defs);
+    } catch (e) {
+      document.getElementById("mr-narr").textContent = "error: " + e.message;
+    }
+  };
+  window.mrReset = function(){
+    step = 0;
+    document.getElementById("mr-vars").innerHTML = "";
+    document.getElementById("mr-narr").textContent = "click Step to begin";
+    document.getElementById("mr-counter").textContent = "step 0 / 11";
+    document.getElementById("mr-phase").textContent = "";
+    const v = document.getElementById("mr-verdict");
+    v.style.borderColor = "transparent"; v.style.background = "transparent"; v.textContent = "";
+  };
+
+  function render(defs){
+    const cur = defs[step-1];
+    document.getElementById("mr-counter").textContent = "step " + step + " / " + defs.length;
+    document.getElementById("mr-phase").textContent = cur.phase;
+    document.getElementById("mr-narr").textContent = cur.narr;
+    const varsEl = document.getElementById("mr-vars");
+    for (const row of cur.rows){
+      const el = document.createElement("div");
+      el.style.color = "#191970";
+      el.innerHTML = '<span style="color:#807669">'+row.k+'</span> = <span style="color:'+row.col+';'+(row.bold?'font-weight:700':'')+';word-break:break-all">'+row.v+'</span>' + (row.note ? ' <span style="color:#807669;font-style:italic;font-size:0.72rem">— '+row.note+'</span>' : '');
+      varsEl.appendChild(el);
+    }
+    if (cur.verdict){
+      const match = b2h(defs[step-1].rows[0].v !== undefined ? h2b(defs[step-1].rows[0].v) : new Uint8Array()) === SPEC.expectedRoot || cur.rows[0].v === SPEC.expectedRoot;
+      const v = document.getElementById("mr-verdict");
+      if (match){
+        v.style.borderColor="#28a745"; v.style.background="rgba(40,167,69,0.08)"; v.style.color="#28a745";
+        v.textContent = "✓ Merkle root matches — this is the c that feeds §13.5.2's TapTweak widget";
+      } else {
+        v.style.borderColor="#dc3545"; v.style.background="rgba(220,53,69,0.08)"; v.style.color="#dc3545";
+        v.textContent = "✗ mismatch";
+      }
+    }
+  }
+})();
+</script>
+
 <h2 id="verification-from-leaf-to-output-key"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">13.7</span>Verification: From Leaf to Output Key</h2>
 <p>With the Merkle root in hand, the verifier can now reconstruct the output key and confirm the commitment.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">13.7.1</span>Step 3: TapTweak</h3>
@@ -226,6 +670,34 @@ document.addEventListener('DOMContentLoaded', function() {
  </div>
 </div>
 <h2 id="the-hidden-sibling"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">13.8</span>The Hidden Sibling</h2>
+
+<div style="margin:1.5rem auto;max-width:560px;padding:1rem;font-size:0.82rem">
+ <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:1rem;align-items:end;text-align:center">
+  <div style="grid-column:1 / span 2;display:flex;justify-content:center">
+   <div style="border:2px solid #f7931a;border-radius:6px;padding:0.7rem 1rem;background:rgba(247,147,26,0.08);min-width:200px">
+    <div style="font-weight:700;color:#f7931a">Merkle root</div>
+    <div style="font-size:0.72rem;color:#807669;font-family:monospace;margin-top:0.2rem">fc54…73f0</div>
+    <div style="font-size:0.68rem;color:#807669;font-style:italic;margin-top:0.1rem">TapBranch</div>
+   </div>
+  </div>
+  <div style="display:flex;justify-content:center">
+   <div style="border:2px solid #50a000;border-radius:6px;padding:0.6rem 0.8rem;background:rgba(80,160,0,0.08);min-width:180px">
+    <div style="font-weight:700;color:#50a000">TapLeaf (revealed)</div>
+    <div style="font-size:0.72rem;color:#807669;font-family:monospace;margin-top:0.2rem">3647…933e</div>
+    <div style="font-size:0.7rem;color:#50a000;font-family:monospace;margin-top:0.2rem">&lt;pk&gt; OP_CHECKSIG</div>
+   </div>
+  </div>
+  <div style="display:flex;justify-content:center">
+   <div style="border:2px dashed #dc3232;border-radius:6px;padding:0.6rem 0.8rem;background:rgba(220,50,50,0.05);min-width:180px">
+    <div style="font-weight:700;color:#dc3232">Hidden sibling</div>
+    <div style="font-size:0.72rem;color:#807669;font-family:monospace;margin-top:0.2rem">776b…f45b</div>
+    <div style="font-size:0.7rem;color:#807669;font-style:italic;margin-top:0.2rem">script unknown</div>
+   </div>
+  </div>
+ </div>
+ <div style="text-align:center;color:#807669;font-size:0.72rem;margin-top:0.5rem;font-style:italic">Only the executed leaf is revealed; the sibling hash commits to a script that stays private.</div>
+</div>
+
 <p>Our specimen reveals the executed TapScript (<code>&lt;pubkey&gt; OP_CHECKSIG</code>) and one Merkle sibling hash (<code>776b… f45b</code>). But what is the sibling script? We have no idea. The hash is all that was revealed. It could be:</p>
 <ul>
 <li>A different single-key <code>OP_CHECKSIG</code> (a backup key).</li>
@@ -243,7 +715,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </table>
 <p>For a tree with \(n\) leaves, a script path spend reveals 1 leaf and \(\log_2 n\) hashes. The remaining \(n - 1\) leaves stay hidden. An 8-leaf tree reveals 1 script and 3 hashes; the other 7 scripts remain private.</p>
 <h2 id="op-checksigadd-taproot-s-multisig"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">13.9</span>OP_CHECKSIGADD: Taproot's Multisig</h2>
-<p>Our specimen uses a simple single-key TapScript, but Tapscript introduces a new opcode for multi-signature schemes: <code>OP_CHECKSIGADD</code><sup class="footnote-ref" title="<a href="https://bips.magicinternetmath.com/#/section/22" target="_blank" style="color:var(--bitcoin)" title="Study BIP 342 on Magic Internet Math">BIP 342</a> defines OP_CHECKSIGADD (opcode 0xba), replacing the legacy OP_CHECKMULTISIG and OP_CHECKMULTISIGVERIFY which are disabled in TapScript.">†</sup> (<code>0xba</code>).</p>
+<p>Our specimen uses a simple single-key TapScript, but Tapscript introduces a new opcode for multi-signature schemes: <code>OP_CHECKSIGADD</code><sup class="footnote-ref"><a href="https://bips.magicinternetmath.com/#/section/22" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="BIP 342 defines OP_CHECKSIGADD (opcode 0xba), replacing the legacy OP_CHECKMULTISIG and OP_CHECKMULTISIGVERIFY which are disabled in TapScript.">†</a></sup> (<code>0xba</code>).</p>
 <p>In legacy and SegWit v0 scripts, \(m\)-of-\(n\) multisig used <code>OP_CHECKMULTISIG</code>, which had two problems:</p>
 <ol>
 <li>The off-by-one bug requiring a dummy <code>OP_0</code> (Chapter 7).</li>
@@ -264,6 +736,139 @@ document.addEventListener('DOMContentLoaded', function() {
 </table>
 </div>
 <p>Each key is checked independently against its corresponding signature. Invalid signatures push an empty byte array (which callers must provide explicitly—no implicit skipping). The counter accumulates the valid signature count, and the final <code>OP_NUMEQUAL</code> checks whether enough signatures were collected.</p>
+
+<div class="box parsebox" style="padding:0.9rem 1rem;margin-top:1rem">
+<div class="box-title" style="margin-bottom:0.5rem">Live: step through a 2-of-3 OP_CHECKSIGADD execution</div>
+<p style="font-size:0.78rem;color:#807669;margin-bottom:0.6rem">
+Toggle which signatures are valid, then click <em>Step</em> to watch the stack evolve one opcode at a time. The counter accumulates valid signatures; <code>OP_NUMEQUAL</code> compares it to the threshold <code>2</code>.
+</p>
+
+<div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;margin-bottom:0.6rem;font-size:0.78rem">
+ <span style="color:#191970;font-weight:600">signatures:</span>
+ <label><input type="checkbox" id="cs-s1" checked onchange="csReset()"> sig<sub>1</sub></label>
+ <label><input type="checkbox" id="cs-s2" checked onchange="csReset()"> sig<sub>2</sub></label>
+ <label><input type="checkbox" id="cs-s3" onchange="csReset()"> sig<sub>3</sub></label>
+ <span style="flex:1"></span>
+ <button onclick="csStep()" id="cs-btn" style="padding:0.35rem 1rem;background:#f7931a;color:#fff;border:none;border-radius:4px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit">Step →</button>
+ <button onclick="csReset()" style="padding:0.35rem 0.8rem;background:#fafaf5;color:#191970;border:1px solid #e0ddd6;border-radius:4px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit">Reset</button>
+ <span id="cs-counter" style="font-family:'Courier New',monospace;font-size:0.74rem;color:#807669">step 0 / 9</span>
+</div>
+
+<div id="cs-narr" style="font-family:'Courier New',monospace;font-size:0.8rem;color:#191970;font-weight:600;min-height:1.5rem;margin-bottom:0.5rem;padding:0.4rem 0.6rem;background:#fafaf5;border-radius:4px">toggle signatures above then click Step</div>
+
+<table style="width:100%;border-collapse:collapse;font-family:'Courier New',monospace;font-size:0.78rem;margin-bottom:0.5rem">
+ <thead>
+  <tr style="background:#fafaf5">
+   <th style="text-align:left;padding:0.3rem 0.6rem;border-bottom:1px solid #e0ddd6;width:4rem">#</th>
+   <th style="text-align:left;padding:0.3rem 0.6rem;border-bottom:1px solid #e0ddd6">opcode</th>
+   <th style="text-align:left;padding:0.3rem 0.6rem;border-bottom:1px solid #e0ddd6">stack after (top on right)</th>
+  </tr>
+ </thead>
+ <tbody id="cs-trace"></tbody>
+</table>
+<div id="cs-verdict" style="padding:0.7rem 0.9rem;border-radius:6px;border:2px solid transparent;font-weight:700;text-align:center;font-family:Inter,sans-serif;font-size:0.88rem"></div>
+</div>
+
+<script>
+(function(){
+  let step = 0;
+  let trace = null;
+
+  function buildTrace(){
+    const v1 = document.getElementById("cs-s1").checked;
+    const v2 = document.getElementById("cs-s2").checked;
+    const v3 = document.getElementById("cs-s3").checked;
+    const sigLbl = (ok, n) => "sig_"+n+(ok?"✓":"✗");
+    // Witness stack: sig_3 pushed first, then sig_2, then sig_1 (sig_1 ends on top)
+    let stack = [sigLbl(v3,3), sigLbl(v2,2), sigLbl(v1,1)];
+    const rows = [];
+    rows.push({op:"(witness pushed)", narr:"The witness stack provides sig_3, sig_2, sig_1 (sig_1 ends on top). The script hasn't run yet.", stack:[...stack]});
+
+    stack.push("key_1");
+    rows.push({op:"<key_1>", narr:"Script pushes the first public key onto the stack.", stack:[...stack]});
+
+    let key = stack.pop(); let sig = stack.pop();
+    let ok1 = sig.includes("_1") && sig.endsWith("✓");
+    stack.push(ok1?"1":"0");
+    rows.push({op:"OP_CHECKSIG", narr:"Pops "+sig+" and "+key+". Verifies sig_1 against key_1. Pushes 1 if valid, 0 if not — this becomes the running counter.", stack:[...stack]});
+
+    stack.push("key_2");
+    rows.push({op:"<key_2>", narr:"Script pushes the second public key.", stack:[...stack]});
+
+    // BIP 342 OP_CHECKSIGADD pops (pubkey, num, sig) — pubkey on top.
+    key = stack.pop(); let counter = parseInt(stack.pop(),10); sig = stack.pop();
+    let ok2 = sig.includes("_2") && sig.endsWith("✓");
+    counter += ok2?1:0;
+    stack.push(String(counter));
+    rows.push({op:"OP_CHECKSIGADD", narr:"Pops "+key+" (pubkey), "+(counter-(ok2?1:0))+" (running num), "+sig+" (sig). Verifies sig_2 against key_2; adds "+(ok2?1:0)+" to num. New counter on top: "+counter+".", stack:[...stack]});
+
+    stack.push("key_3");
+    rows.push({op:"<key_3>", narr:"Script pushes the third public key.", stack:[...stack]});
+
+    key = stack.pop(); counter = parseInt(stack.pop(),10); sig = stack.pop();
+    let ok3 = sig.includes("_3") && sig.endsWith("✓");
+    counter += ok3?1:0;
+    stack.push(String(counter));
+    rows.push({op:"OP_CHECKSIGADD", narr:"Pops "+key+" (pubkey), "+(counter-(ok3?1:0))+" (running num), "+sig+" (sig). Verifies sig_3 against key_3; adds "+(ok3?1:0)+". New counter: "+counter+".", stack:[...stack]});
+
+    stack.push("2");
+    rows.push({op:"OP_2", narr:"Push the threshold m = 2 onto the stack.", stack:[...stack]});
+
+    const top = parseInt(stack.pop(),10);
+    const below = parseInt(stack.pop(),10);
+    stack.push(top===below?"TRUE":"FALSE");
+    rows.push({op:"OP_NUMEQUAL", narr:"Pops 2 and counter ("+below+"). Equal? → "+(top===below?"TRUE":"FALSE")+". Script succeeds only if TRUE is left on top.", stack:[...stack], final:true, pass:top===below});
+    return rows;
+  }
+
+  function colorizeStack(stk){
+    if (stk.length === 0) return '<span style="color:#807669;font-style:italic">(empty)</span>';
+    return stk.map(it => {
+      let color="#807669", bg="#fafaf5";
+      if (it==="TRUE"){ color="#28a745"; bg="rgba(40,167,69,0.10)"; }
+      else if (it==="FALSE"){ color="#dc3545"; bg="rgba(220,53,69,0.10)"; }
+      else if (it.includes("sig_") && it.endsWith("✓")){ color="#009646"; bg="rgba(0,150,70,0.08)"; }
+      else if (it.includes("sig_") && it.endsWith("✗")){ color="#dc3232"; bg="rgba(220,50,50,0.08)"; }
+      else if (it.includes("key_")){ color="#2962ff"; bg="rgba(41,98,255,0.08)"; }
+      return '<span style="display:inline-block;padding:0.15rem 0.5rem;border-radius:3px;background:'+bg+';color:'+color+';margin-right:0.25rem">'+it+'</span>';
+    }).join("");
+  }
+
+  window.csStep = function(){
+    if (!trace) trace = buildTrace();
+    if (step >= trace.length) return;
+    step++;
+    const cur = trace[step-1];
+    document.getElementById("cs-counter").textContent = "step "+step+" / "+trace.length;
+    document.getElementById("cs-narr").textContent = cur.narr;
+    const tbody = document.getElementById("cs-trace");
+    const tr = document.createElement("tr");
+    tr.innerHTML = '<td style="padding:0.25rem 0.6rem;vertical-align:top;color:#807669">'+step+'</td>'+
+                   '<td style="padding:0.25rem 0.6rem;vertical-align:top;font-weight:600">'+cur.op+'</td>'+
+                   '<td style="padding:0.25rem 0.6rem;vertical-align:top">'+colorizeStack(cur.stack)+'</td>';
+    tbody.appendChild(tr);
+    if (cur.final){
+      const v = document.getElementById("cs-verdict");
+      const valid = [document.getElementById("cs-s1").checked, document.getElementById("cs-s2").checked, document.getElementById("cs-s3").checked].filter(Boolean).length;
+      if (cur.pass){
+        v.style.borderColor="#28a745"; v.style.background="rgba(40,167,69,0.08)"; v.style.color="#28a745";
+        v.textContent = "✓ "+valid+" valid signatures → counter = 2 → script succeeds";
+      } else {
+        v.style.borderColor="#dc3545"; v.style.background="rgba(220,53,69,0.08)"; v.style.color="#dc3545";
+        v.textContent = "✗ "+valid+" valid signatures → counter ≠ 2 → spend rejected";
+      }
+    }
+  };
+  window.csReset = function(){
+    step = 0; trace = null;
+    document.getElementById("cs-trace").innerHTML = "";
+    document.getElementById("cs-narr").textContent = "toggle signatures above then click Step";
+    document.getElementById("cs-counter").textContent = "step 0 / 9";
+    const v = document.getElementById("cs-verdict");
+    v.style.borderColor = "transparent"; v.style.background = "transparent"; v.textContent = "";
+  };
+})();
+</script>
 <div class="box insight">
 <div class="box-title">Why Not Just MuSig2?</div>
 <p>If all \(n\) parties are available to cooperate, MuSig2 key aggregation (Chapter 12) compresses the \(n\)-of-\(n\) case into a single key path spend—no script needed at all. <code>OP_CHECKSIGADD</code> is for the \(m\)-of-\(n\) case where \(m < n\), or for complex policies where key aggregation isn't applicable (e.g., combining timelocks with multisig). The script path is the fallback when cooperative key aggregation fails or doesn't apply.</p>
@@ -387,8 +992,8 @@ document.addEventListener('DOMContentLoaded', function() {
 <ul>
 <li>Byte 0: <code>c0</code>.
 <ul>
-<li>Leaf version: \(\texttt{c0} &amp; \texttt{fe} = \texttt{c0}\) (= 192, the standard TapScript leaf version).</li>
-<li>Parity bit: \(\texttt{c0} &amp; \texttt{01} = 0\) (output key \(Q\) has even \(y\)).</li>
+<li>Leaf version: <code>c0 &amp; fe = c0</code> (= 192, the standard TapScript leaf version).</li>
+<li>Parity bit: <code>c0 &amp; 01 = 0</code> (output key <em>Q</em> has even <em>y</em>).</li>
 </ul>
 </li>
 <li>Bytes 1–32: Internal key \(P_x\) = <code>d9dfdf0f e3c83e98 … 4b90ace9a7</code>.</li>
@@ -428,15 +1033,15 @@ document.addEventListener('DOMContentLoaded', function() {
  <span style="color:#807669">╱</span><span style="color:#807669">╲</span>
  </div>
  <div style="display:flex;gap:1.5rem;justify-content:center">
- <div><span style="background:#009646;color:white;padding:0.2rem 0.5rem;border-radius:4px;font-size:0.72rem">B: primary + 7d</span><br><span style="font-size:0.65rem;color:#807669">depth 1 (most likely)</span></div>
+ <div><span style="background:#009646;color:white;padding:0.2rem 0.5rem;border-radius:4px;font-size:0.72rem">Leaf B (7-day)</span><br><span style="font-size:0.65rem;color:#807669">depth 1 (most likely)</span></div>
  <div><span style="background:#8000c8;color:white;padding:0.2rem 0.5rem;border-radius:4px;font-size:0.72rem">Branch</span></div>
  </div>
  <div style="display:flex;justify-content:center;gap:2.5rem;margin:0.3rem 0;margin-left:5rem">
  <span style="color:#807669">╱</span><span style="color:#807669">╲</span>
  </div>
  <div style="display:flex;gap:1.5rem;justify-content:center;margin-left:5rem">
- <div><span style="background:#f7931a;color:white;padding:0.2rem 0.5rem;border-radius:4px;font-size:0.72rem">A: Alice solo</span><br><span style="font-size:0.65rem;color:#807669">depth 2</span></div>
- <div><span style="background:#dc3232;color:white;padding:0.2rem 0.5rem;border-radius:4px;font-size:0.72rem">C: 2-of-3</span><br><span style="font-size:0.65rem;color:#807669">depth 2 (least likely)</span></div>
+ <div><span style="background:#f7931a;color:white;padding:0.2rem 0.5rem;border-radius:4px;font-size:0.72rem">Leaf C (2-of-3)</span><br><span style="font-size:0.65rem;color:#807669">depth 2</span></div>
+ <div><span style="background:#dc3232;color:white;padding:0.2rem 0.5rem;border-radius:4px;font-size:0.72rem">Leaf D (365-day)</span><br><span style="font-size:0.65rem;color:#807669">depth 2 (least likely)</span></div>
  </div>
  </div>
  <div style="font-size:0.72rem;color:#807669;margin-top:0.6rem">Key path (Alice+Bob): no tree needed — just P<br>Most likely fallback at depth 1 → shortest control block</div>

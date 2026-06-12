@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <body>
 <header class="site-header">
  <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
- <nav><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals" class="active">19</a><a href="ch20.html" title="Runes">20</a></nav>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals" class="active">19</a><a href="ch20.html" title="Runes">20</a></nav>
 </header>
 <div class="content-wrap">
  <span class="chapter-label">Part VI · Protocol Layer</span>
@@ -53,21 +53,59 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="epigraph">"This document defines a scheme for assigning serial numbers to sats."<span class="source">—Casey Rodarmor, Ordinal Numbers</span></div>
 <p class="lettrine">Every previous chapter has treated satoshis as interchangeable. A sat is a sat—1/100,000,000 of a bitcoin, fungible by design. <strong>Ordinal theory</strong> upends this assumption: by assigning a unique serial number to every satoshi ever mined and tracking transfers via a deterministic first-in-first-out rule, it turns each sat into a distinct, identifiable object.</p>
 <p><strong>Inscriptions</strong> build on this foundation. Using a Taproot script-path spend (Chapter 13), arbitrary data—images, text, HTML, even programs—can be embedded in the witness of a reveal transaction. The inscription is permanently bound to a specific sat, which can then be transferred, sold, or held like any other UTXO.</p>
-<p>This chapter examines both the numbering scheme and the transaction anatomy that makes inscriptions possible.<sup class="footnote-ref"><a href="https://github.com/ordinals/ord/blob/master/bip.mediawiki" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="Casey Rodarmor, &quot;Ordinal Numbers,&quot; BIP (Draft), https://github.com/ordinals/ord/blob/master/bip.mediawiki.">†</a></sup></p>
+<p>This chapter examines both the numbering scheme and the transaction anatomy that makes inscriptions possible.<sup class="footnote-ref"><a href="https://github.com/ordinals/ord/blob/0.24.0/bip.mediawiki" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="Casey Rodarmor, &quot;Ordinal Numbers,&quot; BIP (Draft), https://github.com/ordinals/ord/blob/master/bip.mediawiki.">†</a></sup></p>
 <h2 id="ordinal-theory-numbering-every-sat"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.1</span>Ordinal Theory: Numbering Every Sat</h2>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.1.1</span>The Assignment Algorithm</h3>
-<p>Every sat receives a serial number based on the order in which it is mined. The algorithm is remarkably simple (from the BIP, in pseudocode):</p>
+<p>Every sat receives a serial number based on the order in which it is mined. The whole algorithm is two short functions — together they answer "given a block height, what are the ordinal numbers of the sats that block minted?" The algorithm is purely <strong>interpretive</strong>: no consensus rule changes, no extra bytes on chain, no new transaction field. Any node can recompute every ordinal from chain history.</p>
+
 <div class="box parsebox">
-<div class="box-title">Ordinal Assignment (BIP pseudocode)</div>
-<p><code>def subsidy(height):</code><br></p>
-<p><code>return 50 * 100_000_000 >> height // 210_000</code><br> </p>
-<p><code>def first_ordinal(height):</code><br></p>
-<p><code>start = 0</code><br></p>
-<p><code>for h in range(height):</code><br></p>
-<p><code>start += subsidy(h)</code><br></p>
-<p><code>return start</code></p>
+<div class="box-title">Ordinal Assignment Algorithm — fully annotated</div>
+<pre style="background:rgba(0,0,0,0.04);border-radius:6px;padding:0.9em 1.1em;font-size:0.78em;line-height:1.55;margin:0.5em 0;overflow-x:auto;font-family:ui-monospace,Menlo,monospace;color:#1a1a1a"><span style="color:#807669"># ── Constants ──────────────────────────────────────────────────────</span>
+SATS_PER_BTC     = 100_000_000        <span style="color:#807669"># 1 BTC = 10^8 sats</span>
+HALVING_INTERVAL = 210_000            <span style="color:#807669"># blocks per halving epoch (~4 yrs)</span>
+INITIAL_SUBSIDY  = 50 * SATS_PER_BTC  <span style="color:#807669"># 5,000,000,000 sats (block 0's reward)</span>
+
+<span style="color:#807669"># ── 1. How many sats does block &lt;height&gt; mint? ────────────────────</span>
+<span style="color:#0049a8;font-weight:600">def</span> <span style="color:#a23800;font-weight:600">subsidy</span>(height):
+    halvings = height // HALVING_INTERVAL    <span style="color:#807669"># 0 in epoch 0, 1 in epoch 1, ...</span>
+    <span style="color:#0049a8;font-weight:600">return</span> INITIAL_SUBSIDY &gt;&gt; halvings         <span style="color:#807669"># halve `halvings` times (>> 1 ≡ ÷ 2)</span>
+
+<span style="color:#807669"># ── 2. What ordinal is the FIRST sat of block &lt;height&gt;? ───────────</span>
+<span style="color:#0049a8;font-weight:600">def</span> <span style="color:#a23800;font-weight:600">first_ordinal</span>(height):
+    total = 0
+    <span style="color:#0049a8;font-weight:600">for</span> h <span style="color:#0049a8;font-weight:600">in</span> range(height):       <span style="color:#807669"># sum every prior block's reward</span>
+        total += subsidy(h)
+    <span style="color:#0049a8;font-weight:600">return</span> total                    <span style="color:#807669"># picks up where block (height-1) left off</span></pre>
 </div>
-<p>The first sat of block 0 is ordinal 0. The first sat of block 1 is ordinal 5,000,000,000 (the Genesis block's full 50 BTC subsidy). Each halving epoch shifts the numbering:</p>
+
+<p>That's it. Five active lines once you strip the comments. Let's actually run it on real heights so the abstraction stops being abstract:</p>
+
+<div class="box insight">
+<div class="box-title">Walking the algorithm — concrete values</div>
+<p style="margin:0 0 0.5em 0"><strong>subsidy(h)</strong> — the per-block reward at four landmark heights:</p>
+<table style="font-size:0.86em;margin:0 0 0.8em 0">
+<tr><th>height</th><th>halvings = height // 210,000</th><th>50e8 &gt;&gt; halvings</th><th>= sats</th><th>= BTC</th></tr>
+<tr><td>0</td><td>0</td><td>5,000,000,000 &gt;&gt; 0</td><td>5,000,000,000</td><td>50</td></tr>
+<tr><td>209,999</td><td>0</td><td>5,000,000,000 &gt;&gt; 0</td><td>5,000,000,000</td><td>50</td></tr>
+<tr><td><strong>210,000</strong></td><td><strong>1</strong></td><td><strong>5,000,000,000 &gt;&gt; 1</strong></td><td><strong>2,500,000,000</strong></td><td><strong>25</strong> ← first halving</td></tr>
+<tr><td>840,000</td><td>4</td><td>5,000,000,000 &gt;&gt; 4</td><td>312,500,000</td><td>3.125 ← 4th halving (Apr 2024)</td></tr>
+</table>
+
+<p style="margin:0 0 0.5em 0"><strong>first_ordinal(h)</strong> — the ordinal of the first sat of each landmark block. (At each halving boundary the per-block step shrinks because the subsidy halved.)</p>
+<table style="font-size:0.86em;margin:0">
+<tr><th>height</th><th>first_ordinal(h)</th><th>meaning</th></tr>
+<tr><td>0</td><td>0</td><td>the mythic genesis sat</td></tr>
+<tr><td>1</td><td>5,000,000,000</td><td>= subsidy(0); first sat of block 1</td></tr>
+<tr><td>2</td><td>10,000,000,000</td><td>= subsidy(0) + subsidy(1)</td></tr>
+<tr><td><strong>210,000</strong></td><td><strong>1,050,000,000,000,000</strong></td><td>= 210,000 × 5e9; first <em>epic</em> sat (start of epoch 1)</td></tr>
+<tr><td>420,000</td><td>1,575,000,000,000,000</td><td>+ 210,000 × 2.5e9 (epoch 1 added 525e12 sats)</td></tr>
+<tr><td>840,000</td><td>1,968,750,000,000,000</td><td>start of epoch 4 (3.125 BTC subsidy)</td></tr>
+</table>
+
+<p style="margin-top:0.7em;font-size:0.92em">No memorization required. The point: a single 64-bit integer per sat, computed by a 5-line algorithm from public chain history.</p>
+</div>
+
+<p style="margin-top:0.8em">The same data, grouped by halving epoch:</p>
 <table>
 <tr><th>Epoch</th><th>Blocks</th><th>Subsidy</th><th>First Ordinal of Epoch</th></tr>
 <tr><td>0</td><td>0–209,999</td><td>50 BTC</td><td>0</td></tr>
@@ -76,8 +114,215 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td>3</td><td>630,000–839,999</td><td>6.25 BTC</td><td>1,837,500,000,000,000</td></tr>
 <tr><td>4</td><td>840,000–1,049,999</td><td>3.125 BTC</td><td>1,968,750,000,000,000</td></tr>
 </table>
+
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.1.2</span>Transfer: First-In-First-Out</h3>
-<p>When sats move through a transaction, ordinals are assigned to outputs in <strong>FIFO order</strong>: the sats from input 0 fill output 0 first, then output 1, and so on. Any sats left over (the fee) flow to the coinbase transaction of the block.</p>
+<p>Once a sat exists, where it ends up after a transaction is also fully determined by a simple rule: <strong>FIFO</strong>. Stack all the input sats in order (input&nbsp;0's sats first, then input&nbsp;1's, then input&nbsp;2's…), then pour them into the outputs in order until each output is full. Any sats left over after every output is full constitute the <strong>fee</strong> and are claimed by the miner via the block's coinbase transaction.</p>
+
+<div class="box" style="border:1px solid var(--warm-gray,#807669);padding:1em;margin:1em 0">
+  <div class="box-title" style="font-weight:600;margin-bottom:0.6em">Interactive: Watch the FIFO pour</div>
+  <p style="margin-top:0">A 2-input / 2-output transaction. Inputs total 150 sats; outputs total 130; the difference is a 20-sat fee that goes to the miner via the block's coinbase. Click <strong>Step</strong> to pour the input sats into the outputs one batch at a time. The colors track which input each output's sats came from.</p>
+
+  <style>
+    .ord-fifo            { font-family:ui-monospace,Menlo,monospace;font-size:0.82em;margin-top:0.6em }
+    .ord-fifo .lane-lbl  { font-size:0.78em;color:var(--warm-gray,#807669);text-transform:uppercase;letter-spacing:0.06em;margin:0.7em 0 0.25em }
+    .ord-fifo .bar       { display:flex;width:100%;height:38px;border-radius:5px;overflow:hidden;background:rgba(0,0,0,0.04);border:1px solid rgba(0,0,0,0.08) }
+    .ord-fifo .seg       { display:flex;align-items:center;justify-content:center;font-size:0.74em;color:#1a1a1a;text-align:center;padding:0 4px;line-height:1.15;transition:flex-grow 0.4s ease, background 0.3s ease;overflow:hidden;white-space:nowrap }
+    .ord-fifo .seg.in0   { background:rgba(41,98,255,0.55);color:#fff }
+    .ord-fifo .seg.in1   { background:rgba(247,147,26,0.65);color:#fff }
+    .ord-fifo .seg.in0-c { background:rgba(41,98,255,0.18);color:rgba(0,0,0,0.45);font-style:italic }
+    .ord-fifo .seg.in1-c { background:rgba(247,147,26,0.20);color:rgba(0,0,0,0.45);font-style:italic }
+    .ord-fifo .seg.empty { background:rgba(0,0,0,0.05);color:rgba(0,0,0,0.35);font-style:italic }
+    .ord-fifo .seg.flash { box-shadow:inset 0 0 0 2px var(--bitcoin,#f7931a) }
+    .ord-fifo .row       { display:grid;grid-template-columns:6em 1fr;gap:0.6em;align-items:center;margin:0.25em 0 }
+    .ord-fifo .row .name { font-size:0.78em;color:var(--warm-gray,#807669);text-align:right;text-transform:uppercase;letter-spacing:0.04em }
+    .ord-fifo .narr      { margin-top:0.7em;padding:0.6em 0.8em;background:rgba(0,0,0,0.04);border-radius:5px;font-family:inherit;font-size:0.92em;line-height:1.5 }
+    .ord-fifo .controls  { display:flex;gap:0.5em;margin-top:0.7em;align-items:center }
+    .ord-fifo .controls button { padding:0.4em 1em;font-family:inherit }
+    .ord-fifo .step-cnt  { margin-left:auto;font-size:0.8em;color:var(--warm-gray,#807669) }
+  </style>
+
+  <div class="ord-fifo">
+    <!-- Input stream (single horizontal bar, 100+50 = 150) -->
+    <div class="lane-lbl">Inputs (150 sats — flow direction →)</div>
+    <div class="row">
+      <div class="name">stream</div>
+      <div class="bar" id="ord-input-bar"></div>
+    </div>
+
+    <!-- Output bins (60+70+20 = 150, total bar width matches input) -->
+    <div class="lane-lbl">Outputs &amp; fee (150 sats — same total)</div>
+    <div class="row"><div class="name">bins</div><div class="bar" id="ord-out-bar"></div></div>
+
+    <!-- Per-bin filling visualization with labels -->
+    <div class="row" style="grid-template-columns:6em 1fr 1fr 1fr;gap:0.4em;margin-top:0.3em">
+      <div></div>
+      <div class="bar" id="ord-out0" style="height:46px"></div>
+      <div class="bar" id="ord-out1" style="height:46px"></div>
+      <div class="bar" id="ord-fee"  style="height:46px"></div>
+    </div>
+    <div class="row" style="grid-template-columns:6em 1fr 1fr 1fr;gap:0.4em;margin:0.15em 0 0">
+      <div></div>
+      <div style="text-align:center;font-size:0.72em;color:var(--warm-gray,#807669)">output 0 · 60 sats</div>
+      <div style="text-align:center;font-size:0.72em;color:var(--warm-gray,#807669)">output 1 · 70 sats</div>
+      <div style="text-align:center;font-size:0.72em;color:var(--warm-gray,#807669)"><strong style="color:var(--input-red,#dc3232)">fee → miner · 20 sats</strong></div>
+    </div>
+
+    <div class="narr" id="ord-narr"></div>
+
+    <div class="controls">
+      <button id="ord-prev">← Prev</button>
+      <button id="ord-next" style="font-weight:600">Step →</button>
+      <button id="ord-auto">▶ Auto</button>
+      <button id="ord-reset">Reset</button>
+      <span class="step-cnt">step <strong id="ord-step-num">0</strong> / 4</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const elIn   = $('ord-input-bar');
+  const elOut  = $('ord-out-bar');
+  const elO0   = $('ord-out0');
+  const elO1   = $('ord-out1');
+  const elFee  = $('ord-fee');
+  const elNarr = $('ord-narr');
+  const elStep = $('ord-step-num');
+
+  // Each step describes how many sats of the inputs have been *consumed* and
+  // how each destination is filled. Sat counts; ordinal ranges are derived.
+  // Total in: input0 = 100 (ord 1000-1099), input1 = 50 (ord 2000-2049).
+  // Total out: out0 = 60, out1 = 70, fee = 20.
+  const STEPS = [
+    { // 0 — initial
+      consumed_in0: 0, consumed_in1: 0,
+      out0: [], out1: [], fee: [],
+      narr: 'Initial state. Two inputs ready to pour. All three destinations are empty.',
+      flash: null
+    },
+    { // 1 — output 0 takes 60 sats from input 0
+      consumed_in0: 60, consumed_in1: 0,
+      out0: [{src:'in0', amt:60, range:'1000–1059'}],
+      out1: [], fee: [],
+      narr: 'Step 1 — pour 60 sats from input 0 into output 0. Output 0 receives ordinals 1000–1059. 40 sats remain in input 0; 50 sats remain in input 1.',
+      flash: 'out0'
+    },
+    { // 2 — output 1 takes the rest of input 0 (40 sats)
+      consumed_in0: 100, consumed_in1: 0,
+      out0: [{src:'in0', amt:60, range:'1000–1059'}],
+      out1: [{src:'in0', amt:40, range:'1060–1099'}],
+      fee: [],
+      narr: 'Step 2 — input 0 has 40 sats left. Pour them into output 1. Output 1 now holds ordinals 1060–1099 — 40 of the 70 sats it needs. Input 0 is empty.',
+      flash: 'out1'
+    },
+    { // 3 — output 1 takes 30 more from input 1
+      consumed_in0: 100, consumed_in1: 30,
+      out0: [{src:'in0', amt:60, range:'1000–1059'}],
+      out1: [{src:'in0', amt:40, range:'1060–1099'}, {src:'in1', amt:30, range:'2000–2029'}],
+      fee: [],
+      narr: 'Step 3 — output 1 still needs 30 more. Pour 30 sats from input 1 (ordinals 2000–2029). Output 1 is now full: 40 from input 0 + 30 from input 1 = 70 sats.',
+      flash: 'out1'
+    },
+    { // 4 — remaining 20 from input 1 → fee
+      consumed_in0: 100, consumed_in1: 50,
+      out0: [{src:'in0', amt:60, range:'1000–1059'}],
+      out1: [{src:'in0', amt:40, range:'1060–1099'}, {src:'in1', amt:30, range:'2000–2029'}],
+      fee: [{src:'in1', amt:20, range:'2030–2049'}],
+      narr: 'Step 4 — 20 sats remain in input 1; outputs are full. Those leftover sats (ordinals 2030–2049) become the fee — they go to the miner via this block\'s coinbase. Done.',
+      flash: 'fee'
+    }
+  ];
+
+  let stepIdx = 0;
+  let autoTimer = null;
+
+  function renderInputBar(s){
+    // Show input 0 (consumed dim, remaining bright) + input 1 (consumed dim, remaining bright)
+    const i0Done = s.consumed_in0;
+    const i0Left = 100 - i0Done;
+    const i1Done = s.consumed_in1;
+    const i1Left = 50 - i1Done;
+    const segs = [];
+    if (i0Done > 0) segs.push(`<div class="seg in0-c" style="flex:${i0Done}">${i0Done === 100 ? 'input 0 · used (100)' : i0Done + ' used'}</div>`);
+    if (i0Left > 0) segs.push(`<div class="seg in0"   style="flex:${i0Left}">${i0Left === 100 ? 'input 0 · 100 sats · 1000–1099' : i0Left + ' sats left of input 0'}</div>`);
+    if (i1Done > 0) segs.push(`<div class="seg in1-c" style="flex:${i1Done}">${i1Done === 50 ? 'input 1 · used (50)' : i1Done + ' used'}</div>`);
+    if (i1Left > 0) segs.push(`<div class="seg in1"   style="flex:${i1Left}">${i1Left === 50 ? 'input 1 · 50 sats · 2000–2049' : i1Left + ' sats left of input 1'}</div>`);
+    elIn.innerHTML = segs.join('');
+  }
+
+  function renderTotalOutBar(s){
+    // Compose a 150-wide bar showing: out0 (60) + out1 (70) + fee (20), with each split by source
+    const segs = [];
+    const renderBin = (binArr, totalNeeded, kind) => {
+      let filled = 0;
+      binArr.forEach(p => {
+        segs.push(`<div class="seg ${p.src}" style="flex:${p.amt}">${p.range}</div>`);
+        filled += p.amt;
+      });
+      const empty = totalNeeded - filled;
+      if (empty > 0) {
+        segs.push(`<div class="seg empty" style="flex:${empty}">${kind === 'fee' ? '(fee)' : '(empty)'}</div>`);
+      }
+    };
+    renderBin(s.out0, 60, 'out');
+    renderBin(s.out1, 70, 'out');
+    renderBin(s.fee,  20, 'fee');
+    elOut.innerHTML = segs.join('');
+  }
+
+  function renderBin(el, binArr, totalNeeded, isFee){
+    const segs = [];
+    let filled = 0;
+    binArr.forEach(p => {
+      segs.push(`<div class="seg ${p.src}" style="flex:${p.amt}" title="${p.amt} sats · ord ${p.range}">${p.amt} · ${p.range}</div>`);
+      filled += p.amt;
+    });
+    const empty = totalNeeded - filled;
+    if (empty > 0){
+      segs.push(`<div class="seg empty" style="flex:${empty}">${isFee ? '(no fee yet)' : '(empty: ' + empty + ')'}</div>`);
+    }
+    el.innerHTML = segs.join('');
+  }
+
+  function render(){
+    const s = STEPS[stepIdx];
+    elStep.textContent = String(stepIdx);
+    renderInputBar(s);
+    renderTotalOutBar(s);
+    renderBin(elO0, s.out0, 60, false);
+    renderBin(elO1, s.out1, 70, false);
+    renderBin(elFee, s.fee, 20, true);
+    elO0.classList.toggle('flash-bin', s.flash === 'out0');
+    elO1.classList.toggle('flash-bin', s.flash === 'out1');
+    elFee.classList.toggle('flash-bin', s.flash === 'fee');
+    elNarr.innerHTML = `<strong>${stepIdx === 0 ? 'Initial' : 'Step ' + stepIdx} / 4:</strong> ${s.narr}`;
+    $('ord-prev').disabled = stepIdx === 0;
+    $('ord-next').disabled = stepIdx === STEPS.length - 1;
+  }
+
+  $('ord-next').addEventListener('click',  () => { if (stepIdx < STEPS.length - 1){ stepIdx++; render(); }});
+  $('ord-prev').addEventListener('click',  () => { if (stepIdx > 0){ stepIdx--; render(); }});
+  $('ord-reset').addEventListener('click', () => { stepIdx = 0; clearInterval(autoTimer); autoTimer = null; $('ord-auto').textContent = '▶ Auto'; render(); });
+  $('ord-auto').addEventListener('click',  () => {
+    if (autoTimer){ clearInterval(autoTimer); autoTimer = null; $('ord-auto').textContent = '▶ Auto'; return; }
+    $('ord-auto').textContent = '⏸ Pause';
+    autoTimer = setInterval(() => {
+      if (stepIdx < STEPS.length - 1){ stepIdx++; render(); }
+      else { clearInterval(autoTimer); autoTimer = null; $('ord-auto').textContent = '▶ Auto'; }
+    }, 1400);
+  });
+
+  render();
+})();
+</script>
+
+<p style="margin-top:0.4em;font-size:0.92em">Color key: <span style="background:rgba(41,98,255,0.55);color:#fff;padding:1px 6px;border-radius:3px">input 0</span> sats came from input 0 (ordinals 1000–1099); <span style="background:rgba(247,147,26,0.65);color:#fff;padding:1px 6px;border-radius:3px">input 1</span> sats came from input 1 (ordinals 2000–2049). Same color = same source — at a glance you can see which input contributed which slice of each output.</p>
+
+<div class="box warning">
+<p style="margin:0"><strong>Why this matters in practice.</strong> The fee bin in step 4 contains <em>ordinals 2030–2049</em>. If ordinal 2040 was an inscription Alice cared about, she just paid it as a fee — it now belongs to whoever mined this block. Standard ("non-ordinal-aware") wallets treat sats as interchangeable and routinely make this mistake. <strong>Ordinal-aware wallets</strong> work backwards from "where do I want ordinal N to land?" and then choose input order and output sizes so FIFO routes N to the intended output. Try moving back to step 0 and re-running — the FIFO rule is fully deterministic, so the only way to change the destination of any specific ordinal is to change the inputs or outputs.</p>
+</div>
+
 <div class="box insight">
 <div class="box-title">No Protocol Change Required</div>
 <p>Ordinal theory is purely <strong>interpretive</strong>—it requires no changes to Bitcoin's consensus rules, transaction format, or network protocol. Any node can independently compute the ordinal number of any sat by replaying the blockchain. Ordinals exist in the same sense that block height exists: as a deterministic function of the chain's history.</p>
@@ -111,7 +356,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <ul>
 <li><strong>No-op semantics.</strong> <code>OP_FALSE OP_IF …\ OP_ENDIF</code> is never entered during script execution. The envelope does not affect the spending condition—it can be combined with any locking script.</li>
 <li><strong>The "ord" marker.</strong> The 3-byte string <code>0x6f7264</code> (ASCII "ord") disambiguates inscriptions from other uses of envelopes.</li>
-<li><strong>Field tags.</strong> Tag 1 = content type (MIME), tag 2 = pointer, tag 3 = parent, tag 5 = metadata, tag 7 = metaprotocol. Tag 0 signals the start of the body.</li>
+<li><strong>Field tags.</strong> Tag 1 = content type (MIME), tag 2 = pointer, tag 3 = parent, tag 5 = metadata, tag 7 = metaprotocol, tag 9 = content encoding, tag 11 (<code>0x0b</code>) = delegate (inscription inherits its content from another inscription). Tag 0 signals the start of the body. Odd-numbered tags are unrecognized-safe; see the Ordinals specification for the full registry.</li>
 <li><strong>520-byte push limit.</strong> Taproot's only restriction on data pushes is that each individual push cannot exceed 520 bytes. Large inscriptions split their content across multiple pushes within the envelope.</li>
 </ul>
 <div class="box warning">
@@ -129,6 +374,32 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>The <strong>control block</strong> (parity byte + internal public key + Merkle proof).</li>
 </ol>
 <p>The inscription content becomes visible on-chain only in the reveal transaction's witness—permanently recorded in the blockchain.</p>
+
+<div style="display:flex;justify-content:center;align-items:center;gap:0.5rem;flex-wrap:wrap;margin:1.5rem 0;padding:1rem;font-family:sans-serif;font-size:0.85rem">
+ <div style="border:2px solid #191970;border-radius:6px;padding:0.7rem;text-align:center;background:rgba(25,25,112,0.05);min-width:140px">
+  <div style="font-weight:700;color:#191970">Commit Tx</div>
+  <div style="font-size:0.72rem;color:#807669">P2TR output</div>
+  <div style="font-size:0.7rem;color:#807669;font-style:italic;margin-top:0.2rem">Looks like normal P2TR</div>
+ </div>
+ <div style="color:#f7931a;font-size:0.8rem;display:flex;flex-direction:column;align-items:center">
+  <span style="font-size:0.65rem;color:#807669;font-style:italic">spends</span>
+  <span>→</span>
+ </div>
+ <div style="border:2px solid #191970;border-radius:6px;padding:0.7rem;text-align:center;background:rgba(25,25,112,0.05);min-width:140px">
+  <div style="font-weight:700;color:#191970">Reveal Tx</div>
+  <div style="font-size:0.72rem;color:#807669">Script-path spend</div>
+  <div style="font-size:0.7rem;color:#807669;font-style:italic;margin-top:0.2rem">Envelope in tapscript</div>
+ </div>
+ <div style="color:#f7931a;font-size:0.8rem;display:flex;flex-direction:column;align-items:center">
+  <span style="font-size:0.65rem;color:#807669;font-style:italic">witness data</span>
+  <span>→</span>
+ </div>
+ <div style="border:2px solid #f7931a;border-radius:6px;padding:0.7rem;text-align:center;background:rgba(247,147,26,0.08);min-width:140px">
+  <div style="font-weight:700;color:#f7931a">On-Chain</div>
+  <div style="font-size:0.72rem;color:#807669">Inscription visible</div>
+ </div>
+</div>
+
 <div style="margin:1.5rem auto;max-width:450px;background:#fafaf5;border:1px solid #e0ddd6;border-radius:6px;padding:1rem;font-family:monospace;font-size:0.78rem">
  <div style="font-family:sans-serif;font-weight:700;color:#191970;font-size:0.85rem;margin-bottom:0.6rem">Reveal Transaction Witness Stack</div>
  <div style="padding:0.3rem 0;color:#e68214">Item 0: &lt;Schnorr signature&gt; <span style="color:#807669;font-family:sans-serif;font-size:0.7rem">64 bytes</span></div>
@@ -145,64 +416,189 @@ document.addEventListener('DOMContentLoaded', function() {
  <div style="padding:0.3rem 0;color:#191970">Item 2: &lt;control block&gt; <span style="color:#807669;font-family:sans-serif;font-size:0.7rem">33+ bytes</span></div>
 </div>
 <h2 id="specimen-inscription-0"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.4</span>Specimen: Inscription #0</h2>
+
+<p>The very first Ordinals inscription — a 100&times;100 pixel skull image — was inscribed by Casey Rodarmor on December&nbsp;14, 2022 at 20:32&nbsp;UTC in block&nbsp;767,430. Two transactions in two blocks: a <strong>commit</strong> that creates a P2TR output, then a <strong>reveal</strong> that spends it script-path with the inscription embedded in the witness.</p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.7em;margin:1em 0">
+  <div style="background:rgba(0,0,0,0.04);border-radius:6px;padding:0.7em 0.9em">
+    <div style="font-weight:700;color:var(--midnight,#191970);margin-bottom:0.3em">Commit transaction</div>
+    <div style="font-size:0.78em;color:var(--warm-gray,#807669);margin-bottom:0.5em;font-style:italic">block 767,429 — looks like any other P2TR send</div>
+    <table style="margin:0;font-size:0.86em">
+      <tr><td>txid</td><td><code>274bda66… 6358</code></td></tr>
+      <tr><td>Input</td><td>P2WPKH · 111,794 sats</td></tr>
+      <tr><td>Output 0</td><td><strong>P2TR · 10,000 sats</strong> (the inscription commit)</td></tr>
+      <tr><td>Output 1</td><td>P2WPKH · 101,531 sats (change)</td></tr>
+      <tr><td>Fee</td><td>263 sats (234 B / 153 vB)</td></tr>
+    </table>
+  </div>
+  <div style="background:rgba(247,147,26,0.06);border:1px solid rgba(247,147,26,0.25);border-radius:6px;padding:0.7em 0.9em">
+    <div style="font-weight:700;color:var(--bitcoin,#f7931a);margin-bottom:0.3em">Reveal transaction</div>
+    <div style="font-size:0.78em;color:var(--warm-gray,#807669);margin-bottom:0.5em;font-style:italic">block 767,430 — the inscription appears in the witness</div>
+    <table style="margin:0;font-size:0.86em">
+      <tr><td>txid</td><td><code>6fb976ab… 2799</code></td></tr>
+      <tr><td>Input</td><td>spends commit Output 0 · P2TR script-path</td></tr>
+      <tr><td>Output</td><td>P2WPKH · 9,678 sats</td></tr>
+      <tr><td>Fee</td><td>322 sats (1,040 B / 322 vB → 1 sat/vB)</td></tr>
+      <tr><td>nSequence</td><td><code>0xFFFFFFFD</code> (RBF-signaling)</td></tr>
+      <tr><td>Witness</td><td><strong>3 items, ~953 bytes</strong> ↓</td></tr>
+    </table>
+  </div>
+</div>
+
+<p>Below is the full reveal-transaction hex — hover any byte for a field tooltip:</p>
+
+<div class="box insight" style="font-size:0.92em;margin:0.6em 0">
+<div class="box-title">Where the bytes come from</div>
+<p style="margin:0">Any Bitcoin node will serve the raw transaction bytes for any confirmed txid. Three common ways to fetch them: <code>bitcoin-cli getrawtransaction &lt;txid&gt;</code> against your own node, the <a href="https://mempool.space/tx/6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799" target="_blank" style="color:var(--bitcoin)">mempool.space API</a> (or the <em>mempool.space&nbsp;↗</em> link in the header of the hex widget below), or any <a href="https://github.com/Blockstream/esplora" target="_blank" style="color:var(--bitcoin)">Esplora</a>-compatible block-explorer endpoint. All three return the same 1,040-byte hex string — chain state is deterministic, and so is the byte representation of a tx in it.</p>
+</div>
+
 <div class="specimen-hex" data-specimen="inscription_reveal"></div>
 
-<p>The very first Ordinals inscription—a 100\(\times\)100 pixel skull image—was inscribed by Casey Rodarmor on December 14, 2022 at 20:32 UTC in block 767,430.</p>
-<p>0.5em</p>
-<table>
-<tr><th>Field</th><th>Value</th></tr>
-<tr><td>txid</td><td><code>274bda66… 6358</code></td></tr>
-<tr><td>Input</td><td>1 (P2WPKH, 111,794 sats)</td></tr>
-<tr><td>Output 0</td><td>P2TR, 10,000 sats (inscription commit)</td></tr>
-<tr><td>Output 1</td><td>P2WPKH, 101,531 sats (change)</td></tr>
-<tr><td>Fee</td><td>263 sats</td></tr>
-<tr><td>Size / Weight / vsize</td><td>234 B / 609 WU / 153 vB</td></tr>
-</table>
-<p>Output 0 is a standard-looking P2TR address. Nothing in the commit transaction reveals the inscription content.</p>
-<p>0.5em</p>
-<table>
-<tr><th>Field</th><th>Value</th></tr>
-<tr><td>txid</td><td><code>6fb976ab… 2799</code></td></tr>
-<tr><td>Version</td><td>1</td></tr>
-<tr><td>nLockTime</td><td>0</td></tr>
-<tr><td>Input</td><td>1 (spends commit output, P2TR script-path)</td></tr>
-<tr><td>Output</td><td>1 (P2WPKH, 9,678 sats)</td></tr>
-<tr><td>Fee</td><td>322 sats</td></tr>
-<tr><td>nSequence</td><td><code>0xFFFFFFFD</code> (RBF-signaling)</td></tr>
-<tr><td>Size</td><td>1,040 bytes</td></tr>
-<tr><td>Weight</td><td>1,286 WU</td></tr>
-<tr><td>vsize</td><td>322 vB</td></tr>
-<tr><td>Feerate</td><td>1 sat/vB</td></tr>
-</table>
-<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.4.1</span>Parsing the Witness</h3>
-<p>The reveal transaction's witness contains three items:</p>
-<table>
-<tr><th>Item</th><th>Content</th><th>Size</th></tr>
-<tr><td>0</td><td>Schnorr signature</td><td>64 bytes</td></tr>
-<tr><td>1</td><td>Tapscript (spending condition + envelope)</td><td>856 bytes</td></tr>
-<tr><td>2</td><td>Control block (<code>0xc0</code> + internal pubkey)</td><td>33 bytes</td></tr>
-</table>
-<p>The tapscript (witness item 1) contains both the spending condition and the inscription envelope:</p>
-<div class="box parsebox">
-<div class="box-title">Inscription #0 — Tapscript Disassembly</div>
-<p><code>OP_PUSHBYTES_32 &lt;pubkey&gt;</code> 33 bytes<br></p>
-<p><code>OP_CHECKSIG</code> spending condition<br> </p>
-<p><code>OP_0</code> OP_FALSE<br></p>
-<p><code>OP_IF</code> begin envelope<br></p>
-<p><code>OP_PUSHBYTES_3</code> <code>6f 72 64</code> "ord"<br></p>
-<p><code>OP_PUSHBYTES_1</code> <code>01</code> tag 1: content type<br></p>
-<p><code>OP_PUSHBYTES_9</code> <code>69 6d 61 67 65 2f 70 6e 67</code> "image/png"<br></p>
-<p><code>OP_0</code> tag 0: body begins<br></p>
-<p><code>OP_PUSHDATA2</code> <code>08 02</code> <code>89 50 4e 47 …</code> 520 bytes (PNG data)<br></p>
-<p><code>OP_PUSHDATA2</code> <code>XX XX</code> <code>09 b1 6c 4b …</code> remaining PNG data<br></p>
-<p><code>OP_ENDIF</code> end envelope</p>
+<p style="margin-top:1em">The bulk of those 1,040 bytes is a single witness element — the <strong>tapscript</strong>, witness item 1, which carries both the spending condition and the inscription. Below is its anatomy.</p>
+
+<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.4.1</span>The Witness: Three Items</h3>
+
+<div style="display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:0.5em;margin:0.8em 0;font-family:ui-monospace,Menlo,monospace;font-size:0.78em">
+  <div style="background:rgba(128,0,200,0.10);border:1px solid rgba(128,0,200,0.35);border-radius:6px;padding:0.7em">
+    <div style="font-weight:700;color:#8000c8;font-size:1.05em">Item 0</div>
+    <div style="font-size:0.85em;margin-top:0.3em;color:var(--warm-gray,#807669)">64 bytes</div>
+    <div style="margin-top:0.5em">Schnorr signature</div>
+    <div style="margin-top:0.3em;font-size:0.78em;color:var(--warm-gray,#807669);font-style:italic">Satisfies the &lt;pubkey&gt; OP_CHECKSIG inside the tapscript.</div>
+  </div>
+  <div style="background:rgba(247,147,26,0.10);border:1px solid rgba(247,147,26,0.45);border-radius:6px;padding:0.7em">
+    <div style="font-weight:700;color:var(--bitcoin,#f7931a);font-size:1.05em">Item 1 — Tapscript</div>
+    <div style="font-size:0.85em;margin-top:0.3em;color:var(--warm-gray,#807669)">853 bytes</div>
+    <div style="margin-top:0.5em">Spending condition <strong>+</strong> inscription envelope</div>
+    <div style="margin-top:0.3em;font-size:0.78em;color:var(--warm-gray,#807669);font-style:italic">This is where the PNG lives. Decomposed below ↓</div>
+  </div>
+  <div style="background:rgba(0,150,180,0.10);border:1px solid rgba(0,150,180,0.35);border-radius:6px;padding:0.7em">
+    <div style="font-weight:700;color:#0096b4;font-size:1.05em">Item 2</div>
+    <div style="font-size:0.85em;margin-top:0.3em;color:var(--warm-gray,#807669)">33 bytes</div>
+    <div style="margin-top:0.5em">Control block</div>
+    <div style="margin-top:0.3em;font-size:0.78em;color:var(--warm-gray,#807669);font-style:italic">Leaf version 0xc0 + 32-byte internal pubkey. No Merkle proof (single-leaf tree).</div>
+  </div>
 </div>
-<ul>
-<li>The <strong>spending condition</strong> (<code>&lt;pubkey&gt; OP_CHECKSIG</code>) comes first. The Schnorr signature in witness item 0 satisfies it.</li>
-<li><code>OP_0 OP_IF</code> opens the envelope. Since the top of the stack is zero, the <code>OP_IF</code> branch is <strong>never entered</strong>—the script interpreter jumps straight to <code>OP_ENDIF</code>.</li>
-<li>The PNG data begins with the magic bytes <code>89 50 4e 47 0d 0a 1a 0a</code> (the standard PNG file header). It is split across two <code>OP_PUSHDATA2</code> pushes because each push is limited to 520 bytes.</li>
-<li>The control block starts with <code>0xc0</code>: the Tapscript leaf version byte (<a href="https://bips.magicinternetmath.com/#/section/22" target="_blank" style="color:var(--bitcoin)" title="Study BIP 342 on Magic Internet Math">BIP 342</a> defines <code>0xc0</code> as the Tapscript leaf version; the low bit encodes even output-key parity), followed by the 32-byte internal public key. No Merkle proof is needed because this is the only leaf in the script tree.</li>
+
+<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.4.2</span>Tapscript Anatomy — Color-Coded</h3>
+
+<p>The 853-byte tapscript splits into seven distinct regions. Each row below shows the actual hex from this specimen, the opcode interpretation, byte count, and purpose:</p>
+
+<style>
+  .ins-anat { margin: 1em 0; font-family: ui-monospace, Menlo, monospace; font-size: 0.78em; }
+  .ins-anat .row { display: grid; grid-template-columns: 11em 1fr 5em; gap: 0.6em; align-items: stretch; margin: 0.25em 0; }
+  .ins-anat .lbl { background: var(--lbl-bg); color: var(--lbl-fg); border-left: 4px solid var(--lbl-fg); padding: 0.55em 0.7em; border-radius: 3px; font-weight: 700; font-size: 0.92em; letter-spacing: 0.02em; }
+  .ins-anat .lbl .sub { font-weight: 400; font-size: 0.82em; color: rgba(0,0,0,0.55); margin-top: 0.2em; display: block; font-family: 'Inter', sans-serif; }
+  .ins-anat .hex { background: rgba(0,0,0,0.04); padding: 0.55em 0.7em; border-radius: 3px; word-break: break-all; line-height: 1.5; }
+  .ins-anat .hex .op { color: var(--lbl-fg); font-weight: 700; }
+  .ins-anat .hex .data { color: #1a1a1a; }
+  .ins-anat .hex .ascii { color: var(--lbl-fg); font-style: italic; font-family: 'Inter', sans-serif; margin-left: 0.4em; font-size: 0.95em; }
+  .ins-anat .meta { background: rgba(0,0,0,0.04); padding: 0.55em 0.7em; border-radius: 3px; text-align: center; font-family: 'Inter', sans-serif; font-size: 0.85em; color: var(--warm-gray,#807669); display: flex; align-items: center; justify-content: center; }
+  .ins-anat .r-spend  { --lbl-bg: rgba(0,150,180,0.15); --lbl-fg: #0096b4; }
+  .ins-anat .r-noop   { --lbl-bg: rgba(120,120,120,0.18); --lbl-fg: #555; }
+  .ins-anat .r-ord    { --lbl-bg: rgba(247,147,26,0.18); --lbl-fg: #c46c00; }
+  .ins-anat .r-ctype  { --lbl-bg: rgba(41,98,255,0.15); --lbl-fg: #2962ff; }
+  .ins-anat .r-body   { --lbl-bg: rgba(0,150,70,0.15); --lbl-fg: #009646; }
+  .ins-anat .r-data   { --lbl-bg: rgba(128,0,200,0.13); --lbl-fg: #8000c8; }
+  .ins-anat .r-close  { --lbl-bg: rgba(120,120,120,0.18); --lbl-fg: #555; }
+</style>
+
+<div class="ins-anat">
+
+  <div class="row r-spend">
+    <div class="lbl">SPENDING CONDITION<span class="sub">authorizes the spend</span></div>
+    <div class="hex"><span class="op">20</span> <span class="data">4a3ca2cf 35f7902d f1215f82 3d977df1 1740 48b0 62e03a44 f71c2ee7 36a60cc5</span> <span class="op">ac</span><br><span class="ascii">OP_PUSHBYTES_32 &lt;32-byte pubkey&gt; OP_CHECKSIG</span></div>
+    <div class="meta">34 bytes<br><span style="font-size:0.78em">offset 0–33</span></div>
+  </div>
+
+  <div class="row r-noop">
+    <div class="lbl">ENVELOPE OPEN<span class="sub">dead code — never executes</span></div>
+    <div class="hex"><span class="op">00</span> <span class="op">63</span><br><span class="ascii">OP_FALSE OP_IF &nbsp;— pushes 0, branches on it, jumps straight to OP_ENDIF</span></div>
+    <div class="meta">2 bytes<br><span style="font-size:0.78em">offset 34–35</span></div>
+  </div>
+
+  <div class="row r-ord">
+    <div class="lbl">PROTOCOL MARKER<span class="sub">"ord" — this is an inscription</span></div>
+    <div class="hex"><span class="op">03</span> <span class="data">6f 72 64</span><br><span class="ascii">OP_PUSHBYTES_3 "ord" &nbsp;— disambiguates from other uses of OP_FALSE OP_IF</span></div>
+    <div class="meta">4 bytes<br><span style="font-size:0.78em">offset 36–39</span></div>
+  </div>
+
+  <div class="row r-ctype">
+    <div class="lbl">CONTENT-TYPE TAG<span class="sub">tag 1 = MIME type</span></div>
+    <div class="hex"><span class="op">01</span> <span class="data">01</span> <span class="op">09</span> <span class="data">69 6d 61 67 65 2f 70 6e 67</span><br><span class="ascii">OP_PUSHBYTES_1 0x01 (tag id) &nbsp; OP_PUSHBYTES_9 "image/png"</span></div>
+    <div class="meta">12 bytes<br><span style="font-size:0.78em">offset 40–51</span></div>
+  </div>
+
+  <div class="row r-body">
+    <div class="lbl">BODY SEPARATOR<span class="sub">tag 0 — content starts now</span></div>
+    <div class="hex"><span class="op">00</span><br><span class="ascii">OP_0 &nbsp;— sentinel marking the start of the inscription body</span></div>
+    <div class="meta">1 byte<br><span style="font-size:0.78em">offset 52</span></div>
+  </div>
+
+  <div class="row r-data">
+    <div class="lbl">PAYLOAD — Chunk 1<span class="sub">first 520 bytes of the PNG</span></div>
+    <div class="hex"><span class="op">4d 08 02</span> <span class="data">89 50 4e 47 0d 0a 1a 0a … (520 bytes total)</span><br><span class="ascii">OP_PUSHDATA2 length=520 &nbsp; "‰PNG\r\n\x1a\n" — the PNG magic number</span></div>
+    <div class="meta">523 bytes<br><span style="font-size:0.78em">offset 53–575</span></div>
+  </div>
+
+  <div class="row r-data">
+    <div class="lbl">PAYLOAD — Chunk 2<span class="sub">remaining 273 bytes (ends in IEND)</span></div>
+    <div class="hex"><span class="op">4d 11 01</span> <span class="data">09 b1 6c 4b 96 0a … 49 45 4e 44 ae 42 60 82</span><br><span class="ascii">OP_PUSHDATA2 length=273 &nbsp; …"IEND" + CRC — the PNG end-of-file marker</span></div>
+    <div class="meta">276 bytes<br><span style="font-size:0.78em">offset 576–851</span></div>
+  </div>
+
+  <div class="row r-close">
+    <div class="lbl">ENVELOPE CLOSE<span class="sub">jumped to from OP_IF</span></div>
+    <div class="hex"><span class="op">68</span><br><span class="ascii">OP_ENDIF &nbsp;— the only opcode actually executed in this section (a no-op once we got here)</span></div>
+    <div class="meta">1 byte<br><span style="font-size:0.78em">offset 852</span></div>
+  </div>
+
+</div>
+
+<p style="font-size:0.78em;color:var(--warm-gray,#807669);margin-top:-0.3em">Color key: <span style="color:#0096b4;font-weight:700">spending condition</span> &middot; <span style="color:#555;font-weight:700">envelope no-op</span> &middot; <span style="color:#c46c00;font-weight:700">protocol marker</span> &middot; <span style="color:#2962ff;font-weight:700">content-type tag</span> &middot; <span style="color:#009646;font-weight:700">body separator</span> &middot; <span style="color:#8000c8;font-weight:700">payload</span></p>
+
+<div class="box insight" style="margin-top:1em">
+<div class="box-title">Three things the visualization makes obvious</div>
+<ol style="margin:0">
+<li><strong>The spending condition is just 34 bytes.</strong> The other 819 bytes of the tapscript exist purely to carry data — none of it affects whether the spend is valid.</li>
+<li><strong>The PNG is whole.</strong> Look at chunk 1: bytes <code>89 50 4e 47 0d 0a 1a 0a</code> are the standard PNG file header (you can paste them into any hex editor and the OS will recognize the file). Look at chunk 2's tail: <code>49 45 4e 44 ae 42 60 82</code> is "IEND" + CRC — the PNG end-of-file marker. The image is bit-for-bit identical to the file Casey inscribed.</li>
+<li><strong>The 520-byte split is forced by Script.</strong> Each individual push must be ≤520 bytes (BIP 342). The PNG is 793 bytes total, so the encoder must split: 520 + 273. There is nothing semantically special about the boundary — it is purely a serialization constraint.</li>
+</ol>
+</div>
+
+<div class="box warning" style="margin-top:0.8em">
+<p style="margin:0"><strong>Why the dead-code trick works.</strong> The Bitcoin script interpreter sees <code>OP_FALSE OP_IF</code>, evaluates the top-of-stack as zero, and jumps to the matching <code>OP_ENDIF</code> without parsing the contents. Everything between them is bytes the interpreter <em>never reads as opcodes</em>. The <code>OP_PUSHDATA2 520 &lt;520 bytes&gt;</code> would otherwise consume 520 bytes from the script stream and push them as a stack item — but inside <code>OP_FALSE OP_IF … OP_ENDIF</code>, the interpreter is skipping, not executing. The data is therefore stored on chain without ever touching the script semantics. Ordinals indexers (like <code>ord</code>) parse the same bytes as <em>data</em>, not script — that's the entire trick.</p>
+</div>
+
+<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.4.3</span>Reading PNG Out of the Witness</h3>
+
+<div class="box insight" style="font-size:0.92em">
+<div class="box-title">How did we know to look up <code>6fb976ab…2799</code>?</div>
+<p>Inscriptions have a human-friendly identifier called the <strong>inscription ID</strong> (formally defined in §19.7.1):</p>
+<p style="text-align:center;margin:0.5em 0"><code>&lt;reveal_txid&gt;<strong>i</strong>&lt;index&gt;</code></p>
+<p>For Inscription&nbsp;#0 specifically, the ID is <code>6fb976ab…2799<strong>i0</strong></code> — strip the <code>i0</code> suffix and you have the reveal txid. To get from a <em>name</em> like "Inscription #0" to that ID, query any indexer that has scanned the chain for envelopes:</p>
+<ul style="margin:0.4em 0">
+<li><strong>Run your own:</strong> Casey Rodarmor's <a href="https://github.com/ordinals/ord" target="_blank" style="color:var(--bitcoin)"><code>ord</code></a> indexer reads blocks from a Bitcoin Core node and exposes <code>/inscription/&lt;number&gt;</code> and <code>/inscription/&lt;id&gt;</code> endpoints locally — the canonical lookup.</li>
+<li><strong>Hosted explorers:</strong> <a href="https://ordinals.com" target="_blank" style="color:var(--bitcoin)">ordinals.com</a>, <a href="https://ordiscan.com" target="_blank" style="color:var(--bitcoin)">ordiscan.com</a>, magiceden.io, mempool.space's ordinals view — all expose number → ID lookups and serve the rendered content directly.</li>
+<li><strong>From a sat:</strong> if you know the <em>ordinal</em> of a sat (§19.1.1), an indexer will tell you which inscription, if any, is bound to it.</li>
 </ul>
+<p style="margin:0.4em 0 0">Indexers do exactly what §19.4.2 documents — scan every Taproot script-path spend for an <code>OP_FALSE OP_IF "ord"</code> envelope and record the txid + index. The ID is a deterministic function of chain state; any two indexers produce identical results for the same chain tip.</p>
+</div>
+
+<p>Once you have the reveal txid, the procedure to recover the inscribed image from on-chain bytes alone is:</p>
+
+<ol>
+<li>Fetch the reveal transaction <code>6fb976ab…2799</code> via any of the routes above (<code>bitcoin-cli getrawtransaction</code>, mempool.space, Esplora).</li>
+<li>Take witness item 1 (the tapscript), 853 bytes.</li>
+<li>Skip the first 34 bytes (spending condition).</li>
+<li>Skip <code>00 63</code> (envelope open).</li>
+<li>Skip <code>03 6f 72 64</code> (the "ord" marker).</li>
+<li>Skip <code>01 01 09 69 6d 61 67 65 2f 70 6e 67</code> (the content-type tag).</li>
+<li>Skip <code>00</code> (the body separator).</li>
+<li>For each remaining push, read <code>OP_PUSHDATA2</code> + length + payload bytes. Concatenate the payloads.</li>
+<li>Stop at <code>OP_ENDIF</code>.</li>
+</ol>
+
+<p>The concatenated bytes are the literal contents of the PNG file. Save them to <code>inscription_0.png</code>, double-click, see the skull.</p>
 <h2 id="why-taproot-makes-this-possible"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.5</span>Why Taproot Makes This Possible</h2>
 <p>Inscriptions exploit three properties of the Taproot upgrade that converge to make on-chain data storage economical:</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.5.1</span>The Witness Discount</h3>
@@ -270,45 +666,14 @@ document.addEventListener('DOMContentLoaded', function() {
 </ol>
 <p>There is no middle option in Bitcoin Core. A node operator who wants to validate the full chain <em>and</em> serve blocks to peers, but does not want to store hundreds of gigabytes of inscription images, has no recourse.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.6.6</span>Could You Build Selective Pruning?</h3>
-<p>There is no configuration option, no RPC call, and no plugin system for custom pruning rules. Building selective witness pruning would require modifying Bitcoin Core's source code — or writing an external tool that operates on the block files directly.</p>
-<p>The relevant code lives in <code>src/node/blockstorage.cpp</code>, where blocks are serialized to and read from the <code>blk*.dat</code> files on disk. A selective pruning implementation would need to:</p>
-<ol>
-<li><strong>Strip witness data after validation.</strong> Once a block is validated and buried under sufficient proof-of-work, rewrite its transactions with witness fields zeroed out or removed.</li>
-<li><strong>Preserve block headers and non-witness data</strong> so the node can still serve compact block headers and non-witness transaction data to peers.</li>
-<li><strong>Rely on the witness commitment</strong> (the <code>OP_RETURN</code> output in the coinbase transaction) to prove the witness data existed. This commitment is already computed and stored in every post-SegWit block — verification works even after the witness is deleted.</li>
-</ol>
-<p>The hard part is not the deletion itself — it is the storage format. Bitcoin Core packs transactions contiguously in <code>blk*.dat</code> files. Stripping the witness from a single transaction changes its serialized size, which shifts every subsequent byte offset in the file. The block index (<code>blocks/index/</code>, a LevelDB database that maps block hashes to file positions) would need to be rebuilt.</p>
-<p>A more practical approach would be a <strong>post-processing tool</strong> that operates outside of Core entirely: read the <code>blk*.dat</code> files, strip witness data from blocks older than some threshold, rewrite the files with updated offsets, and rebuild the LevelDB index. This would not require modifying any consensus code. But no one has built and maintained such a tool for production use.</p>
-<div class="box history">
-<div class="box-title">Proposals and Alternatives</div>
-<p>The Bitcoin Knots client (Luke Dashjr's fork of Core) has explored some transaction filtering options. There have also been periodic mailing list proposals for witness pruning and for <strong>Utreexo</strong> — a cryptographic accumulator that would allow nodes to verify UTXO existence without storing the full UTXO set. These proposals address different facets of the storage problem but none have reached mainline Core. As of 2026, the choice for node operators remains binary: keep everything, or prune entire blocks.</p>
-</div>
-<div style="text-align:center;margin:1rem 0"><a href="tools/pruning-explained.html" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.6rem 1.2rem;background:var(--midnight);color:#fff;text-decoration:none;border-radius:6px;font-size:0.85rem;font-weight:600;font-family:inherit;transition:background 0.2s" onmouseover="this.style.background='#2a2a8a'" onmouseout="this.style.background='var(--midnight)'">Appendix: Why Selective Pruning Is Not Possible — The Code <span style="color:var(--bitcoin)">→</span></a></div>
-<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.6.7</span>The Three Doors</h3>
-<p>In the BitcoinTalk thread "Why Bitcoin 30 Will Probably Not Lead to More Spam in the Blockchain" (September 2025), developer d5000 framed the data embedding problem as a choice between three doors — each representing a method of putting arbitrary data on-chain, ranked by harm to the network:</p>
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.8rem;margin:1rem 0">
-  <div style="background:rgba(220,50,50,0.06);border:2px solid var(--input-red);border-radius:8px;padding:0.8rem;text-align:center">
-    <div style="font-weight:700;color:var(--input-red);font-size:0.9rem;margin-bottom:0.3rem">Door 1</div>
-    <div style="font-weight:700;font-size:0.82rem;margin-bottom:0.3rem">Fake Public Keys</div>
-    <div style="font-size:0.72rem;color:var(--warm-gray)">Fake P2WSH outputs encoding data as script hashes. Appear spendable to every node. Enter the UTXO set permanently — <strong>cannot be pruned at any layer.</strong> The data is in the UTXO set (never removed) AND in block files (removed only if you prune entire blocks). Most harmful by far.</div>
-  </div>
-  <div style="background:rgba(230,130,20,0.06);border:2px solid var(--scriptsig-orange);border-radius:8px;padding:0.8rem;text-align:center">
-    <div style="font-weight:700;color:var(--scriptsig-orange);font-size:0.9rem;margin-bottom:0.3rem">Door 2</div>
-    <div style="font-weight:700;font-size:0.82rem;margin-bottom:0.3rem">Taproot Witness</div>
-    <div style="font-size:0.72rem;color:var(--warm-gray)">Inscriptions in the witness via <code>OP_FALSE OP_IF</code> envelopes. Creates a permanent UTXO entry (~43 bytes). Witness data is <em>theoretically</em> prunable but no tool exists to prune it selectively. On archive nodes, the data stays forever. On pruned nodes, the whole block is eventually deleted — but the UTXO entry remains.</div>
-  </div>
-  <div style="background:rgba(40,167,69,0.06);border:2px solid var(--output-green);border-radius:8px;padding:0.8rem;text-align:center">
-    <div style="font-weight:700;color:var(--output-green);font-size:0.9rem;margin-bottom:0.3rem">Door 3</div>
-    <div style="font-weight:700;font-size:0.82rem;margin-bottom:0.3rem">OP_RETURN</div>
-    <div style="font-size:0.72rem;color:var(--warm-gray)">Data in an unspendable output. <strong>Never enters the UTXO set</strong> (automatically excluded by every node). Data stays in block files on archive nodes but is deleted with the block on pruned nodes. <strong>Least harmful</strong> — but capped at 80 bytes by standardness policy.</div>
-  </div>
-</div>
-<p>d5000's argument: you cannot eliminate the impulse to store data on-chain. But you can channel it toward the least destructive method. The 80-byte OP_RETURN limit keeps Door 3 too small, forcing data embedders through Door 2 (inscriptions) or worse, Door 1 (fake outputs that pollute the UTXO set permanently). Opening Door 3 wider would reduce harm to the network, not increase it.</p>
-<p>Greg Maxwell made the same point in the "Removing OP_RETURN Limits" thread (April 2025, 341+ replies): the 80-byte limit is "actively harmful" because it pushes embedders toward fake P2WSH outputs that "permanently pollute the UTXO set." OP_RETURN data, by contrast, is "completely prunable and pruned."</p>
-<div class="box warning">
-<div class="box-title">The Missing Door: Witness Pruning</div>
-<p>The Three Doors framework reveals a gap in Bitcoin's tooling. Door 2 (witness data) is <em>theoretically</em> prunable — the witness commitment in the coinbase transaction allows verification that witness data existed even after deletion. The witness discount was partly justified by this prunability. But no one has formally proposed "witness pruning" as a BIP or implemented it in any mainline client. The discount exists; the pruning capability it was premised on does not. Until selective witness pruning is built, Door 2 data (inscriptions) imposes the full storage burden on every archive node and every new node performing initial sync — despite being architecturally deletable.</p>
-</div>
+<p>Short answer: not without modifying Bitcoin Core's storage layer or rewriting the entire blockchain on disk. The block-serialization format <strong>interleaves</strong> witness data inside each transaction (not appended at the end), so removing a witness shifts every byte offset that follows in the file, which invalidates every subsequent block's index entry. The full code-level walk-through — the actual <code>BlockManager::WriteBlock()</code> source, the <code>FlatFilePos</code> index structure, and the two architectures (external post-processor / separate witness files) that could make selective pruning practical — lives in <strong>Appendix&nbsp;G</strong>.</p>
+<div style="text-align:center;margin:1rem 0;display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap"><a href="appG.html" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.6rem 1.2rem;background:var(--midnight);color:#fff;text-decoration:none;border-radius:6px;font-size:0.85rem;font-weight:600;font-family:inherit;transition:background 0.2s" onmouseover="this.style.background='#2a2a8a'" onmouseout="this.style.background='var(--midnight)'">Appendix G — Selective Witness Pruning: the C++ code, the storage format, the two architectures <span style="color:var(--bitcoin)">→</span></a><a href="https://expiring-outputs.magicinternetmath.com/" target="_blank" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.6rem 1.2rem;background:var(--bitcoin);color:#fff;text-decoration:none;border-radius:6px;font-size:0.85rem;font-weight:600;font-family:inherit;transition:opacity 0.2s" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">Design Memo — Expiring Witness-Discounted Outputs: miniscript &amp; covenant approaches <span style="color:#fff">↗</span></a></div>
+
+<p style="font-size:0.92em;color:var(--warm-gray,#807669);margin-top:0.5em">Appendix G addresses the <em>chain-bytes</em> side of the question (can we delete the data?). The design memo addresses the <em>UTXO-set</em> side (can we make the spending claim expire?). They're sister rabbit holes from the same concern about long-term storage cost.</p>
+<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.6.7</span>Inscriptions Are Door 2</h3>
+<p>Chapter 15 introduces the <a href="ch15.html#v30-datacarrier"><strong>Three Doors framework</strong></a> developed by the BitcoinTalk user d5000 during the 2025 debate over Bitcoin Core 30's OP_RETURN change. The framework ranks on-chain data-embedding methods by how much harm they do to the network: Door 1 is fake public keys (permanent UTXO pollution), Door 2 is Taproot witness embedding (moderate, theoretically prunable, never actually pruned), Door 3 is OP_RETURN (never enters the UTXO set).</p>
+<p><strong>Inscriptions are Door 2.</strong> An inscription envelope lives in the Taproot script-path witness; the actual reveal output is a normal P2TR UTXO (~43 bytes of UTXO-set weight) that eventually gets spent or sits in limbo. The content itself rides on the witness discount (1 WU per byte instead of 4) and is not counted against any per-tx relay cap — the only brake on inscription size is the 4 MB block weight limit itself.</p>
+<p>The key observation from the v30 debate, echoed by Greg Maxwell and d5000, is that Door 2 is architecturally the strangest of the three: its <em>data</em> is theoretically deletable (the coinbase's witness commitment, §14.4.3, proves the witness existed even after the bytes are gone), but no Bitcoin client has ever implemented selective witness pruning. The witness discount was priced on a prunability that was never built. So while inscriptions sound cleaner than OP_RETURN ("it's in the witness, it doesn't hit the UTXO set"), in practice every archive node stores every inscription byte forever. If the goal is truly prunable on-chain data, Door 3 — not the witness — is where it belongs. That is precisely the argument that carried Bitcoin Core 30 across the line.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">19.6.8</span>Interrogating the Arguments</h3>
 <p>The debate around on-chain data storage is full of claims that sound technical but collapse under scrutiny. A rigorous reader should challenge each one:</p>
 <table style="font-size:0.88rem">

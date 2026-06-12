@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ch. 7: Multisig: The m-of-n Threshold — Every Byte Tells a Story</title>
+<title>Ch. 7: Multisig: The m-of-n Protocol — Every Byte Tells a Story</title>
 <meta name="description" content="OP_CHECKMULTISIG, the off-by-one bug, bare vs P2SH multisig, and the linear scan algorithm visualized step by step.">
-<meta property="og:title" content="Every Byte Tells a Story — Chapter 7: Multisig — The m-of-n Threshold">
+<meta property="og:title" content="Every Byte Tells a Story — Chapter 7: Multisig — The m-of-n Protocol">
 <meta property="og:description" content="OP_CHECKMULTISIG, the off-by-one bug, bare vs P2SH multisig, and the linear scan algorithm visualized step by step.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://txbook.magicinternetmath.com/ch07.html">
 <meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <meta property="og:site_name" content="Magic Internet Math">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Every Byte Tells a Story — Chapter 7: Multisig — The m-of-n Threshold">
+<meta name="twitter:title" content="Every Byte Tells a Story — Chapter 7: Multisig — The m-of-n Protocol">
 <meta name="twitter:description" content="OP_CHECKMULTISIG, the off-by-one bug, bare vs P2SH multisig, and the linear scan algorithm visualized step by step.">
 <meta name="twitter:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,12 +44,12 @@ document.addEventListener('DOMContentLoaded', function() {
 <body>
 <header class="site-header">
  <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
- <nav><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig" class="active">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig" class="active">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
 </header>
 <div class="content-wrap">
  <span class="chapter-label">Part II · The Classic Era</span>
  <span class="chapter-number">Chapter 7</span>
- <h1>Multisig: The <em>m</em>-of-<em>n</em> Threshold</h1>
+ <h1>Multisig: The <em>m</em>-of-<em>n</em> Protocol</h1>
 <div class="epigraph">"What is needed is an electronic payment system based on cryptographic proof instead of trust."<span class="source">—Satoshi Nakamoto, Bitcoin: A Peer-to-Peer Electronic Cash System</span></div>
 <p class="lettrine">Trust is a single point of failure. A company whose treasury depends on one private key is one stolen laptop, one disgruntled employee, one compromised backup away from losing everything. A family's inheritance locked behind one key dies with its holder. An escrow arrangement between two parties who do not trust each other requires a third—but that third must hold power without holding funds.</p>
 <p>Bitcoin solves this with <strong>multisig</strong>: a script that requires \(m\) valid signatures from a designated set of \(n\) public keys. A 2-of-3 multisig means that any two of three keyholders can authorize spending; losing one key does not lose the funds, and compromising one key does not compromise the treasury. The construction is simple, the security improvement is profound, and the mechanism—<code>OP_CHECKMULTISIG</code>—is one of the most consequential opcodes in Bitcoin Script.</p>

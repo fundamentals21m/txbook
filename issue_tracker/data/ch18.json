@@ -1,0 +1,188 @@
+{
+  "unit": "ch18",
+  "title": "Ch. 18: Lightning Network",
+  "kind": "chapter",
+  "html_file": "ch18.html",
+  "latex_chapter": 17,
+  "latex_line_range": [
+    10650,
+    10998
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": null,
+  "audit_completed": "2026-04-17T20:56:12Z",
+  "auditor_agent": "agent-3a-manual",
+  "issues": [
+    {
+      "id": "ch18-001",
+      "location": "ch18.html \u00a718.2.2 / LaTeX L10709-10732",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "both",
+      "status": "fixed",
+      "description": "Commitment-number obscuring (XOR with SHA256 of both payment_basepoints) is stated to \"hide how many state updates have occurred\" but the security benefit is not explained. Without rationale, the mechanism looks like security theater.",
+      "evidence": "HTML/LaTeX: \"This hides how many state updates have occurred.\"",
+      "expected": "Add rationale: \"Obscuring prevents an on-chain observer (or an uncooperative channel partner pre-handshake) from inferring channel activity, payment frequency, or the number of failed payment attempts from broadcast commitment txs.\"",
+      "created": "2026-04-17T20:56:10Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "HTML edit (prior) + LaTeX L10736 obscured-commitment rationale expanded. PDF rebuilt.",
+      "fix_files": [
+        "ch* .html (prior)",
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Mechanisms (XOR with SHA256(basepoints)) need their design rationale (why hide the commitment number? what does an observer learn without it?). State the why before the how.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch18-002",
+      "location": "ch18.html \u00a718.2.3 (to_local witness) / LaTeX L10738-10751",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "both",
+      "status": "fixed",
+      "description": "to_local output witness encoding shows two branches (OP_IF revocation, OP_ELSE normal) with witnesses <sig> 1 and <sig> <> respectively, but the text does not explicitly say WHY these witnesses select those branches.",
+      "evidence": "HTML: \"Normal path (OP_ELSE): ... Witness: <local_sig> <>\"; \"Revocation path (OP_IF): ... Witness: <revocation_sig> 1\"",
+      "expected": "Explain OP_IF semantics: any non-zero top-of-stack selects OP_IF, empty (OP_FALSE) selects OP_ELSE. So the trailing witness element picks the branch.",
+      "created": "2026-04-17T20:56:11Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "HTML edit (prior) + LaTeX L10756 added OP_IF branch-selection explanation after the to_local witness bullets. PDF rebuilt.",
+      "fix_files": [
+        "ch* .html (prior)",
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Script branches with conditional witnesses (OP_IF/OP_ELSE) need explicit witness encoding shown for each branch \u2014 what stack item triggers which branch, what witness items each branch consumes. The witness is the contract.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch18-003",
+      "location": "ch18.html \u00a718.3 / LaTeX L10767-10781",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "format": "both",
+      "status": "fixed",
+      "description": "Main text notes that full-balance penalty makes cheating \"economically irrational\" but the game-theoretic argument (why total vs proportional matters) is buried in solutions only.",
+      "evidence": "HTML: \"This harsh penalty ensures that broadcasting old states is economically irrational\"",
+      "expected": "Add to main text: \"A proportional penalty would still permit rational cheating if detection probability is low enough. A total penalty makes cheating irrational regardless of detection probability, provided watchtowers are in use.\"",
+      "created": "2026-04-17T20:56:11Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "HTML edit (prior) + LaTeX L10784 penalty game-theory rationale expanded. PDF rebuilt.",
+      "fix_files": [
+        "ch* .html (prior)",
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "When a mechanism's security relies on game theory (Lightning's full-balance penalty), state the argument explicitly: total-vs-proportional penalty, why proportional fails. Don't substitute 'economically irrational' for the analysis.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch18-004",
+      "location": "ch18.html / entire chapter",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "high",
+      "format": "both",
+      "status": "verified",
+      "description": "Chapter 18 (Lightning Network) is text-heavy across all 7 sections with zero flow diagrams, zero specimen callouts establishing concrete sat amounts, zero numeric worked examples (state updates, penalty mechanics, HTLC routing), and zero interactive widgets. Compared to ch12/13/16/17, this is the weakest chapter pedagogically. User flagged: 'woefully deficient in illustration, examples, and interactive tools.'",
+      "evidence": "Inventory: 5 parsebox script anatomies, 1 insight, 1 warning, 1 small structure table \u2014 no flex/grid flow diagrams, no specimen callout, no worked numeric examples, no inline widgets, no embedded tools. Total 281 lines vs ch16/17 ~500-600.",
+      "expected": "",
+      "created": "2026-04-29T14:28:45Z",
+      "updated": "2026-04-29T14:40:42Z",
+      "fix": "Tier 2 upgrade. Added 5 illustrations + 3 worked numerical examples. Illustrations: (1) Specimen callout opening \u00a718.1 \u2014 1 BTC channel, dual-funded 60M/40M, anchor outputs, to_self_delay=144; (2) \u00a718.1.2 Channel Lifecycle 3-stage flex flow Open\u2192Update\u2192Close with the close branch enumerating coop/force/penalty; (3) \u00a718.2.1 Asymmetric Commitments side-by-side table showing Alice's vs Bob's commitment for the same 60M/40M state with CSV always on broadcaster's side; (4) \u00a718.4 HTLC 3-hop route diagram (Alice\u2192Bob\u2192Carol with payment_hash forward, preimage backward); (5) \u00a718.5 close decision tree (online+honest? coop. else force. revoked? penalty). Worked examples: (6) \u00a718.2.5 single payment update \u2014 state #5 (60M/40M) \u2192 state #6 (50M/50M) via 4-message commitment_signed/revoke_and_ack dance, with explicit revocation-secret reveal explaining what 'revoked' means cryptographically; (7) \u00a718.3.1 penalty \u2014 Bob broadcasts old state #5 (his 70M side) when current is #20 (his 20M side), Alice's watchtower detects, penalty tx sweeps full 100M, payoff table shows expected-value calculation; (8) \u00a718.4.1 routed payment \u2014 Alice\u2192Bob\u2192Carol 5M sats, Bob earns 1k fee, full step-by-step phase 1/2/3 with HTLC values + CLTV deltas, atomicity discussion, conservation-of-sats verification. Pair-edited LaTeX (added labels sec:asymmetric-commits, sec:single-payment-update, sec:penalty-example, sec:routed-payment-example, sec:coop-close, sec:force-close, sec:penalty-close). Rebuilt PDF (3-pass, all refs stable). Deployed; verified 8 distinct new strings on live site.",
+      "fix_files": [
+        "txbook/ch18.html",
+        "hermes/study-guides/drafts/bitcoin-transactions/bitcoin-transactions.tex"
+      ],
+      "verified": true,
+      "verified_at": "2026-04-29T14:40:42Z",
+      "learning": "When a chapter has multiple downstream concepts that all reference channel/payment state numbers (commit #, balances, HTLC values, CLTV deltas), open the chapter with a single Specimen callout that names every persistent value. Then EACH downstream subsection that does math gets its own worked example tied to that specimen via state numbers. Lightning specifically benefits from this because: (a) it threads through P2WSH, multisig, CSV, CLTV, hash preimages, and RBF/CPFP all at once \u2014 readers need a stable referent for \u00abwhich channel, which balances, which state #\u00bb; (b) the asymmetric commitment design is non-obvious and only clicks when the reader sees side-by-side that the same balance is committed two different ways; (c) the penalty mechanic is an expected-value argument, not just a script analysis \u2014 the payoff table is more persuasive than prose.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch18-005",
+      "location": "ch18.html \u00a718.3.1 + ch18 LaTeX visual elements",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "high",
+      "format": "both",
+      "status": "verified",
+      "description": "Self-audit found three real defects in the ch18-004 Tier 2 work: (1) \u00a718.3.1 HTML has numeric contradictions \u2014 three different values for state #5 across adjacent paragraphs, plus a math error \u00abstate #20 (40M to himself, 80M to Alice)\u00bb that sums to 120M not 100M channel capacity; (2) the LaTeX \u00abillustrations\u00bb for \u00a718.1.2 lifecycle and \u00a718.4 HTLC route are degraded plain tabular with text \u2192 arrows, not actual TikZ flow diagrams \u2014 PDF readers still get weak illustration; (3) the \u00a718.2.1 asymmetric commitments two-sided tabular has visible column overlap in PDF (\u00abevocation\u00bb bleeds into next column). User explicitly asked to audit for laziness, and TikZ-instead-of-tabular is the lazy choice for diagrams.",
+      "evidence": "(1) ch18.html \u00a718.3.1: \u00ab(40M to himself, 80M to Alice)\u00bb \u2014 40+80=120; \u00abstate #5 (40M to himself, 60M to Alice)\u00bb vs \u00abstate #5 was actually Alice 30M / Bob 70M\u00bb. (2) pdftotext of LaTeX shows tabular not TikZ. (3) PDF column rendering: \u00abCSV 144 blocks ORto_local\u00bb \u2014 column overflow.",
+      "expected": "",
+      "created": "2026-04-30T05:04:58Z",
+      "updated": "2026-04-30T06:16:17Z",
+      "fix": "Three fixes from self-audit. (1) \u00a718.3.1 numeric contradictions \u2014 rewrote the opening paragraph cleanly: state #1 = specimen initial 60M/40M; state #5 = 30M/70M (Bob temporarily ahead); state #20 = 80M/20M (current, Alice ahead); deleted the buggy \u00ab(40M to himself, 80M to Alice)\u00bb parenthetical that summed to 120M not 100M. Aligned \u00a718.2.5 to use state #1 \u2192 state #2 (instead of #5 \u2192 #6) so it doesn't collide with \u00a718.3.1's state #5. Also updated \u00a718.4.1 reference from \u00abstate #6 from \u00a718.2.5\u00bb to \u00abstate #2 from \u00a718.2.5\u00bb, and the in-tx state # from \u00abstate #6 \u2192 state #7\u00bb to \u00abstate #2 \u2192 state #3\u00bb. (2) Replaced the \u00a718.1.2 lifecycle 3-column pseudo-tabular with a proper TikZ figure: 3 colored phase boxes (Open green / Update blue / Close orange) with arrows between, plus 3 sub-boxes branching down from Close (coop / force / penalty). (3) Replaced the \u00a718.4 HTLC route 5-column pseudo-tabular with a proper TikZ figure: 3 party boxes (Alice / Bob / Carol) with bidirectional arrows \u2014 red HTLC-forward arrows above, green preimage-backward arrows below, with HTLC values labeled. (4) Fixed the \u00a718.2.1 asymmetric-commitments column overlap by switching from a nested 2-column tabular (whose inner columns auto-sized and overflowed) to two side-by-side minipages with explicitly sized columns (1.55cm + 0.95cm + 4.4cm), using \\footnotesize to fit. PDF now renders without \u00abevocation\u00bb bleeding into the next column. Pair-edited HTML state-# changes too. Rebuilt PDF (3-pass), deployed; verified live HTML has zero instances of the buggy strings.",
+      "fix_files": [
+        "txbook/ch18.html",
+        "hermes/study-guides/drafts/bitcoin-transactions/bitcoin-transactions.tex"
+      ],
+      "verified": true,
+      "verified_at": "2026-04-30T06:16:17Z",
+      "learning": "Three lessons from this self-audit. (a) When threading a state-history narrative through multiple worked examples, pick a coherent timeline ONCE and reuse it: state #1 = initial, then later states evolve. Don't redefine state #N differently in different subsections. The cure is a single state-history table early in the chapter that pins state #1, #5, #20 etc. to specific balances. (b) For dual-format guides, never use plain `tabular` with text \u00ab\u2192\u00bb as a substitute for a flow diagram \u2014 TikZ is loaded; use it. The PDF reader sees a tabular as an arbitrary table, NOT as a directional flow. The HTML version may look fine with CSS arrows, but the PDF will be visibly inferior. Match-format-richness is part of parity. (c) Nested `tabular`s inside `p{...}` outer columns auto-size their inner columns based on content, and silently overflow. Always use minipages with explicit `p{Xcm}` widths for side-by-side anatomy displays, OR use `tabularx` with the X column. Never assume nested tables stay within bounds.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch18-006",
+      "location": "ch18.html \u00a718.4 / LaTeX \u00a7HTLC Outputs (line ~11487)",
+      "category": "feature-add",
+      "dimension": "content",
+      "severity": "med",
+      "format": "both",
+      "status": "fixed",
+      "description": "\u00a718.4 had only a static BOLT 3 offered HTLC witness script. Added an interactive script-execution stepper with three selectable paths (revocation / success / timeout). Each frame highlights the current opcode, evolves the stack with realistic hex specimens, and narrates the operation. Specimens are computed: preimage R = feedfacecafebeef\u00d74, payment_hash_H = SHA256(R), and RIPEMD160(SHA256(R)) = HASH160(R) = ff762f2a... \u2014 the equality check the script performs at runtime actually verifies. LaTeX side gets a paired paragraph + summary table of (witness, branch-selecting check, verdict) for each path.",
+      "evidence": "ch18.html lines ~720+ (new widget block, ~370 lines including JS); bitcoin-transactions.tex line ~11487 (new paragraph + scenarios table).",
+      "expected": "Interactive walk of all three spending paths with computed specimens; LaTeX summary table.",
+      "created": "2026-05-04T14:38:51Z",
+      "updated": "2026-05-04T14:39:18Z",
+      "fix": "Inserted: (1) widget block after the static scriptbox in \u00a718.4 \u2014 three path buttons, specimen pane, side-by-side script (current-line highlight) + stack pane, frame controls, per-path narration. Frames precomputed with stack states matching real script semantics. (2) LaTeX paragraph noting the web stepper plus a 3-row tabular summarizing each path. node --check + headless IIFE eval confirmed JS valid; frame counts rev=8, suc=17, tim=19.",
+      "fix_files": [
+        "txbook/ch18.html",
+        "bitcoin-transactions.tex"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    },
+    {
+      "id": "ch18-007",
+      "location": "ch18.html \u00a718.4.1 atomic-route widget / LaTeX \u00a7Worked Example: Alice Pays Carol (line ~11547)",
+      "category": "feature-add",
+      "dimension": "content",
+      "severity": "med",
+      "format": "both",
+      "status": "fixed",
+      "description": "\u00a718.4.1 atomic-route stepper was missing visibility into (a) Bobs temporary 5M loss during the BC-settled-but-AB-pending window, and (b) the timeout scenario where Carol never reveals R. User feedback: steps still being skipped; how does Bob temporarily lose 5M sats; timeout state needs to be overlaid. Redesigned the widget with two paths (happy / timeout), per-step block-height indicator, and expanded Bob node card showing AB-settled, BC-settled, total settled, downstream-owed, upstream-claimable (gated on knows-R), and \u0394-vs-start with red/green color. Frame counts 7/7. Verified by headless trace: Bob delta hits -5,000,000 at happy step 2, stays through step 3, recovers to +1,000 at step 4. Timeout shows Bob -5,000,000 through block +25, refunds to 0 at +40, Alice refunds at +80. Conservation 0 in both paths.",
+      "evidence": "ch18.html lines ~1131-1340 (widget block redesigned). bitcoin-transactions.tex line ~11547 (Atomicity prose replaced with Bobs-exposure table + Timeout walkthrough table).",
+      "expected": "",
+      "created": "2026-05-05T12:06:57Z",
+      "updated": "2026-05-05T12:07:06Z",
+      "fix": "Two-path widget (happy/timeout) with explicit Bob exposure tracking. Per-step block-height indicator advances in timeout path (+0 \u2192 +25 \u2192 +40 \u2192 +80). Bob node shows AB-settled, BC-settled, total settled, HTLC-owed-downstream, HTLC-claimable-upstream (gated on knowsR), and \u0394-vs-start colored red/green. Bob \u0394 hits -5,000,000 at step 2 (he fronts liquidity), stays at -5M through step 3 (Carol claims, Bob paid out but not yet compensated upstream), recovers to +1,000 at step 4 (Bob claims upstream). Timeout path: same -5M exposure through block +25, BC HTLC expires at +40 and Bob refunds to 0, AB HTLC expires at +80 and Alice refunds. Final = initial. LaTeX paired with Bobs-exposure 5-row table + Timeout 4-row block-height table. JS validated; conservation = 0 in both paths.",
+      "fix_files": [
+        "txbook/ch18.html",
+        "bitcoin-transactions.tex"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 5,
+    "verified": 2
+  }
+}

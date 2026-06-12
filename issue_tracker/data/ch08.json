@@ -1,0 +1,68 @@
+{
+  "unit": "ch08",
+  "title": "Ch. 8: Segregated Witness",
+  "kind": "chapter",
+  "html_file": "ch08.html",
+  "latex_chapter": 8,
+  "latex_line_range": [
+    5763,
+    6186
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": "2026-04-17T20:51:22Z",
+  "audit_completed": "2026-04-17T20:52:38Z",
+  "auditor_agent": "agent-2",
+  "issues": [
+    {
+      "id": "ch08-001",
+      "location": "ch08.html line 158; LaTeX L6018",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "high",
+      "format": "html",
+      "status": "fixed",
+      "description": "Math rendering error in weight discount formula",
+      "evidence": "HTML renders as \"they cost \\(14\\) the weight\" (bare number 14), but LaTeX has correct $\\frac{1}{4}$ the weight",
+      "expected": "Should display as 1/4 the weight or 0.25\u00d7 the weight",
+      "created": "2026-04-17T20:51:25Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "Changed broken KaTeX (14) to (\\\\frac{1}{4}) at ch08.html line 158.",
+      "fix_files": [
+        "ch08.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Math display rendering bugs (e.g., '(14)' rendering as text instead of '\\frac{1}{4}') often signal a converter swallowing the backslash. Grep \\frac, \\sqrt, \\sum across HTML when porting math-heavy LaTeX.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch08-002",
+      "location": "ch08.html line 76; LaTeX L6061",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "med",
+      "format": "html",
+      "status": "fixed",
+      "description": "Forward reference to Wrapped SegWit chapter numbering mismatch",
+      "evidence": "HTML line 76 says \"explored in Chapter 10\" but LaTeX line 6061 says \"Chapter~11\"",
+      "expected": "LaTeX: Chapter~11 (correct due to no LaTeX Wrapped SegWit chapter)",
+      "created": "2026-04-17T20:51:28Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "Changed 'explored in Chapter 10' to 'explored in Chapter 11' (HTML ch11 is Wrapped SegWit).",
+      "fix_files": [
+        "ch08.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Forward chapter references ('explored in Chapter 10') drift when chapters are renumbered or inserted. After any chapter restructure, grep '(?:Chapter|chapter|Ch\\.)\\s+\\d+' across all files and reconcile to the current TOC.",
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 2,
+    "verified": 0
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "unit": "ch05",
+  "title": "Ch. 5: Pay to Public Key Hash (P2PKH)",
+  "kind": "chapter",
+  "html_file": "ch05.html",
+  "latex_chapter": 5,
+  "latex_line_range": [
+    4102,
+    4795
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": null,
+  "audit_completed": "2026-04-17T20:54:42Z",
+  "auditor_agent": "agent-1",
+  "issues": [
+    {
+      "id": "ch05-001",
+      "location": "ch05.html \u00a75 Hash160 Pipeline / LaTeX L4409-4435",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "med",
+      "format": "html",
+      "status": "fixed",
+      "description": "LaTeX TikZ shows Public Key \u2192 SHA-256 \u2192 SHA hash \u2192 RIPEMD-160 \u2192 HASH160, which is the pure Hash160 pipeline producing the 20-byte address hash. HTML flex shows Public Key \u2192 SHA-256 \u2192 RIPEMD-160 \u2192 Version+Checksum \u2192 Base58Check \u2014 which continues past Hash160 all the way to the Base58 address string. Different end points. Either the LaTeX is missing the encoding steps, or the HTML is conflating Hash160 with Base58Check. Must reconcile.",
+      "evidence": "LaTeX ends at HASH160 (5 nodes). HTML ends at Base58Check encoding (5 nodes). Different final destinations.",
+      "expected": "Decide canonical scope. Most likely LaTeX is correct for \u00a75 Hash160 Pipeline (the address encoding happens in a later section); update HTML to end at HASH160 and show Base58Check in a separate diagram for \u00a75's address-encoding subsection.",
+      "created": "2026-04-18T12:17:35Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "Shortened HTML \u00a75.5.1 Hash160 Pipeline visual to 3 steps (Public Key \u2192 SHA-256 \u2192 RIPEMD-160), ending at the 20-byte HASH160 to match LaTeX \u00a75.5.1 TikZ. Removed Version+Checksum and Base58Check steps from this visual \u2014 those belong to \u00a75.5.2 Base58Check Encoding which already has them.",
+      "fix_files": [
+        "ch*.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "When a LaTeX visualization shows a specific number of pipeline stages (e.g., 3 steps for Hash160), the HTML version must match the same step count. Adding extra stages in HTML drifts from the LaTeX semantics.",
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 1,
+    "verified": 0
+  }
+}

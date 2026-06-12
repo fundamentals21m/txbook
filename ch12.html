@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <body>
 <header class="site-header">
  <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
- <nav><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot" class="active">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot" class="active">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
 </header>
 <div class="content-wrap">
  <span class="chapter-label">Part IV · The Taproot Era</span>
@@ -223,9 +223,225 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>Verify: \(sG ?= R + eQ\).</li>
 </ol>
 <p>If the equation holds, the signature is valid.</p>
+
+<div class="box parsebox" style="padding:0.8rem 1rem">
+<div class="box-title" style="margin-bottom:0.5rem">Schnorr Verification — Step Through</div>
+<div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.6rem;flex-wrap:wrap">
+  <button onclick="schnorrStep()" id="schnorr-btn" style="padding:0.35rem 1rem;background:#f7931a;color:#fff;border:none;border-radius:4px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit">Step →</button>
+  <button onclick="schnorrReset()" style="padding:0.35rem 0.8rem;background:#fafaf5;color:#191970;border:1px solid #e0ddd6;border-radius:4px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:inherit">Reset</button>
+  <span style="flex:1"></span>
+  <label style="font-size:0.75rem;color:#807669">Scenario:</label>
+  <button onclick="schnorrScenario('valid')" id="schnorr-valid-btn" style="padding:0.3rem 0.7rem;background:#28a745;color:#fff;border:none;border-radius:4px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit">Valid sig</button>
+  <button onclick="schnorrScenario('tampered')" id="schnorr-tampered-btn" style="padding:0.3rem 0.7rem;background:#fafaf5;color:#dc3545;border:1px solid #dc3545;border-radius:4px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit">Tampered message</button>
+  <span id="schnorr-counter" style="font-family:'Courier New',monospace;font-size:0.75rem;color:#807669">Step 0 / 7</span>
+</div>
+
+<div id="schnorr-op" style="font-family:'Courier New',monospace;font-size:0.85rem;font-weight:600;color:#191970;min-height:1.4rem;margin-bottom:0.6rem">Click Step to begin. Toggle the scenario to see verification succeed or fail.</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;font-family:'Courier New',monospace;font-size:0.78rem">
+  <div style="border:1px solid #e0ddd6;border-radius:4px;padding:0.5rem;background:#fafaf5;min-height:150px">
+    <div style="font-weight:700;color:#191970;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.35rem">Inputs</div>
+    <div id="schnorr-inputs" style="display:flex;flex-direction:column;gap:0.25rem"></div>
+  </div>
+  <div style="border:1px solid #e0ddd6;border-radius:4px;padding:0.5rem;background:#fafaf5;min-height:150px">
+    <div style="font-weight:700;color:#f7931a;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.35rem">Computed</div>
+    <div id="schnorr-computed" style="display:flex;flex-direction:column;gap:0.25rem"></div>
+  </div>
+</div>
+
+<div style="margin-top:0.6rem;display:grid;grid-template-columns:1fr auto 1fr;gap:0.4rem;align-items:center">
+  <div id="schnorr-left" style="border:2px solid #c0c0c0;border-radius:6px;padding:0.6rem;text-align:center;font-family:'Courier New',monospace;font-size:0.78rem;background:#fafaf5;min-height:44px;transition:all 0.2s">
+    <div style="font-size:0.65rem;color:#807669;text-transform:uppercase;letter-spacing:0.05em">Left side</div>
+    <div id="schnorr-left-val">—</div>
+  </div>
+  <div id="schnorr-eq" style="font-size:1.3rem;font-weight:700;color:#807669">?=</div>
+  <div id="schnorr-right" style="border:2px solid #c0c0c0;border-radius:6px;padding:0.6rem;text-align:center;font-family:'Courier New',monospace;font-size:0.78rem;background:#fafaf5;min-height:44px;transition:all 0.2s">
+    <div style="font-size:0.65rem;color:#807669;text-transform:uppercase;letter-spacing:0.05em">Right side</div>
+    <div id="schnorr-right-val">—</div>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  // Abbreviated demo values. Real Schnorr uses 32-byte scalars and
+  // secp256k1 points; we render short hex prefixes for readability.
+  const SCENARIOS = {
+    valid: {
+      label: 'Valid signature over the original message',
+      inputs: {
+        'R_x': '8f0e…a12c',
+        's':   '3d6b…7f91',
+        'm':   '77aa…0102',
+        'Q_x': '339c…abc0',
+      },
+      // e depends on (R_x || Q_x || m); sG must equal R + eQ for valid
+      e:        'd41b…9e03',
+      lhs:      '(0x, 1f..0a)  ←  sG',
+      rhs:      '(0x, 1f..0a)  ←  R + eQ',
+      match:    true,
+    },
+    tampered: {
+      label: 'Same signature, but one byte of the message has been flipped',
+      inputs: {
+        'R_x': '8f0e…a12c',
+        's':   '3d6b…7f91',
+        'm':   '77aa…0103  ← byte flipped',
+        'Q_x': '339c…abc0',
+      },
+      // Different m ⇒ different e ⇒ sG stays the same, R+eQ changes
+      e:        '7a22…11bd  (differs from valid case)',
+      lhs:      '(0x, 1f..0a)  ←  sG',
+      rhs:      '(0x, c4..ee)  ←  R + e\'Q',
+      match:    false,
+    },
+  };
+
+  const STEPS = [
+    {
+      op: 'Gather inputs: signature (R_x, s), output key Q_x, message m.',
+      show: ['inputs'],
+    },
+    {
+      op: 'Lift R_x to a curve point R by choosing the unique y with even parity (BIP 340 convention).',
+      show: ['inputs','R'],
+      detail: { key: 'R', val: '(R_x, y_even)  ← point on secp256k1' },
+    },
+    {
+      op: 'Compute challenge e = tagged_hash("BIP0340/challenge", R_x ∥ Q_x ∥ m) mod n.',
+      show: ['inputs','R','e'],
+    },
+    {
+      op: 'Compute LEFT side: sG  (scalar multiply s by the generator G).',
+      show: ['inputs','R','e','lhs'],
+    },
+    {
+      op: 'Compute eQ  (scalar multiply e by Q, lifting Q to a curve point).',
+      show: ['inputs','R','e','lhs','eQ'],
+      detail: { key: 'eQ', val: '(eQ_x, eQ_y)  ← point' },
+    },
+    {
+      op: 'Compute RIGHT side: R + eQ  (point addition).',
+      show: ['inputs','R','e','lhs','eQ','rhs'],
+    },
+    {
+      op: 'Compare. If sG equals R + eQ, the signature is valid.',
+      show: ['inputs','R','e','lhs','eQ','rhs','compare'],
+    },
+  ];
+
+  let step = 0;
+  let scenario = 'valid';
+
+  function render(){
+    const s = SCENARIOS[scenario];
+    const cur = step > 0 ? STEPS[step-1] : null;
+    const shown = cur ? cur.show : [];
+
+    // Inputs column
+    const inputsEl = document.getElementById('schnorr-inputs');
+    if (shown.includes('inputs')){
+      inputsEl.innerHTML = Object.entries(s.inputs).map(([k,v]) => {
+        const isTampered = v.includes('flipped');
+        return '<div style="display:flex;gap:0.4rem"><span style="color:#807669;min-width:2.2rem">'+k+'</span><span style="color:'+(isTampered?'#dc3545':'#191970')+';font-weight:'+(isTampered?'700':'500')+'">'+v+'</span></div>';
+      }).join('');
+    } else {
+      inputsEl.innerHTML = '<div style="color:#b0b0b0;font-style:italic;font-size:0.75rem">(awaiting step 1)</div>';
+    }
+
+    // Computed column — progressive reveal
+    const computed = [];
+    if (shown.includes('R'))   computed.push(['R',   STEPS[1].detail.val]);
+    if (shown.includes('e'))   computed.push(['e',   s.e]);
+    if (shown.includes('lhs')) computed.push(['sG',  s.lhs]);
+    if (shown.includes('eQ'))  computed.push(['eQ',  STEPS[4].detail.val]);
+    if (shown.includes('rhs')) computed.push(['R+eQ', s.rhs]);
+    const compEl = document.getElementById('schnorr-computed');
+    if (computed.length === 0){
+      compEl.innerHTML = '<div style="color:#b0b0b0;font-style:italic;font-size:0.75rem">(nothing computed yet)</div>';
+    } else {
+      compEl.innerHTML = computed.map(([k,v]) => '<div style="display:flex;gap:0.4rem"><span style="color:#807669;min-width:2.2rem">'+k+'</span><span style="color:#f7931a">'+v+'</span></div>').join('');
+    }
+
+    // LHS / RHS boxes
+    const lhsValEl = document.getElementById('schnorr-left-val');
+    const rhsValEl = document.getElementById('schnorr-right-val');
+    const lhsBox   = document.getElementById('schnorr-left');
+    const rhsBox   = document.getElementById('schnorr-right');
+    const eqEl     = document.getElementById('schnorr-eq');
+
+    lhsValEl.textContent = shown.includes('lhs') ? s.lhs : '—';
+    rhsValEl.textContent = shown.includes('rhs') ? s.rhs : '—';
+
+    if (shown.includes('compare')){
+      if (s.match){
+        lhsBox.style.borderColor = '#28a745';
+        rhsBox.style.borderColor = '#28a745';
+        lhsBox.style.background = 'rgba(40,167,69,0.08)';
+        rhsBox.style.background = 'rgba(40,167,69,0.08)';
+        eqEl.textContent = '= ✓';
+        eqEl.style.color = '#28a745';
+      } else {
+        lhsBox.style.borderColor = '#dc3545';
+        rhsBox.style.borderColor = '#dc3545';
+        lhsBox.style.background = 'rgba(220,53,69,0.08)';
+        rhsBox.style.background = 'rgba(220,53,69,0.08)';
+        eqEl.textContent = '≠ ✗';
+        eqEl.style.color = '#dc3545';
+      }
+    } else {
+      lhsBox.style.borderColor = '#c0c0c0';
+      rhsBox.style.borderColor = '#c0c0c0';
+      lhsBox.style.background = '#fafaf5';
+      rhsBox.style.background = '#fafaf5';
+      eqEl.textContent = '?=';
+      eqEl.style.color = '#807669';
+    }
+
+    // Narration + counter
+    const opEl = document.getElementById('schnorr-op');
+    if (step === 0){
+      opEl.textContent = 'Click Step to begin. Scenario: '+s.label+'.';
+      opEl.style.color = '#191970';
+    } else if (step === STEPS.length){
+      const verdict = s.match ? 'VALID — signature verifies.' : 'INVALID — tampering detected; sG ≠ R + eQ.';
+      opEl.textContent = 'Step '+step+': '+cur.op+'  →  '+verdict;
+      opEl.style.color = s.match ? '#28a745' : '#dc3545';
+    } else {
+      opEl.textContent = 'Step '+step+': '+cur.op;
+      opEl.style.color = '#191970';
+    }
+
+    document.getElementById('schnorr-counter').textContent = 'Step '+step+' / '+STEPS.length;
+    document.getElementById('schnorr-btn').disabled = step >= STEPS.length;
+
+    // Highlight active scenario button
+    const vb = document.getElementById('schnorr-valid-btn');
+    const tb = document.getElementById('schnorr-tampered-btn');
+    if (scenario === 'valid'){
+      vb.style.background='#28a745'; vb.style.color='#fff'; vb.style.borderColor='transparent'; vb.style.border='none';
+      tb.style.background='#fafaf5'; tb.style.color='#dc3545'; tb.style.border='1px solid #dc3545';
+    } else {
+      tb.style.background='#dc3545'; tb.style.color='#fff'; tb.style.borderColor='transparent'; tb.style.border='none';
+      vb.style.background='#fafaf5'; vb.style.color='#28a745'; vb.style.border='1px solid #28a745';
+    }
+  }
+
+  window.schnorrStep = function(){ if (step < STEPS.length){ step++; render(); } };
+  window.schnorrReset = function(){ step = 0; render(); };
+  window.schnorrScenario = function(name){ scenario = name; step = 0; render(); };
+  render();
+})();
+</script>
+
+<div class="demo-container" style="border-color:var(--midnight);margin:1.5rem -1.5rem">
+  <div class="demo-label" style="background:var(--midnight)"><span class="icon">🔧</span> Interactive: Schnorr Verifier — real secp256k1 math</div>
+  <iframe src="tools/schnorr-verifier.html" title="Schnorr Verifier — Taproot Math Playground" loading="lazy" style="width:100%;min-height:900px;border:none"></iframe>
+</div>
+
 <div class="box insight">
 <div class="box-title">Why This Works</div>
-<p>The signer knows private key \(d\) (with \(Q = dG\), even \(y\)) and picks a secret nonce \(k\) (with \(R = kG\), even \(y\)). The signature is: \[ s = k + e d n \] Verification: \[ sG = (k + ed)G = kG + edG = R + eQ \] This is simpler than ECDSA verification (Chapter 3), which required computing \(s^{-1}\) and two scalar multiplications. Schnorr uses no modular inverse—just one multiplication and one point addition. This simplicity is what enables batch verification and key aggregation.</p>
+<p>The signer knows private key \(d\) (with \(Q = dG\), even \(y\)) and picks a secret nonce \(k\) (with \(R = kG\), even \(y\)). The signature is: \[ s = k + e d \pmod{n} \] Verification: \[ sG = (k + ed)G = kG + edG = R + eQ \] This is simpler than ECDSA verification (Chapter 3), which required computing \(s^{-1}\) and two scalar multiplications. Schnorr uses no modular inverse—just one multiplication and one point addition. This simplicity is what enables batch verification and key aggregation.</p>
 </div>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">12.6.2</span>Tagged Hashes</h3>
 <p><a href="https://bips.magicinternetmath.com/#/section/20" target="_blank" style="color:var(--bitcoin)" title="Study BIP 340 on Magic Internet Math">BIP 340</a> introduces <strong>tagged hashes</strong>—a domain separation technique that prevents hash collisions between different protocol contexts:</p>
@@ -238,41 +454,64 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>No script. No public key. No redeem script. Just the signature.</p>
 <p>The validation rule (<a href="https://bips.magicinternetmath.com/#/section/21" target="_blank" style="color:var(--bitcoin)" title="Study BIP 341 on Magic Internet Math">BIP 341</a>): if the witness stack contains exactly one element (and that element is 64 or 65 bytes), the node interprets it as a Schnorr signature and verifies it against the output key \(Q\).</p>
 <div style="display:flex;justify-content:center;align-items:center;gap:0.6rem;flex-wrap:wrap;margin:1.5rem 0;padding:1rem;font-size:0.85rem">
- <div style="border:2px solid #191970;border-radius:6px;padding:0.7rem;text-align:center;min-width:120px">
- <div style="font-weight:700;color:#191970">Witness</div>
- <div style="font-size:0.75rem;color:#807669">1 item: 64-byte<br>Schnorr signature</div>
+ <div style="border:2px solid #50a000;border-radius:6px;padding:0.7rem;text-align:center;min-width:140px;background:rgba(80,160,0,0.08)">
+ <div style="font-weight:700;color:#50a000">Output Key Q</div>
+ <div style="font-size:0.75rem;color:#807669">32-byte x-only key<br>in scriptPubKey</div>
  </div>
  <div style="color:#807669">→</div>
- <div style="border:2px solid #f7931a;border-radius:6px;padding:0.7rem;text-align:center;min-width:120px">
- <div style="font-weight:700;color:#f7931a">Verify against<br>output key Q</div>
- <div style="font-size:0.75rem;color:#807669">No pubkey in witness<br>Q is in the scriptPubKey</div>
+ <div style="border:2px solid #8000c8;border-radius:6px;padding:0.7rem;text-align:center;min-width:140px;background:rgba(128,0,200,0.08)">
+ <div style="font-weight:700;color:#8000c8">Witness</div>
+ <div style="font-size:0.75rem;color:#807669">64-byte<br>Schnorr signature</div>
  </div>
  <div style="color:#807669">→</div>
- <div style="border:2px solid #28a745;border-radius:6px;padding:0.7rem;text-align:center;min-width:100px">
- <div style="font-size:1.2rem">✓</div>
- <div style="font-weight:700;color:#28a745">Valid</div>
+ <div style="border:2px solid #009646;border-radius:6px;padding:0.7rem;text-align:center;min-width:140px;background:rgba(0,150,70,0.08)">
+ <div style="font-weight:700;color:#009646"><em>sG</em> = <em>R</em> + <em>eQ</em></div>
+ <div style="font-size:0.75rem;color:#807669">Signature valid?</div>
  </div>
 </div>
 <p>This is <em>even simpler</em> than P2PK (Chapter 4), where the witness needed both a signature and a public key. In P2TR key path, the public key is already committed in the output; only the signature is needed.</p>
 <div class="box insight">
 <div class="box-title">Where Is the Public Key?</div>
 <p>In P2WPKH (Chapter 9), the witness contains both <code>[sig, pubkey]</code>—the node hashes the pubkey and checks it against the 20-byte witness program. In P2TR key path, the public key is <em>the witness program itself</em>. The 32-byte value after <code>OP_1</code> is not a hash; it is the actual key. No hashing step is needed. The node verifies the Schnorr signature directly against this key.</p>
-<p>This eliminates one layer of indirection—and one potential attack vector. There is no hash preimage to brute-force; the key is right there. The quantum implications are the same as P2PK: the key is exposed from the moment the output is created. However, Taproot's key tweaking mechanism (Section 11.7) provides a different kind of protection.</p>
+<p>This eliminates one layer of indirection—and one potential attack vector. There is no hash preimage to brute-force; the key is right there. The quantum implications are the same as P2PK: the key is exposed from the moment the output is created. However, Taproot's key tweaking mechanism (Section 12.8) provides a different kind of protection.</p>
 </div>
 <h2 id="the-output-key-and-taptweak"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">12.8</span>The Output Key and TapTweak</h2>
 <p>The 32-byte key in a P2TR output is not the signer's "raw" public key. It is a <strong>tweaked</strong> key:</p>
 <p>\[ Q = P + \text{tagged\_hash}(\texttt{"TapTweak"},\; P_x \| c) \cdot G \]</p>
 <p>where \(P\) is the <strong>internal key</strong> (the signer's actual public key) and \(c\) is the Merkle root of a tree of TapScripts (or empty, if there are no scripts).</p>
-<div style="margin:1.5rem auto;max-width:550px;background:#fafaf5;border:1px solid #e0ddd6;border-radius:6px;padding:1.2rem;text-align:center">
- <div style="font-family:monospace;font-size:1rem;color:#191970;font-weight:700;margin-bottom:0.8rem">Q = P + t·G</div>
- <div style="display:flex;justify-content:center;gap:1.5rem;font-size:0.82rem">
- <div><strong style="color:#2962ff">P</strong><br><span style="color:#807669">Internal key<br>(signer's actual key)</span></div>
- <div><strong style="color:#f7931a">t</strong><br><span style="color:#807669">TapTweak hash<br>of P and Merkle root</span></div>
- <div><strong style="color:#009646">G</strong><br><span style="color:#807669">Generator point<br>(secp256k1)</span></div>
- <div><strong style="color:#8000c8">Q</strong><br><span style="color:#807669">Output key<br>(what's on-chain)</span></div>
+<div style="margin:1.5rem auto;max-width:640px;padding:1rem;font-size:0.85rem">
+ <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:0.6rem;align-items:center;text-align:center">
+  <div style="border:2px solid #2962ff;border-radius:6px;padding:0.7rem;background:rgba(41,98,255,0.08)">
+   <div style="font-weight:700;color:#2962ff">Internal key P</div>
+   <div style="font-size:0.72rem;color:#807669;font-family:monospace;margin-top:0.2rem">signer's public key</div>
+  </div>
+  <div style="color:#807669">↘</div>
+  <div style="border:2px solid #f7931a;border-radius:6px;padding:0.7rem;background:rgba(247,147,26,0.08)">
+   <div style="font-weight:700;color:#f7931a">TapTweak t</div>
+   <div style="font-size:0.72rem;color:#807669;font-family:monospace;margin-top:0.2rem">t = H(<em>P<sub>x</sub></em> ∥ <em>c</em>)</div>
+  </div>
+  <div style="color:#807669">→</div>
+  <div style="border:2px solid #8000c8;border-radius:6px;padding:0.7rem;background:rgba(128,0,200,0.08)">
+   <div style="font-weight:700;color:#8000c8">Output key Q</div>
+   <div style="font-size:0.72rem;color:#807669;font-family:monospace;margin-top:0.2rem">Q = P + t·G</div>
+  </div>
+  <div style="border:2px solid #009646;border-radius:6px;padding:0.7rem;background:rgba(0,150,70,0.08)">
+   <div style="font-weight:700;color:#009646">Merkle root c</div>
+   <div style="font-size:0.72rem;color:#807669;font-family:monospace;margin-top:0.2rem">script tree<br>(or empty)</div>
+  </div>
+  <div style="color:#807669">↗</div>
+  <div></div>
+  <div></div>
+  <div></div>
  </div>
- <div style="font-size:0.75rem;color:#807669;margin-top:0.8rem">If no scripts: t = tagged_hash("TapTweak", P<sub>x</sub>)<br>With scripts: t = tagged_hash("TapTweak", P<sub>x</sub> ‖ merkle_root)</div>
+ <div style="text-align:center;font-size:0.72rem;color:#807669;margin-top:0.6rem;font-style:italic">P and c both feed into the tagged-hash TapTweak; Q is the point on-chain.</div>
 </div>
+
+<div class="demo-container" style="border-color:var(--midnight);margin:1.5rem -1.5rem">
+  <div class="demo-label" style="background:var(--midnight)"><span class="icon">🔧</span> Interactive: TapTweak Demo — derive Q from P and c</div>
+  <iframe src="tools/taptweak-demo.html" title="TapTweak Demo" loading="lazy" style="width:100%;min-height:950px;border:none"></iframe>
+</div>
+
 <p>For a <strong>key-path-only</strong> output (no scripts), \(c\) is empty and the tweak simplifies to: \[ Q = P + \text{tagged\_hash}(\texttt{"TapTweak"},\; P_x) \cdot G \]</p>
 <p>The tweak serves two purposes:</p>
 <ol>
@@ -321,7 +560,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>P2TR key path spending produces <em>larger</em> vsize than P2WPKH for simple single-key transactions (154 vs 141 vbytes for 1-in-2-out). The witness is 42 bytes smaller (no public key, shorter signature), but each P2TR output is 12 bytes larger. Since output bytes are non-witness—weighted at \(4\times\) in the weight formula—the output overhead (\(+96\) WU for two outputs) outweighs the witness savings (\(-41\) WU), yielding a net increase of 55 WU.</p>
 <p>The real savings come with <strong>complex scripts</strong>. A 2-of-3 multisig that would require 3 public keys and 2 signatures in P2WSH can, with MuSig2 key aggregation, be reduced to a single key path spend—indistinguishable from a single-signer transaction. The savings are not in bytes per se, but in <em>hiding complexity behind simplicity</em>.</p>
 </div>
-<h2 id="the-sighash-bip-341-s-tagged-digest"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">12.10</span>The Sighash: <a href="https://bips.magicinternetmath.com/#/section/21" target="_blank" style="color:var(--bitcoin)" title="Study BIP 341 on Magic Internet Math">BIP 341</a>'s Tagged Digest</h2>
+<h2 id="the-sighash-bip-341-s-tagged-digest"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">12.11</span>The Sighash: <a href="https://bips.magicinternetmath.com/#/section/21" target="_blank" style="color:var(--bitcoin)" title="Study BIP 341 on Magic Internet Math">BIP 341</a>'s Tagged Digest</h2>
 <p>Taproot introduces a new sighash algorithm (distinct from both the legacy algorithm of Chapter 3 and <a href="https://bips.magicinternetmath.com/#/section/17" target="_blank" style="color:var(--bitcoin)" title="Study BIP 143 on Magic Internet Math">BIP 143</a><sup class="footnote-ref"><a href="https://github.com/bitcoin/bips/blob/master/bip-0143.mediawiki" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="BIP 143, &quot;Transaction Signature Verification for Version 0 Witness Program,&quot; https://github.com/bitcoin/bips/blob/master/bip-0143.mediawiki.">†</a></sup> of Part III). The key differences:</p>
 <ol>
 <li><strong>Tagged hashing</strong>: the sighash digest uses <code>tagged_hash("TapSighash", ...)</code> to prevent cross-protocol hash collisions.</li>
@@ -330,7 +569,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li><strong>All scriptPubKeys committed</strong>: similarly, all prevout scriptPubKeys are included, simplifying analysis for signing devices.</li>
 <li><strong>SIGHASH_DEFAULT</strong>: a new hash type (value <code>0x00</code>) that is functionally equivalent to SIGHASH_ALL but encoded as the <em>absence</em> of a suffix byte on the signature. This is why our specimen's signature is 64 bytes, not 65.</li>
 </ol>
-<h2 id="what-we-learned"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">12.11</span>What We Learned</h2>
+<h2 id="what-we-learned"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">12.12</span>What We Learned</h2>
 <ul>
 <li><strong>P2TR</strong> scriptPubKeys are 34 bytes: <code>OP_1</code> + 32-byte x-only output key.</li>
 <li><strong>Schnorr signatures</strong> (<a href="https://bips.magicinternetmath.com/#/section/20" target="_blank" style="color:var(--bitcoin)" title="Study BIP 340 on Magic Internet Math">BIP 340</a>) are exactly 64 bytes: 32-byte \(R_x\) + 32-byte \(s\). No DER encoding, no variable lengths, no malleability vectors.</li>
@@ -340,7 +579,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li><strong>Bech32m</strong> addresses (<code>bc1p…</code>) fix a checksum weakness in the original bech32 encoding.</li>
 <li>The Schnorr verification equation \(sG = R + eQ\) is simpler than ECDSA, enabling batch verification and key aggregation.</li>
 </ul>
-<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">12.11.1</span>Looking Ahead</h3>
+<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">12.12.1</span>Looking Ahead</h3>
 <p>Key path spending is the common case—fast, simple, and private. But what happens when the key path is not available? What if one party loses their key, or a timelock expires, or a hash preimage is revealed? Chapter 13 explores the <strong>script path</strong>: the hidden tree of alternative spending conditions that Taproot can encode behind a single 32-byte output key, revealed only when needed.</p>
 <p>Exercises</p>
 <h3>Litmus (L)</h3>

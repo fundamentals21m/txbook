@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <body>
 <header class="site-header">
   <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
-  <nav><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK" class="active">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+  <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK" class="active">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
 </header>
 <div class="content-wrap">
   <span class="chapter-label">Part II · The Classic Era</span>
@@ -238,18 +238,37 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>Alice constructs a transaction with a P2PK output paying to Bob's key.</li>
 <li>Alice broadcasts the transaction to the network.</li>
 </ol>
-<div style="display:flex;justify-content:center;align-items:center;gap:0.5rem;margin:1.5rem 0;padding:1rem;font-family:monospace;font-size:0.82rem;flex-wrap:wrap">
-  <div style="background:rgba(230,130,20,0.08);border:1px solid #e68214;border-radius:4px;padding:0.5rem 0.8rem;text-align:center">
-    <div style="font-size:0.7rem;color:#807669;font-family:sans-serif">scriptSig</div>
-    <div style="color:#e68214">&lt;sig&gt;</div>
+<div style="margin:1.5rem auto;max-width:640px;padding:1rem;font-family:sans-serif;font-size:0.82rem">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem">
+  <div style="border:2px solid #191970;border-radius:6px;padding:0.7rem 1rem;text-align:center;background:#fafaf5;min-width:130px">
+   <div style="font-weight:700;color:#191970">Alice's Node</div>
+   <div style="font-size:0.7rem;color:#807669;font-style:italic;margin-top:0.2rem">Sender</div>
   </div>
-  <div style="color:#807669">+</div>
-  <div style="background:rgba(80,160,0,0.06);border:1px solid #50a000;border-radius:4px;padding:0.5rem 0.8rem;text-align:center">
-    <div style="font-size:0.7rem;color:#807669;font-family:sans-serif">scriptPubKey</div>
-    <div style="color:#50a000">&lt;pubkey&gt; OP_CHECKSIG</div>
+  <div style="flex:1;display:flex;flex-direction:column;gap:0.35rem">
+   <div style="display:flex;align-items:center;gap:0.4rem;color:#191970">
+    <span style="flex:1;border-top:2px solid #191970;position:relative">
+     <span style="position:absolute;top:-1rem;left:50%;transform:translateX(-50%);font-size:0.72rem;white-space:nowrap">1. TCP connect (port 8333)</span>
+    </span>
+    <span>→</span>
+   </div>
+   <div style="display:flex;align-items:center;gap:0.4rem;color:#807669">
+    <span>←</span>
+    <span style="flex:1;border-top:2px dashed #807669;position:relative">
+     <span style="position:absolute;top:-1rem;left:50%;transform:translateX(-50%);font-size:0.72rem;white-space:nowrap">2. Fresh public key</span>
+    </span>
+   </div>
+   <div style="display:flex;align-items:center;gap:0.4rem;color:#191970">
+    <span style="flex:1;border-top:2px solid #191970;position:relative">
+     <span style="position:absolute;top:-1rem;left:50%;transform:translateX(-50%);font-size:0.72rem;white-space:nowrap">3. P2PK transaction broadcast</span>
+    </span>
+    <span>→</span>
+   </div>
   </div>
-  <div style="color:#807669">→</div>
-  <div style="background:rgba(40,167,69,0.08);border:1px solid #28a745;border-radius:4px;padding:0.5rem 0.8rem;font-weight:700;color:#28a745">TRUE</div>
+  <div style="border:2px solid #191970;border-radius:6px;padding:0.7rem 1rem;text-align:center;background:#fafaf5;min-width:130px">
+   <div style="font-weight:700;color:#191970">Bob's Node</div>
+   <div style="font-size:0.7rem;color:#807669;font-style:italic;margin-top:0.2rem">Recipient</div>
+  </div>
+ </div>
 </div>
 <p>In this model, P2PK made perfect sense: the recipient provided their public key directly, so the sender used it directly.  There was no need for an intermediate hash or address encoding—the public key <em>was</em> the address.</p>
 <div class="box history">

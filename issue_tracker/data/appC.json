@@ -1,0 +1,48 @@
+{
+  "unit": "appC",
+  "title": "Appendix C: Hex Parsing Cheat Sheet",
+  "kind": "appendix",
+  "html_file": "appC.html",
+  "latex_chapter": "C",
+  "latex_line_range": [
+    12442,
+    12625
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": null,
+  "audit_completed": "2026-04-17T20:58:10Z",
+  "auditor_agent": "agent-3b-manual",
+  "issues": [
+    {
+      "id": "appC-001",
+      "location": "appC.html L138 / LaTeX L12594",
+      "category": "content-hex",
+      "dimension": "content",
+      "severity": "low",
+      "format": "both",
+      "status": "fixed",
+      "description": "Signature encoding reference covers DER with structured bytes-by-bytes breakdown but Schnorr (BIP 340) only gets a parenthetical \u201cexactly 64 bytes.\u201d Hex-parsing cheat sheet readers will encounter both signature types and deserve parallel treatment.",
+      "evidence": "DER section has full table; Schnorr mentioned in prose only.",
+      "expected": "Add Schnorr row: 64 bytes = 32-byte R.x (x-only public nonce) \u2016 32-byte s. Optional 65th byte is sighash flag (omitted = SIGHASH_DEFAULT / ALL).",
+      "created": "2026-04-17T20:58:09Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "HTML edit (prior) + LaTeX L12602 replaced brief Schnorr note with full subsection + table mirroring DER format. PDF rebuilt.",
+      "fix_files": [
+        "ch* .html (prior)",
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "When documenting parallel primitives (e.g., DER + Schnorr signature formats), apply the same depth of treatment to each. A primitive that gets only a parenthetical when its sibling gets a structured byte-by-byte breakdown signals incomplete coverage.",
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 1,
+    "verified": 0
+  }
+}

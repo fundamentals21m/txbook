@@ -1,0 +1,163 @@
+{
+  "unit": "ch15",
+  "title": "Ch. 15: OP_RETURN: Data on the Blockchain",
+  "kind": "chapter",
+  "html_file": "ch15.html",
+  "latex_chapter": 14,
+  "latex_line_range": [
+    9411,
+    9824
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": null,
+  "audit_completed": "2026-04-17T20:58:10Z",
+  "auditor_agent": "agent-3b-manual",
+  "issues": [
+    {
+      "id": "ch15-001",
+      "location": "ch15.html L137 (\u00a715.5.2 OpenTimestamps) and L250 (Solutions C2)",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "high",
+      "format": "html",
+      "status": "fixed",
+      "description": "Merkle tree proof verification complexity is stated as O(n) in HTML but is O(log n) in LaTeX. The \\log command was dropped during LaTeX-to-HTML conversion, leaving just \"O( n)\" which is mathematically wrong (Merkle proof length is log n, one sibling per tree level, not linear).",
+      "evidence": "HTML L137: \"Anyone can independently verify the proof in \\(O( n)\\) hash operations\". HTML L250 (Solutions C2): same error.",
+      "expected": "O(log n) \u2014 LaTeX L9627 and L9811 both correctly render as $O(\\log n)$.",
+      "created": "2026-04-17T20:52:56Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "Added \\\\log back in both O() expressions at lines 137 and 250.",
+      "fix_files": [
+        "ch15.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Complexity expressions like 'O(log n)' need their \\log preserved through LaTeX\u2192HTML conversion. A bare 'O(n)' where the source said 'O(\\log n)' is a content correctness bug, not formatting.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch15-002",
+      "location": "LaTeX L9635 / ch15.html ~\u00a715.5.4",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "format": "both",
+      "status": "fixed",
+      "description": "Magic prefix aa21a9ed is mentioned but its role (witness commitment marker placed in coinbase output per BIP 141) is not fully explained for a reader who does not already know SegWit validation semantics.",
+      "evidence": "Text mentions the prefix but does not elaborate on its placement in the coinbase or its 4-byte OP_RETURN header function.",
+      "expected": "Expand: aa21a9ed is the 4-byte OP_RETURN tag that marks the witness commitment output in the coinbase transaction; miners must include this for blocks containing SegWit transactions.",
+      "created": "2026-04-17T20:58:09Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "HTML edit (prior) + LaTeX L9635 expanded to explain aa21a9ed role, 32-byte commitment hash, and BIP 141 coinbase requirement. PDF rebuilt.",
+      "fix_files": [
+        "ch* .html (prior)",
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Magic prefixes (aa21a9ed, fabe6d6d, 6f6d6e69) need a one-sentence explanation on first appearance: what protocol it identifies and which BIP/spec defines it. Just citing the bytes is insufficient.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch15-003",
+      "location": "ch15.html Exercise/Solutions C2",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "LaTeX exercise C2 asks how OpenTimestamps uses a 40-byte OP_RETURN while discussion/solutions center on a 32-byte Merkle root. The 40-byte figure is likely including the 8 byte protocol overhead (tagged commitment) but this isn\u2019t reconciled for the reader.",
+      "evidence": "LaTeX L9741 asks about 40-byte OP_RETURN; solution reasons about 32-byte Merkle root.",
+      "expected": "Reconcile: state OP_RETURN is 40 bytes total (8-byte OpenTimestamps tag + 32-byte Merkle root) or adjust the exercise wording to match the solution.",
+      "created": "2026-04-17T20:58:09Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "HTML edit (prior) + LaTeX L9741 reconciled 40-byte OP_RETURN payload (8-byte tagged-commitment overhead + 32-byte Merkle root). PDF rebuilt.",
+      "fix_files": [
+        "ch* .html (prior)",
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Exercise prompts and solutions must reconcile to the body text's specific values. If body says 32-byte Merkle root but the exercise asks about a 40-byte payload, the exercise must explicitly account for the 8-byte commitment overhead. Numeric reconciliation across chapter-and-exercise pairs is a parity check.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch15-004",
+      "location": "ch15.html / \u00a715.2 OP_RETURN Output Anatomy table",
+      "category": "ux-katex",
+      "dimension": "ux-deploy",
+      "severity": "high",
+      "format": "html",
+      "status": "verified",
+      "description": "LaTeX color-swatch macros (\\color{OutputGreen}\\rule{8pt}{8pt} etc.) leaked into HTML as literal text 'OutputGreen8pt8pt', 'VarintTeal8pt8pt', 'ScriptPubKeyLime8pt8pt' inside <th> cells, producing visible garbage in the first column of the parsebox table.",
+      "evidence": "<tr><th>OutputGreen8pt8pt</th><th><code>00...00</code></th>...",
+      "expected": "",
+      "created": "2026-04-25T11:32:51Z",
+      "updated": "2026-04-25T11:35:30Z",
+      "fix": "Replaced first column with proper inline-block <span> swatches at the RGB values from \\definecolor (#009646 OutputGreen, #008064 VarintTeal, #50a000 ScriptPubKeyLime). Converted all rows from <th> to <td> since they're data, not headers. Verified ch15 is the only file with this pattern.",
+      "fix_files": [
+        "txbook/ch15.html"
+      ],
+      "verified": true,
+      "verified_at": "2026-04-25T11:32:51Z",
+      "learning": "When a markdown\u2192HTML converter mangles a LaTeX macro into literal text, the leaked bytes are a fingerprint \u2014 grep all chapters with the leaked string before declaring done.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch15-005",
+      "location": "ch15.html \u00a715.3.1 (new) / LaTeX \u00a715.3 + label sec:v30-datacarrier",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "both",
+      "status": "verified",
+      "description": "Chapter's history of the OP_RETURN data limit stopped at v0.11 (2015) with no coverage of Bitcoin Core 30's October 10, 2025 change that raised the default -datacarriersize from 83 to 100,000 and allowed multiple OP_RETURN outputs per transaction. d5000's 'Three Doors' framework was also misplaced in ch19 \u00a719.6.7 instead of ch15.",
+      "evidence": "Original \u00a715.3 history table had only 0.9.0 and 0.11.0+ rows; no v30 mention anywhere in ch15.",
+      "expected": "",
+      "created": "2026-04-25T11:32:51Z",
+      "updated": "2026-04-25T11:48:24Z",
+      "fix": "Added 2025 row to history table. Created new \u00a715.3.1 'Bitcoin Core 30: Opening Door 3' with PR #32406 details (release date 2025-10-10 verified via WebFetch to bitcoincore.org/en/releases/30.0/), Three Doors framework moved here from ch19, Greg Maxwell's 'actively harmful' quote, and pooya87 counter-argument. Replaced ch19 \u00a719.6.7 with brief 'Inscriptions Are Door 2' back-reference. Updated \u00a715.6 vs-Witness table to post-v30 framing. Added two bullets to \u00a715.8 summary. Pair-edited LaTeX, rebuilt PDF (2-pass), deployed.",
+      "fix_files": [
+        "txbook/ch15.html",
+        "txbook/ch19.html",
+        "hermes/study-guides/drafts/bitcoin-transactions/bitcoin-transactions.tex"
+      ],
+      "verified": true,
+      "verified_at": "2026-04-25T11:32:51Z",
+      "learning": "For protocol release histories, default to including the most recent change with explicit date + PR number. Verify the date via WebFetch to bitcoincore.org/en/releases/<version>/ \u2014 the bitcoindev archive scopes to debate, not release tracking. When relocating a framework between chapters, the destination gets the full treatment and the origin gets a back-reference, not a delete.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch15-006",
+      "location": "ch15.html \u00a715.5.1 / LaTeX L9821 + L9830",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "format": "both",
+      "status": "verified",
+      "description": "Inconsistent token-standard naming: 'TRC-20 on Tron, ERC-20 on Ethereum, SPL on Solana, and TON close behind' breaks the pattern \u2014 TON listed as bare chain name without its token standard. Same issue in the second occurrence in the \u00a715.5.1 history box.",
+      "evidence": "...SPL on Solana, and TON close behind. / ...Solana (SPL), and TON, with smaller issuance...",
+      "expected": "",
+      "created": "2026-04-25T11:32:51Z",
+      "updated": "2026-04-25T11:48:24Z",
+      "fix": "Both occurrences updated: first to 'and Jetton on TON close behind' (parallel construction), second to 'TON (Jetton)' to match SPL/ERC-20 parenthetical pattern. Jetton (TEP-74) is TON's native token standard. Pair-edited LaTeX, rebuilt PDF, deployed.",
+      "fix_files": [
+        "txbook/ch15.html",
+        "hermes/study-guides/drafts/bitcoin-transactions/bitcoin-transactions.tex"
+      ],
+      "verified": true,
+      "verified_at": "2026-04-25T11:32:51Z",
+      "learning": "When listing items in a 'STANDARD on CHAIN' parallel construction, every entry needs both the standard name and the chain. Bare chain names break the pattern. Spot-check enumerations for parallel structure on every read-through.",
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 3,
+    "verified": 3
+  }
+}

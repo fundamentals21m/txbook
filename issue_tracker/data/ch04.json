@@ -1,0 +1,69 @@
+{
+  "unit": "ch04",
+  "title": "Ch. 4: Pay to Public Key (P2PK)",
+  "kind": "chapter",
+  "html_file": "ch04.html",
+  "latex_chapter": 4,
+  "latex_line_range": [
+    3436,
+    4101
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": null,
+  "audit_completed": "2026-04-17T20:54:42Z",
+  "auditor_agent": "agent-1",
+  "issues": [
+    {
+      "id": "ch04-001",
+      "location": "ch04 \u00a74.5 / LaTeX ch04",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "high",
+      "format": "latex",
+      "status": "fixed",
+      "description": "Section missing from LaTeX. HTML ch04 has \u00a74.5 The 130-Character Address, a ~350-word motivation section explaining why raw public keys failed as human-shareable identifiers (no checksum, no version byte, no visual distinction, etc.) and bridging into ch5 P2PKH. LaTeX jumped from IP-to-IP Payments straight to The Exposed Key Problem, omitting this motivation entirely.",
+      "evidence": "HTML h2: \u00a74.5 The 130-Character Address. LaTeX ch04 sections before fix: ... IP-to-IP Payments, The Exposed Key Problem (no 130-char section).",
+      "expected": "LaTeX must contain \\section{The 130-Character ``Address} between IP-to-IP Payments and The Exposed Key Problem.",
+      "created": "2026-04-18T11:33:20Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "Ported full HTML section content to LaTeX with native formatting (historybox for From Patent to Protocol, math display for Schnorr linearity equation, itemize lists for key-path/script-path and BIP layering). PDF rebuilt \u2014 343 pages (was 340). TOC confirms \u00a712.1 on body p179 and \u00a74.5 on body p86; rendered pages verified via pdftoppm.",
+      "fix_files": [
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Section-structure parity is the audit floor: when a chapter has sections in HTML that don't exist in LaTeX (or vice versa), that's a parity-HIGH finding regardless of word count. Compare section IDs / TOC entries before diffing prose.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch04-002",
+      "location": "ch04.html \u00a74.4 IP-to-IP Payments / LaTeX L3717-3733",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "high",
+      "format": "html",
+      "status": "fixed",
+      "description": "LaTeX TikZ shows Alice's Node \u2192 port 8333 \u2192 Bob's Node, illustrating the peer-to-peer payment flow before Bitcoin addresses existed. HTML \u00a74.4 has a completely DIFFERENT flex diagram (scriptSig / scriptPubKey / TRUE) which is about script execution, not network communication. The HTML diagram appears to be a stale copy-paste from a different section.",
+      "evidence": "LaTeX: 2 boxes Alice's Node / Bob's Node with bidirectional arrows via port 8333. HTML: 3 boxes scriptSig / scriptPubKey / TRUE \u2014 unrelated content.",
+      "expected": "Replace HTML \u00a74.4 diagram with Alice's Node \u21c4 port 8333 \u21c4 Bob's Node structure to match LaTeX.",
+      "created": "2026-04-18T12:17:35Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "Replaced HTML \u00a74.4 flex diagram (scriptSig/scriptPubKey/TRUE, wrong content for this section) with Alice's Node \u21c4 port 8333 \u21c4 Bob's Node flow matching LaTeX TikZ. Shows 3 labeled arrows: TCP connect, fresh public key (dashed), P2PK transaction broadcast.",
+      "fix_files": [
+        "ch*.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Visual flow diagrams (TikZ in LaTeX, flex/grid in HTML) are first-class content. A diagram showing wrong content in one format while the other shows correct content is a parity bug, not a presentation choice.",
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 2,
+    "verified": 0
+  }
+}

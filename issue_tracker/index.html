@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>txbook — Audit Tracker</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a; color: #f1f5f9; min-height: 100vh; padding: 1.25rem;
+    }
+    .header { text-align: center; margin-bottom: 1rem; }
+    .header h1 { font-size: 1.4rem; color: #f59e0b; }
+    .header .subtitle { color: #64748b; font-size: 0.85rem; margin-top: 0.2rem; }
+
+    .tabs { display: flex; justify-content: center; gap: 0.4rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .tab-btn {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid rgba(245, 158, 11, 0.15);
+      color: #94a3b8; padding: 0.45rem 1rem; border-radius: 0.4rem;
+      cursor: pointer; font-size: 0.8rem; transition: all 0.15s;
+    }
+    .tab-btn:hover { color: #f1f5f9; border-color: rgba(245, 158, 11, 0.3); }
+    .tab-btn.active { color: #f59e0b; border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.08); }
+
+    .stats { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-value { font-size: 1.75rem; font-weight: 700; }
+    .stat-value.open { color: #f87171; }
+    .stat-value.in_progress { color: #fbbf24; }
+    .stat-value.fixed { color: #60a5fa; }
+    .stat-value.verified { color: #34d399; }
+    .stat-label { font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .progress-bar {
+      max-width: 900px; margin: 0 auto 1rem; background: rgba(30,41,59,0.5);
+      border-radius: 0.25rem; height: 6px; overflow: hidden; display: flex;
+    }
+    .progress-segment { height: 100%; }
+    .progress-segment.complete { background: #34d399; }
+    .progress-segment.in_progress { background: #fbbf24; }
+    .progress-segment.pending { background: rgba(100,116,139,0.3); }
+
+    .unit-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem;
+      max-width: 1100px; margin: 0 auto 1.25rem;
+    }
+    @media (max-width: 900px) { .unit-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 600px) { .unit-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .unit-card {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid rgba(245, 158, 11, 0.12);
+      border-radius: 0.4rem; padding: 0.55rem 0.7rem;
+      cursor: pointer; transition: all 0.15s;
+      border-left: 3px solid #64748b; position: relative;
+    }
+    .unit-card:hover { background: rgba(30, 41, 59, 0.75); }
+    .unit-card.selected { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08); }
+    .unit-card.audit-complete { border-left-color: #34d399; }
+    .unit-card.audit-in_progress { border-left-color: #fbbf24; }
+    .unit-card.audit-pending { border-left-color: #64748b; }
+
+    .unit-id { font-size: 0.65rem; color: #64748b; text-transform: uppercase; font-family: monospace; }
+    .unit-title { font-size: 0.8rem; font-weight: 600; color: #e2e8f0; margin: 0.15rem 0; line-height: 1.2; }
+    .unit-badges { display: flex; gap: 0.25rem; flex-wrap: wrap; margin-top: 0.2rem; }
+    .badge {
+      display: inline-block; font-size: 0.6rem; font-weight: 700;
+      padding: 0.08rem 0.35rem; border-radius: 0.2rem;
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .badge.open { background: rgba(248, 113, 113, 0.2); color: #f87171; }
+    .badge.in_progress { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+    .badge.fixed { background: rgba(96, 165, 250, 0.2); color: #60a5fa; }
+    .badge.verified { background: rgba(52, 211, 153, 0.2); color: #34d399; }
+    .badge.note { background: rgba(192, 132, 252, 0.2); color: #c084fc; }
+
+    .unit-detail, .infra-detail, .summary-detail, .tools-detail, .parity-detail, .learnings-detail {
+      max-width: 1100px; margin: 0 auto; display: none;
+    }
+    .visible { display: block !important; }
+
+    .detail-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.6rem; flex-wrap: wrap; gap: 0.5rem; }
+    .detail-header h2 { font-size: 1.05rem; color: #e2e8f0; }
+    .detail-header .meta { font-size: 0.7rem; color: #64748b; font-family: monospace; margin-top: 0.15rem; }
+    .audit-controls { display: flex; gap: 0.3rem; align-items: center; font-size: 0.75rem; }
+    .audit-controls select {
+      background: rgba(15,23,42,0.8); color: #f1f5f9;
+      border: 1px solid rgba(245,158,11,0.2); border-radius: 0.25rem;
+      padding: 0.2rem 0.4rem; font-size: 0.75rem;
+    }
+
+    .note-box {
+      background: rgba(192, 132, 252, 0.08); border: 1px solid rgba(192,132,252,0.25);
+      padding: 0.5rem 0.75rem; border-radius: 0.35rem; margin-bottom: 0.75rem;
+      font-size: 0.78rem; color: #d6bcfa;
+    }
+    .note-box strong { color: #c084fc; }
+
+    .filters { display: flex; gap: 0.3rem; margin-bottom: 0.75rem; flex-wrap: wrap; align-items: center; }
+    .filter-btn {
+      background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(245,158,11,0.1);
+      color: #94a3b8; padding: 0.22rem 0.6rem; border-radius: 0.25rem;
+      cursor: pointer; font-size: 0.7rem; transition: all 0.12s;
+    }
+    .filter-btn:hover { color: #f1f5f9; }
+    .filter-btn.active { color: #f59e0b; border-color: rgba(245,158,11,0.4); }
+    .new-issue-btn {
+      background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3);
+      color: #f59e0b; padding: 0.22rem 0.65rem; border-radius: 0.25rem;
+      cursor: pointer; font-size: 0.7rem; font-weight: 600; margin-left: auto;
+    }
+    .new-issue-btn:hover { background: rgba(245,158,11,0.22); }
+
+    .issue-list { display: flex; flex-direction: column; gap: 0.45rem; }
+    .issue-card {
+      background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(245,158,11,0.08);
+      border-radius: 0.4rem; padding: 0.6rem 0.85rem;
+    }
+    .issue-card:hover { border-color: rgba(245,158,11,0.22); }
+    .issue-top { display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.3rem; flex-wrap: wrap; }
+    .issue-id { font-family: monospace; font-size: 0.65rem; color: #64748b; }
+    .location-badge { font-family: monospace; font-size: 0.65rem; background: rgba(148,163,184,0.12); color: #94a3b8; padding: 0.08rem 0.35rem; border-radius: 0.2rem; }
+    .cat-badge, .sev-badge, .fmt-badge, .status-badge {
+      font-size: 0.6rem; font-weight: 700; padding: 0.08rem 0.35rem; border-radius: 0.2rem;
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .sev-badge.high { background: rgba(248,113,113,0.25); color: #fca5a5; }
+    .sev-badge.med { background: rgba(251,191,36,0.2); color: #fbbf24; }
+    .sev-badge.low { background: rgba(100,116,139,0.2); color: #94a3b8; }
+    .fmt-badge { background: rgba(56,189,248,0.15); color: #7dd3fc; }
+    .status-badge { margin-left: auto; }
+    .status-badge.open { background: rgba(248,113,113,0.2); color: #f87171; }
+    .status-badge.in_progress { background: rgba(251,191,36,0.2); color: #fbbf24; }
+    .status-badge.fixed { background: rgba(96,165,250,0.2); color: #60a5fa; }
+    .status-badge.verified { background: rgba(52,211,153,0.2); color: #34d399; }
+
+    .issue-desc { font-size: 0.82rem; color: #cbd5e1; line-height: 1.4; }
+    .issue-evidence, .issue-expected, .issue-fix, .issue-learning {
+      margin-top: 0.35rem; font-size: 0.75rem; padding-left: 0.65rem;
+      border-left: 2px solid rgba(100,116,139,0.3);
+    }
+    .label-small {
+      font-weight: 700; font-size: 0.6rem; text-transform: uppercase;
+      letter-spacing: 0.04em; margin-bottom: 0.1rem;
+    }
+    .issue-evidence .label-small { color: #94a3b8; }
+    .issue-evidence { color: #cbd5e1; font-family: monospace; font-size: 0.7rem; border-left-color: rgba(148,163,184,0.35); }
+    .issue-expected .label-small { color: #34d399; }
+    .issue-expected { color: #86efac; border-left-color: rgba(52,211,153,0.35); }
+    .issue-fix .label-small { color: #60a5fa; }
+    .issue-fix { color: #93c5fd; border-left-color: rgba(96,165,250,0.35); }
+    .issue-learning .label-small { color: #34d399; }
+    .issue-learning { color: #86efac; border-left-color: rgba(52,211,153,0.35); }
+    .issue-files { margin-top: 0.2rem; font-family: monospace; font-size: 0.65rem; color: #64748b; }
+    .issue-actions { display: flex; gap: 0.3rem; margin-top: 0.4rem; }
+    .action-btn {
+      font-size: 0.65rem; padding: 0.15rem 0.45rem; border-radius: 0.2rem;
+      border: 1px solid rgba(245,158,11,0.12); background: transparent;
+      color: #94a3b8; cursor: pointer;
+    }
+    .action-btn:hover { color: #f1f5f9; border-color: rgba(245,158,11,0.3); }
+    .action-btn.danger:hover { color: #f87171; border-color: rgba(248,113,113,0.3); }
+
+    /* Summary tab */
+    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+    @media (max-width: 700px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
+    .summary-card {
+      background: rgba(30,41,59,0.5); border: 1px solid rgba(245,158,11,0.12);
+      border-radius: 0.5rem; padding: 0.75rem 1rem;
+    }
+    .summary-card h3 { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .summary-card .row { display: flex; justify-content: space-between; font-size: 0.8rem; padding: 0.15rem 0; }
+    .summary-card .key { color: #cbd5e1; }
+    .summary-card .val { color: #f1f5f9; font-weight: 600; font-family: monospace; }
+
+    /* Tools tab */
+    .tool-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.4rem 0.6rem; background: rgba(30,41,59,0.4); border-radius: 0.3rem;
+      margin-bottom: 0.25rem; font-size: 0.8rem;
+    }
+    .tool-row .tool-name { font-family: monospace; color: #e2e8f0; }
+    .tool-row .tool-issues { color: #64748b; font-size: 0.7rem; }
+    .tool-row.has-issue { border-left: 3px solid #f87171; }
+    .tool-row.clean { border-left: 3px solid #34d399; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; align-items: center; justify-content: center; z-index: 100;
+    }
+    .modal-overlay.visible { display: flex; }
+    .modal {
+      background: #1e293b; border: 1px solid rgba(245,158,11,0.25);
+      border-radius: 0.6rem; padding: 1.25rem; width: 92%; max-width: 560px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal h3 { color: #f59e0b; margin-bottom: 0.8rem; font-size: 0.95rem; }
+    .form-group { margin-bottom: 0.6rem; }
+    .form-group label {
+      display: block; font-size: 0.7rem; color: #94a3b8;
+      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.2rem;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 0.4rem; background: rgba(15,23,42,0.85);
+      border: 1px solid rgba(245,158,11,0.15); border-radius: 0.25rem;
+      color: #f1f5f9; font-family: inherit; font-size: 0.8rem;
+    }
+    .form-group textarea { min-height: 70px; resize: vertical; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: rgba(245,158,11,0.4);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .form-actions { display: flex; gap: 0.4rem; justify-content: flex-end; margin-top: 0.85rem; }
+    .btn { padding: 0.4rem 0.9rem; border-radius: 0.25rem; border: 1px solid rgba(245,158,11,0.22); cursor: pointer; font-size: 0.8rem; }
+    .btn-cancel { background: transparent; color: #94a3b8; }
+    .btn-cancel:hover { color: #f1f5f9; }
+    .btn-submit { background: rgba(245,158,11,0.15); color: #f59e0b; border-color: rgba(245,158,11,0.3); }
+    .btn-submit:hover { background: rgba(245,158,11,0.22); }
+
+    .empty-state { text-align: center; color: #475569; padding: 2.5rem 1rem; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>txbook — Audit Tracker</h1>
+    <p class="subtitle">Every Byte Tells a Story · content accuracy · parity · links · tools · UX · deploy</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="units">Units</button>
+    <button class="tab-btn" data-tab="summary">Summary</button>
+    <button class="tab-btn" data-tab="tools">Tools</button>
+    <button class="tab-btn" data-tab="parity">Parity</button>
+    <button class="tab-btn" data-tab="learnings">Learnings</button>
+  </div>
+
+  <!-- UNITS TAB -->
+  <div id="tab-units">
+    <div class="stats" id="global-stats"></div>
+    <div class="progress-bar" id="progress-bar"></div>
+    <div class="unit-grid" id="unit-grid"></div>
+    <div class="unit-detail" id="unit-detail"></div>
+  </div>
+
+  <!-- SUMMARY TAB -->
+  <div class="summary-detail" id="tab-summary"></div>
+
+  <!-- TOOLS TAB -->
+  <div class="tools-detail" id="tab-tools"></div>
+
+  <!-- PARITY TAB -->
+  <div class="parity-detail" id="tab-parity"></div>
+
+  <!-- LEARNINGS TAB -->
+  <div class="learnings-detail" id="tab-learnings"></div>
+
+  <!-- New Issue Modal -->
+  <div class="modal-overlay" id="new-issue-modal">
+    <div class="modal">
+      <h3>New Issue</h3>
+      <form id="new-issue-form">
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="i-location" placeholder="§7.3 / LaTeX L2341 / ch07.html#sighash">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="i-category"></select>
+          </div>
+          <div class="form-group">
+            <label>Severity</label>
+            <select id="i-severity">
+              <option value="high">High</option>
+              <option value="med" selected>Med</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Format</label>
+          <select id="i-format">
+            <option value="html">HTML</option>
+            <option value="latex">LaTeX</option>
+            <option value="both">Both</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="i-description" required placeholder="What's wrong..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Evidence (quoted text / hex / URL)</label>
+          <textarea id="i-evidence" placeholder="..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Expected (LaTeX-authoritative value for parity)</label>
+          <textarea id="i-expected" placeholder="..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-cancel" id="cancel-new">Cancel</button>
+          <button type="submit" class="btn btn-submit">Create Issue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Issue Modal -->
+  <div class="modal-overlay" id="edit-issue-modal">
+    <div class="modal">
+      <h3>Edit Issue <span id="edit-id-display" style="font-family:monospace;font-size:0.75rem;color:#64748b;"></span></h3>
+      <form id="edit-issue-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Status</label>
+            <select id="e-status">
+              <option value="open">Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="fixed">Fixed</option>
+              <option value="verified">Verified</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Severity</label>
+            <select id="e-severity">
+              <option value="high">High</option>
+              <option value="med">Med</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="e-category"></select>
+          </div>
+          <div class="form-group">
+            <label>Format</label>
+            <select id="e-format">
+              <option value="html">HTML</option>
+              <option value="latex">LaTeX</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="e-location">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="e-description" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Evidence</label>
+          <textarea id="e-evidence"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Expected</label>
+          <textarea id="e-expected"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Fix</label>
+          <textarea id="e-fix"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Fix Files (one per line)</label>
+          <textarea id="e-fix-files" style="min-height:50px;font-family:monospace;font-size:0.75rem;"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Learning</label>
+          <textarea id="e-learning"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-cancel" id="cancel-edit">Cancel</button>
+          <button type="submit" class="btn btn-submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+const API = '';
+let meta = null;
+let units = [];
+let currentUnit = null;
+let currentUnitData = null;
+let filterCategory = 'all';
+let filterStatus = 'all';
+let filterSeverity = 'all';
+let filterDimension = 'all';
+let editingId = null;
+
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  return res.json();
+}
+
+async function loadAll() {
+  meta = await api('/api/meta');
+  units = await api('/api/units');
+  populateCategorySelects();
+  renderStats();
+  renderProgress();
+  renderGrid();
+}
+
+function populateCategorySelects() {
+  const cats = Object.entries(meta.categories)
+    .map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+  document.getElementById('i-category').innerHTML = cats;
+  document.getElementById('e-category').innerHTML = cats;
+}
+
+function renderStats() {
+  let open = 0, ip = 0, fixed = 0, verified = 0;
+  units.forEach(u => {
+    open += u.summary.open;
+    ip += u.summary.in_progress;
+    fixed += u.summary.fixed;
+    verified += u.summary.verified;
+  });
+  document.getElementById('global-stats').innerHTML = `
+    <div class="stat"><div class="stat-value open">${open}</div><div class="stat-label">Open</div></div>
+    <div class="stat"><div class="stat-value in_progress">${ip}</div><div class="stat-label">In Progress</div></div>
+    <div class="stat"><div class="stat-value fixed">${fixed}</div><div class="stat-label">Fixed</div></div>
+    <div class="stat"><div class="stat-value verified">${verified}</div><div class="stat-label">Verified</div></div>
+  `;
+}
+
+function renderProgress() {
+  const counts = { complete: 0, in_progress: 0, pending: 0 };
+  units.forEach(u => { counts[u.audit_status] = (counts[u.audit_status] || 0) + 1; });
+  const total = units.length;
+  const bar = document.getElementById('progress-bar');
+  bar.innerHTML = `
+    <div class="progress-segment complete" style="width: ${(counts.complete/total)*100}%"></div>
+    <div class="progress-segment in_progress" style="width: ${(counts.in_progress/total)*100}%"></div>
+    <div class="progress-segment pending" style="width: ${(counts.pending/total)*100}%"></div>
+  `;
+  bar.title = `${counts.complete} complete · ${counts.in_progress} in progress · ${counts.pending} pending`;
+}
+
+function renderGrid() {
+  const grid = document.getElementById('unit-grid');
+  grid.innerHTML = units.map(u => {
+    const selected = currentUnit === u.unit ? 'selected' : '';
+    const statusCls = `audit-${u.audit_status}`;
+    const badges = [];
+    if (u.note) badges.push(`<span class="badge note" title="${escHtml(u.note)}">note</span>`);
+    if (u.summary.open > 0) badges.push(`<span class="badge open">${u.summary.open}</span>`);
+    if (u.summary.in_progress > 0) badges.push(`<span class="badge in_progress">${u.summary.in_progress}</span>`);
+    if (u.summary.fixed > 0) badges.push(`<span class="badge fixed">${u.summary.fixed}</span>`);
+    if (u.summary.verified > 0) badges.push(`<span class="badge verified">${u.summary.verified}</span>`);
+    return `<div class="unit-card ${selected} ${statusCls}" data-unit="${u.unit}">
+      <div class="unit-id">${u.unit}</div>
+      <div class="unit-title">${escHtml(u.title)}</div>
+      <div class="unit-badges">${badges.join('')}</div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.unit-card').forEach(c => {
+    c.addEventListener('click', () => selectUnit(c.dataset.unit));
+  });
+}
+
+async function selectUnit(unitId) {
+  currentUnit = unitId;
+  currentUnitData = await api(`/api/units/${unitId}`);
+  filterCategory = 'all'; filterStatus = 'all'; filterSeverity = 'all'; filterDimension = 'all';
+  renderGrid();
+  renderDetail();
+  document.getElementById('unit-detail').classList.add('visible');
+}
+
+function renderDetail() {
+  if (!currentUnitData) return;
+  const u = currentUnitData;
+  const c = document.getElementById('unit-detail');
+
+  let issues = u.issues || [];
+  if (filterCategory !== 'all') issues = issues.filter(i => i.category === filterCategory);
+  if (filterStatus !== 'all') issues = issues.filter(i => i.status === filterStatus);
+  if (filterSeverity !== 'all') issues = issues.filter(i => i.severity === filterSeverity);
+  if (filterDimension !== 'all') issues = issues.filter(i => i.dimension === filterDimension);
+
+  const sevOrder = { high: 0, med: 1, low: 2 };
+  const statusOrder = { open: 0, in_progress: 1, fixed: 2, verified: 3 };
+  issues.sort((a, b) => {
+    const s = (statusOrder[a.status] ?? 0) - (statusOrder[b.status] ?? 0);
+    if (s !== 0) return s;
+    return (sevOrder[a.severity] ?? 1) - (sevOrder[b.severity] ?? 1);
+  });
+
+  const metaStr = [
+    u.html_file ? `HTML: ${u.html_file}` : null,
+    u.latex_line_range ? `LaTeX: L${u.latex_line_range[0]}–${u.latex_line_range[1]}` : null,
+    `status: ${u.audit_status}`,
+  ].filter(Boolean).join(' · ');
+
+  const statusFilters = ['all', 'open', 'in_progress', 'fixed', 'verified'].map(s =>
+    `<button class="filter-btn ${filterStatus===s?'active':''}" data-sf="${s}">${s}</button>`).join('');
+  const sevFilters = ['all', 'high', 'med', 'low'].map(s =>
+    `<button class="filter-btn ${filterSeverity===s?'active':''}" data-svf="${s}">sev:${s}</button>`).join('');
+  const dimFilters = ['all', ...meta.dimensions].map(d =>
+    `<button class="filter-btn ${filterDimension===d?'active':''}" data-df="${d}">${d}</button>`).join('');
+
+  c.innerHTML = `
+    <div class="detail-header">
+      <div>
+        <h2>${escHtml(u.title)}</h2>
+        <div class="meta">${metaStr}</div>
+      </div>
+      <div class="audit-controls">
+        <span style="color:#64748b;">audit:</span>
+        <select id="audit-status-select">
+          <option value="pending" ${u.audit_status==='pending'?'selected':''}>pending</option>
+          <option value="in_progress" ${u.audit_status==='in_progress'?'selected':''}>in progress</option>
+          <option value="complete" ${u.audit_status==='complete'?'selected':''}>complete</option>
+        </select>
+      </div>
+    </div>
+    ${u.note ? `<div class="note-box"><strong>Note:</strong> ${escHtml(u.note)}</div>` : ''}
+    <div class="filters">${statusFilters}<span style="color:#334155;">·</span>${sevFilters}<span style="color:#334155;">·</span>${dimFilters}
+      <button class="new-issue-btn" id="open-new-issue">+ New Issue</button>
+    </div>
+    <div class="issue-list">
+      ${issues.length === 0 ? '<div class="empty-state">No issues match filters</div>' : issues.map(renderIssue).join('')}
+    </div>
+  `;
+
+  c.querySelectorAll('[data-sf]').forEach(b => b.addEventListener('click', () => { filterStatus = b.dataset.sf; renderDetail(); }));
+  c.querySelectorAll('[data-svf]').forEach(b => b.addEventListener('click', () => { filterSeverity = b.dataset.svf; renderDetail(); }));
+  c.querySelectorAll('[data-df]').forEach(b => b.addEventListener('click', () => { filterDimension = b.dataset.df; renderDetail(); }));
+
+  document.getElementById('open-new-issue').addEventListener('click', openNewIssueModal);
+  document.getElementById('audit-status-select').addEventListener('change', async (e) => {
+    await api(`/api/units/${currentUnit}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ audit_status: e.target.value }),
+    });
+    await loadAll();
+    await selectUnit(currentUnit);
+  });
+
+  c.querySelectorAll('.edit-btn').forEach(b => b.addEventListener('click', () => openEditModal(b.dataset.id)));
+  c.querySelectorAll('.delete-btn').forEach(b => b.addEventListener('click', () => deleteIssue(b.dataset.id)));
+}
+
+function renderIssue(issue) {
+  const cat = meta.categories[issue.category] || { label: issue.category, color: '#64748b' };
+  const evidence = issue.evidence ? `<div class="issue-evidence"><div class="label-small">Evidence</div>${escHtml(issue.evidence)}</div>` : '';
+  const expected = issue.expected ? `<div class="issue-expected"><div class="label-small">Expected</div>${escHtml(issue.expected)}</div>` : '';
+  const fix = issue.fix ? `<div class="issue-fix"><div class="label-small">Fix</div>${escHtml(issue.fix)}</div>` : '';
+  const files = (issue.fix_files && issue.fix_files.length) ? `<div class="issue-files">${issue.fix_files.map(escHtml).join('<br>')}</div>` : '';
+  const learning = issue.learning ? `<div class="issue-learning"><div class="label-small">Learning${issue.learning_promoted ? ' (promoted)' : ''}</div>${escHtml(issue.learning)}</div>` : '';
+
+  return `<div class="issue-card">
+    <div class="issue-top">
+      <span class="issue-id">${issue.id}</span>
+      ${issue.location ? `<span class="location-badge">${escHtml(issue.location)}</span>` : ''}
+      <span class="cat-badge" style="background:${cat.color}22;color:${cat.color};">${cat.label}</span>
+      <span class="sev-badge ${issue.severity}">${issue.severity}</span>
+      <span class="fmt-badge">${issue.format}</span>
+      <span class="status-badge ${issue.status}">${issue.status.replace('_',' ')}</span>
+    </div>
+    <div class="issue-desc">${escHtml(issue.description)}</div>
+    ${evidence}${expected}${fix}${files}${learning}
+    <div class="issue-actions">
+      <button class="action-btn edit-btn" data-id="${issue.id}">Edit</button>
+      <button class="action-btn danger delete-btn" data-id="${issue.id}">Delete</button>
+    </div>
+  </div>`;
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ---- Modals ----
+function openNewIssueModal() {
+  if (!currentUnit) return;
+  ['i-location','i-description','i-evidence','i-expected'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('i-category').value = Object.keys(meta.categories)[0];
+  document.getElementById('i-severity').value = 'med';
+  document.getElementById('i-format').value = 'html';
+  document.getElementById('new-issue-modal').classList.add('visible');
+  document.getElementById('i-description').focus();
+}
+document.getElementById('cancel-new').addEventListener('click', () => document.getElementById('new-issue-modal').classList.remove('visible'));
+document.getElementById('new-issue-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = {
+    location: document.getElementById('i-location').value.trim(),
+    category: document.getElementById('i-category').value,
+    severity: document.getElementById('i-severity').value,
+    format: document.getElementById('i-format').value,
+    description: document.getElementById('i-description').value.trim(),
+    evidence: document.getElementById('i-evidence').value.trim(),
+    expected: document.getElementById('i-expected').value.trim(),
+  };
+  await api(`/api/units/${currentUnit}/issues`, { method: 'POST', body: JSON.stringify(body) });
+  document.getElementById('new-issue-modal').classList.remove('visible');
+  await loadAll();
+  await selectUnit(currentUnit);
+});
+
+function openEditModal(issueId) {
+  const issue = currentUnitData?.issues?.find(i => i.id === issueId);
+  if (!issue) return;
+  editingId = issueId;
+  document.getElementById('edit-id-display').textContent = issueId;
+  document.getElementById('e-status').value = issue.status;
+  document.getElementById('e-severity').value = issue.severity || 'med';
+  document.getElementById('e-category').value = issue.category;
+  document.getElementById('e-format').value = issue.format || 'html';
+  document.getElementById('e-location').value = issue.location || '';
+  document.getElementById('e-description').value = issue.description || '';
+  document.getElementById('e-evidence').value = issue.evidence || '';
+  document.getElementById('e-expected').value = issue.expected || '';
+  document.getElementById('e-fix').value = issue.fix || '';
+  document.getElementById('e-fix-files').value = (issue.fix_files || []).join('\n');
+  document.getElementById('e-learning').value = issue.learning || '';
+  document.getElementById('edit-issue-modal').classList.add('visible');
+}
+document.getElementById('cancel-edit').addEventListener('click', () => { document.getElementById('edit-issue-modal').classList.remove('visible'); editingId = null; });
+document.getElementById('edit-issue-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!editingId) return;
+  const files = document.getElementById('e-fix-files').value.trim();
+  const body = {
+    status: document.getElementById('e-status').value,
+    severity: document.getElementById('e-severity').value,
+    category: document.getElementById('e-category').value,
+    format: document.getElementById('e-format').value,
+    location: document.getElementById('e-location').value.trim(),
+    description: document.getElementById('e-description').value.trim(),
+    evidence: document.getElementById('e-evidence').value.trim(),
+    expected: document.getElementById('e-expected').value.trim(),
+    fix: document.getElementById('e-fix').value.trim() || null,
+    fix_files: files ? files.split('\n').map(s => s.trim()).filter(Boolean) : [],
+    learning: document.getElementById('e-learning').value.trim() || null,
+  };
+  await api(`/api/issues/${editingId}`, { method: 'PUT', body: JSON.stringify(body) });
+  document.getElementById('edit-issue-modal').classList.remove('visible');
+  editingId = null;
+  await loadAll();
+  await selectUnit(currentUnit);
+});
+
+async function deleteIssue(id) {
+  if (!confirm(`Delete issue ${id}?`)) return;
+  await api(`/api/issues/${id}`, { method: 'DELETE' });
+  await loadAll();
+  await selectUnit(currentUnit);
+}
+
+// ---- Other tabs ----
+async function loadSummary() {
+  const s = await api('/api/summary');
+  const el = document.getElementById('tab-summary');
+  const dimRows = Object.entries(s.by_dimension).map(([d, v]) =>
+    `<div class="row"><span class="key">${d}</span><span class="val">${v.total} (H:${v.high} M:${v.med} L:${v.low})</span></div>`).join('');
+  const fmtRows = Object.entries(s.by_format).map(([k, v]) =>
+    `<div class="row"><span class="key">${k}</span><span class="val">${v}</span></div>`).join('');
+  const statusRows = Object.entries(s.by_status).map(([k, v]) =>
+    `<div class="row"><span class="key">${k}</span><span class="val">${v}</span></div>`).join('');
+  const progRows = Object.entries(s.audit_progress).map(([k, v]) =>
+    `<div class="row"><span class="key">${k}</span><span class="val">${v}</span></div>`).join('');
+  const topHigh = s.top_high.map(t =>
+    `<div class="issue-card"><div class="issue-top"><span class="issue-id">${t.id}</span><span class="location-badge">${t.unit}</span><span class="sev-badge high">high</span></div><div class="issue-desc">${escHtml(t.description)}</div></div>`).join('');
+  const deadLinks = s.dead_links.map(d =>
+    `<div class="issue-card"><div class="issue-top"><span class="issue-id">${d.id}</span><span class="location-badge">${d.unit}</span></div><div class="issue-desc">${escHtml(d.description)}</div><div class="issue-evidence"><div class="label-small">URL</div>${escHtml(d.evidence)}</div></div>`).join('');
+  el.innerHTML = `
+    <div class="summary-grid">
+      <div class="summary-card"><h3>Progress</h3>${progRows}</div>
+      <div class="summary-card"><h3>By Dimension</h3>${dimRows}</div>
+      <div class="summary-card"><h3>By Format</h3>${fmtRows}</div>
+      <div class="summary-card"><h3>By Status</h3>${statusRows}</div>
+    </div>
+    <h3 style="color:#f59e0b;margin-bottom:0.5rem;font-size:0.9rem;">Parity divergences: ${s.parity_count}</h3>
+    <h3 style="color:#f59e0b;margin:1rem 0 0.5rem;font-size:0.9rem;">Top High-Severity Open Issues (${s.top_high.length})</h3>
+    <div class="issue-list">${topHigh || '<div class="empty-state">None</div>'}</div>
+    <h3 style="color:#f59e0b;margin:1rem 0 0.5rem;font-size:0.9rem;">Dead Links (${s.dead_links.length})</h3>
+    <div class="issue-list">${deadLinks || '<div class="empty-state">None</div>'}</div>
+  `;
+}
+
+async function loadTools() {
+  const th = await api('/api/tool-health');
+  const rows = th.tools.map(t => {
+    const has = t.issues.length > 0;
+    const cls = has ? 'has-issue' : 'clean';
+    const issues = has ? t.issues.map(i => `<span class="sev-badge ${i.severity}">${i.severity}</span>`).join(' ') : '<span style="color:#34d399;">no issues logged</span>';
+    return `<div class="tool-row ${cls}">
+      <span class="tool-name">${t.name}</span>
+      <span class="tool-issues">${issues}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('tab-tools').innerHTML = `
+    <h3 style="color:#f59e0b;margin-bottom:0.5rem;font-size:0.9rem;">Tool Health (${th.tools.length - th.unchecked_count} / ${th.tools.length} have logged audits)</h3>
+    ${rows}
+  `;
+}
+
+async function loadParity() {
+  const allIssues = [];
+  for (const u of units) {
+    const data = await api(`/api/units/${u.unit}`);
+    data.issues.filter(i => i.category === 'parity' || i.dimension === 'parity').forEach(i => {
+      allIssues.push({ ...i, unit: u.unit });
+    });
+  }
+  const rows = allIssues.map(i => `<div class="issue-card">
+    <div class="issue-top">
+      <span class="issue-id">${i.id}</span>
+      <span class="location-badge">${i.unit}</span>
+      ${i.location ? `<span class="location-badge">${escHtml(i.location)}</span>` : ''}
+      <span class="sev-badge ${i.severity}">${i.severity}</span>
+      <span class="status-badge ${i.status}">${i.status.replace('_',' ')}</span>
+    </div>
+    <div class="issue-desc">${escHtml(i.description)}</div>
+    ${i.evidence ? `<div class="issue-evidence"><div class="label-small">HTML has</div>${escHtml(i.evidence)}</div>` : ''}
+    ${i.expected ? `<div class="issue-expected"><div class="label-small">LaTeX has</div>${escHtml(i.expected)}</div>` : ''}
+  </div>`).join('');
+  document.getElementById('tab-parity').innerHTML = `
+    <h3 style="color:#f59e0b;margin-bottom:0.5rem;font-size:0.9rem;">Parity Divergences (${allIssues.length})</h3>
+    <div class="issue-list">${rows || '<div class="empty-state">No parity issues logged</div>'}</div>
+  `;
+}
+
+async function loadLearnings() {
+  const learnings = await api('/api/learnings');
+  const rows = learnings.map(l => `<div class="issue-card">
+    <div class="issue-top">
+      <span class="issue-id">${l.id}</span>
+      <span class="location-badge">${l.unit}</span>
+      <span class="cat-badge" style="background:rgba(52,211,153,0.15);color:#34d399;">${l.category}</span>
+      ${l.learning_promoted ? '<span class="badge verified">promoted</span>' : ''}
+    </div>
+    <div class="issue-desc">${escHtml(l.description)}</div>
+    <div class="issue-learning"><div class="label-small">Learning</div>${escHtml(l.learning)}</div>
+  </div>`).join('');
+  document.getElementById('tab-learnings').innerHTML = `
+    <h3 style="color:#f59e0b;margin-bottom:0.5rem;font-size:0.9rem;">Extracted Learnings (${learnings.length})</h3>
+    <div class="issue-list">${rows || '<div class="empty-state">No learnings extracted yet</div>'}</div>
+  `;
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    ['units','summary','tools','parity','learnings'].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle('visible', t === tab);
+      if (t === 'units') document.getElementById(`tab-${t}`).style.display = tab === 'units' ? '' : 'none';
+    });
+    if (tab === 'summary') loadSummary();
+    if (tab === 'tools') loadTools();
+    if (tab === 'parity') loadParity();
+    if (tab === 'learnings') loadLearnings();
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'Escape') {
+    document.getElementById('new-issue-modal').classList.remove('visible');
+    document.getElementById('edit-issue-modal').classList.remove('visible');
+  }
+  if ((e.key === 'n' || e.key === 'N') && currentUnit) {
+    e.preventDefault();
+    openNewIssueModal();
+  }
+});
+
+loadAll();
+</script>
+</body>
+</html>

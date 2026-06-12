@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appendix G: Selective Witness Pruning — Every Byte Tells a Story</title>
+<meta name="description" content="Inside Bitcoin Core's block storage: why witness data is interleaved with non-witness data and why selective pruning would require rewriting the entire blockchain on disk.">
+<meta property="og:title" content="Every Byte Tells a Story — Appendix G: Selective Witness Pruning">
+<meta property="og:description" content="The C++ code, the on-disk storage format, and the two architectures that could make selective pruning work.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://txbook.magicinternetmath.com/appG.html">
+<meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
+<meta property="og:site_name" content="Magic Internet Math">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Every Byte Tells a Story — Appendix G: Selective Witness Pruning">
+<meta name="twitter:description" content="The C++ code and storage format behind a frequently-asked question: can a node operator strip just inscription data?">
+<meta name="twitter:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+ function initKaTeX() {
+ if (typeof renderMathInElement === 'function') {
+ renderMathInElement(document.body, {
+ delimiters: [
+ {left: '\\(', right: '\\)', display: false},
+ {left: '\\[', right: '\\]', display: true}
+ ],
+ throwOnError: false
+ });
+ } else {
+ setTimeout(initKaTeX, 100);
+ }
+ }
+ initKaTeX();
+});
+</script>
+<style>
+.code-block { background: #1e1e1e; border-radius: 6px; margin: 1rem 0; overflow-x: auto; }
+.code-block .code-header { background: #2a2a2a; color: #d0d0d0; padding: 0.45rem 0.9rem; font-family: ui-monospace, Menlo, monospace; font-size: 0.78rem; display: flex; justify-content: space-between; }
+.code-block .code-header .file { color: var(--bitcoin,#f7931a); }
+.code-block pre { margin: 0; padding: 0.9rem 1rem; font-family: ui-monospace, Menlo, monospace; font-size: 0.78rem; line-height: 1.5; color: #d4d4d4; }
+.code-block .keyword  { color: #569cd6; }
+.code-block .type     { color: #4ec9b0; }
+.code-block .fn       { color: #dcdcaa; }
+.code-block .number   { color: #b5cea8; }
+.code-block .comment  { color: #6a9955; font-style: italic; }
+.code-block .hl       { background: rgba(247,147,26,0.18); display: inline-block; width: 100%; }
+.code-block .hl-red   { background: rgba(220,50,50,0.18); display: inline-block; width: 100%; }
+.code-block .annotation { color: var(--bitcoin,#f7931a); font-style: italic; margin-left: 0.6em; font-family: 'Inter', sans-serif; font-size: 0.85em; }
+.code-block .ann-red    { color: var(--input-red,#dc3232); font-style: italic; margin-left: 0.6em; font-family: 'Inter', sans-serif; font-size: 0.85em; }
+.offset-table { font-family: ui-monospace, Menlo, monospace; font-size: 0.78rem; }
+.offset-table td, .offset-table th { padding: 0.3rem 0.6rem; }
+.offset-table code { font-size: 0.85em; }
+.problem-box { background: rgba(220,50,50,0.08); border: 1px solid rgba(220,50,50,0.4); border-radius: 6px; padding: 0.9rem 1rem; margin: 1rem 0; }
+.problem-box .problem-title { color: var(--input-red,#dc3232); font-weight: 700; margin-bottom: 0.4em; }
+.panel { background: rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; overflow: hidden; }
+.panel-hdr { background: var(--midnight,#191970); color: #fff; padding: 0.5rem 0.9rem; font-weight: 600; font-size: 0.9em; }
+.panel-body { padding: 0.7rem 0.9rem; }
+.storage-diagram { background: rgba(0,0,0,0.04); border-radius: 6px; padding: 0.8rem; margin: 0.8rem 0; }
+.blk-file-name { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; color: var(--warm-gray,#807669); margin-bottom: 0.4em; }
+.blk-blocks { display: flex; gap: 1px; height: 38px; }
+.blk-block { display: flex; align-items: center; justify-content: center; font-family: ui-monospace, Menlo, monospace; font-size: 0.7rem; color: #fff; border-radius: 2px; }
+.blk-magic       { background: var(--warm-gray,#807669); }
+.blk-header      { background: var(--midnight,#191970); }
+.blk-nonwitness  { background: rgba(41,98,255,0.7); }
+.blk-witness     { background: rgba(230,130,20,0.7); }
+.blk-witness-insc{ background: rgba(220,50,50,0.7); font-weight: 700; }
+.blk-legend { display: flex; flex-wrap: wrap; gap: 0.8em; font-size: 0.72em; color: var(--warm-gray,#807669); margin-top: 0.5em; }
+.blk-legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 0.2em; vertical-align: middle; }
+</style>
+</head>
+<body>
+<header class="site-header">
+ <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+</header>
+<div class="content-wrap">
+ <span class="chapter-label">Appendices</span>
+ <span class="chapter-number">Appendix G</span>
+ <h1>Selective Witness Pruning</h1>
+<div class="epigraph">"It is theoretically possible. It is also a several-hundred-gigabyte file rewrite, and nobody has built it for production use."<span class="source">—the actual answer to "can I prune just the inscriptions?"</span></div>
+<p class="lettrine">A frequently-asked question, especially in the OP_RETURN / inscription debate of §19.6: <em>can a node operator strip inscription data from disk while keeping the rest of the chain intact?</em> The short answer is no — not with the storage format Bitcoin Core uses today. This appendix walks through the C++ code that writes blocks to disk, the on-disk byte layout that makes the question hard, and the two architectures that could make selective pruning work.</p>
+
+<h2 id="overview"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">G.1</span>The Short Answer</h2>
+
+<p>Bitcoin Core offers <strong>two</strong> pruning modes, both of them all-or-nothing:</p>
+
+<table>
+<tr><th>Mode</th><th>Disk usage</th><th>What survives</th></tr>
+<tr><td><code>-prune=0</code> (archival)</td><td>~650+ GB</td><td>Everything — full history with witness data</td></tr>
+<tr><td><code>-prune=N</code> for <code>N</code> &ge; 550</td><td>~5 GB (size <code>N</code> in MiB)</td><td>UTXO set + latest <code>N</code> MiB of blocks; older blocks deleted <em>in their entirety</em></td></tr>
+</table>
+
+<p>There is no configuration option, no RPC call, and no plugin system for keeping the spending records but deleting only the inscription witnesses. Building selective witness pruning would require modifying Bitcoin Core's source code — or writing an external tool that operates on the block files directly. The rest of this appendix explains why.</p>
+
+<h2 id="block-storage"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">G.2</span>How Bitcoin Core Stores Blocks</h2>
+
+<p>Bitcoin Core writes blocks sequentially into numbered flat files: <code>blk00000.dat</code>, <code>blk00001.dat</code>, etc. Each file holds up to <strong>128 MiB</strong> of block data. Blocks are packed contiguously — there are no gaps, no padding, no per-transaction index within the file.</p>
+
+<div class="code-block">
+<div class="code-header"><span class="file">src/node/blockstorage.h</span><span>Constants</span></div>
+<pre><span class="keyword">static const</span> <span class="type">unsigned int</span> MAX_BLOCKFILE_SIZE = <span class="number">0x8000000</span>;  <span class="comment">// 128 MiB</span>
+
+<span class="comment">// Each block is preceded by 8 bytes: 4-byte network magic + 4-byte size</span>
+<span class="keyword">static constexpr</span> <span class="type">uint32_t</span> STORAGE_HEADER_BYTES{
+    std::tuple_size_v&lt;MessageStartChars&gt; + <span class="keyword">sizeof</span>(<span class="type">unsigned int</span>)
+};  <span class="comment">// = 8 bytes</span></pre>
+</div>
+
+<p>Each block in the file is preceded by an 8-byte header: 4 bytes of network magic (<code>f9beb4d9</code> for mainnet) and 4 bytes for the block's serialized size. The block data follows immediately — header, transactions, and (post-SegWit) witness data, all serialized contiguously.</p>
+
+<div class="storage-diagram">
+  <div class="blk-file-name">blk00428.dat (128 MiB)</div>
+  <div class="blk-blocks">
+    <div class="blk-block blk-magic" style="flex:1" title="magic+size">M</div>
+    <div class="blk-block blk-header" style="flex:2" title="Block 785,001 header">H</div>
+    <div class="blk-block blk-nonwitness" style="flex:4" title="Non-witness tx data">TX</div>
+    <div class="blk-block blk-witness" style="flex:3" title="Witness data (signatures)">W</div>
+    <div class="blk-block blk-magic" style="flex:1">M</div>
+    <div class="blk-block blk-header" style="flex:2">H</div>
+    <div class="blk-block blk-nonwitness" style="flex:3">TX</div>
+    <div class="blk-block blk-witness-insc" style="flex:8" title="Witness data (inscription — 3.9 MB)">WITNESS (inscription: 3.9 MB)</div>
+    <div class="blk-block blk-magic" style="flex:1">M</div>
+    <div class="blk-block blk-header" style="flex:2">H</div>
+    <div class="blk-block blk-nonwitness" style="flex:4">TX</div>
+    <div class="blk-block blk-witness" style="flex:2">W</div>
+  </div>
+  <div class="blk-legend">
+    <span><span class="dot" style="background:var(--warm-gray,#807669)"></span>Magic + size (8B)</span>
+    <span><span class="dot" style="background:var(--midnight,#191970)"></span>Block header (80B)</span>
+    <span><span class="dot" style="background:rgba(41,98,255,0.7)"></span>Non-witness tx data</span>
+    <span><span class="dot" style="background:rgba(230,130,20,0.7)"></span>Witness (signatures)</span>
+    <span><span class="dot" style="background:rgba(220,50,50,0.7)"></span>Witness (inscription)</span>
+  </div>
+</div>
+
+<h2 id="write-path"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">G.3</span>The Write Path: How a Block Gets to Disk</h2>
+
+<p>When a new block is validated, Bitcoin Core calls <code>WriteBlock()</code>. This function finds the next available position in the current <code>blk*.dat</code> file, writes the 8-byte header, then serializes the entire block — including all witness data — in one contiguous write.</p>
+
+<div class="code-block">
+<div class="code-header"><span class="file">src/node/blockstorage.cpp</span><span>BlockManager::WriteBlock()</span></div>
+<pre><span class="type">FlatFilePos</span> <span class="fn">BlockManager::WriteBlock</span>(<span class="keyword">const</span> <span class="type">CBlock</span>&amp; block, <span class="type">int</span> nHeight)
+{
+<span class="hl">    <span class="keyword">const</span> <span class="type">unsigned int</span> block_size{</span>
+<span class="hl">        <span class="keyword">static_cast</span>&lt;<span class="type">unsigned int</span>&gt;(GetSerializeSize(<span class="fn">TX_WITH_WITNESS</span>(block)))</span>
+<span class="hl">    }; <span class="annotation">ENTIRE block size, including ALL witness data</span></span>
+
+    <span class="comment">// Find next position: appends to current blk*.dat file</span>
+<span class="hl">    <span class="type">FlatFilePos</span> pos{<span class="fn">FindNextBlockPos</span>(block_size + STORAGE_HEADER_BYTES,</span>
+<span class="hl">                                     nHeight, block.GetBlockTime())}; <span class="annotation">Position = byte offset in file</span></span>
+
+    <span class="type">AutoFile</span> file{<span class="fn">OpenBlockFile</span>(pos, <span class="comment">/*fReadOnly=*/</span><span class="keyword">false</span>)};
+
+    {
+        <span class="type">BufferedWriter</span> fileout{file};
+        fileout &lt;&lt; <span class="fn">GetParams</span>().MessageStart() &lt;&lt; block_size; <span class="comment">// 8-byte header</span>
+        pos.nPos += STORAGE_HEADER_BYTES;
+<span class="hl-red">        fileout &lt;&lt; <span class="fn">TX_WITH_WITNESS</span>(block); <span class="ann-red">Block + witness serialized as ONE blob</span></span>
+    }
+
+    <span class="keyword">return</span> pos; <span class="comment">// {file_number, byte_offset} — stored in LevelDB index</span>
+}</pre>
+</div>
+
+<p>The critical line is <code>TX_WITH_WITNESS(block)</code>. The block's non-witness data and witness data are interleaved in Bitcoin's serialization format — witness fields appear <em>inside</em> each transaction, between the inputs and outputs. They are not stored as a separate appendix that could be cleanly removed.</p>
+
+<h2 id="index"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">G.4</span>The Index: How Core Finds a Block</h2>
+
+<p>After writing, Core stores the block's position in a LevelDB database (<code>blocks/index/</code>). Each entry maps a block hash to a <code>FlatFilePos</code> — a file number and byte offset:</p>
+
+<div class="code-block">
+<div class="code-header"><span class="file">Block Index Entry</span><span>What LevelDB stores per block</span></div>
+<pre><span class="comment">// Each block's disk location is just two numbers:</span>
+<span class="type">int</span>      nFile;     <span class="comment">// Which blk*.dat file (e.g., 428)</span>
+<span class="type">uint32_t</span> nDataPos;  <span class="comment">// Byte offset within that file (e.g., 83,291,648)</span>
+<span class="type">uint32_t</span> nUndoPos;  <span class="comment">// Byte offset of undo data in rev*.dat</span></pre>
+</div>
+
+<p>There is no per-transaction index. Core knows where block 785,002 <em>starts</em> in the file, but not where its individual transactions or witness fields are. To read a single transaction, Core reads the entire block from its start position and deserializes it in memory.</p>
+
+<table class="offset-table">
+<tr><th>Block</th><th>File</th><th>Offset</th><th>Size</th></tr>
+<tr><td>785,001</td><td><code>blk00428.dat</code></td><td><code>0x00000000</code></td><td>1.2 MB</td></tr>
+<tr><td>785,002</td><td><code>blk00428.dat</code></td><td><code>0x0012C008</code></td><td>3.95 MB (inscription block)</td></tr>
+<tr><td>785,003</td><td><code>blk00428.dat</code></td><td><code>0x004F8410</code></td><td>1.8 MB</td></tr>
+</table>
+
+<p>Block 785,003 starts at byte <code>0x004F8410</code> — immediately after the last byte of block 785,002. If you were to strip the 3.9 MB inscription witness from block 785,002, its serialized size would shrink, and every byte offset after it would be wrong. Block 785,003's index entry would point into the middle of garbage.</p>
+
+<h2 id="why-it-breaks"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">G.5</span>Why Selective Pruning Breaks Everything</h2>
+
+<div class="problem-box">
+  <div class="problem-title">The Fundamental Problem</div>
+  <p style="margin:0">Bitcoin's block serialization format <strong>interleaves</strong> witness data inside each transaction. Witness fields are not a separate appendix — they appear between a transaction's inputs and outputs in the serialized byte stream. You cannot remove witness data without re-serializing the entire transaction, which changes the block's size, which shifts every subsequent byte offset in the file, which invalidates every index entry for every block stored after it.</p>
+</div>
+
+<p>Here is the serialization order for a single SegWit transaction:</p>
+
+<div class="code-block">
+<div class="code-header"><span class="file">Wire format (BIP 144)</span><span>SegWit transaction serialization</span></div>
+<pre><span class="comment">// A single SegWit transaction on disk:</span>
+[version]            <span class="comment">// 4 bytes</span>
+[marker: 0x00]       <span class="comment">// 1 byte  — signals SegWit</span>
+[flag:   0x01]       <span class="comment">// 1 byte</span>
+[input_count]        <span class="comment">// varint</span>
+[inputs...]          <span class="comment">// prevout + scriptSig + sequence</span>
+[output_count]       <span class="comment">// varint</span>
+[outputs...]         <span class="comment">// value + scriptPubKey</span>
+<span class="hl-red">[witness_0]          <span class="ann-red">INTERLEAVED HERE — not at the end</span></span>
+<span class="hl-red">[witness_1]          <span class="comment">// one witness stack per input</span></span>
+<span class="hl-red">[witness_n]          <span class="comment">// contains the inscription data</span></span>
+[locktime]           <span class="comment">// 4 bytes</span></pre>
+</div>
+
+<p>To "prune" the witness from this transaction, you would need to:</p>
+<ol>
+<li>Remove the marker and flag bytes</li>
+<li>Remove all witness stacks</li>
+<li>Re-serialize the transaction (it's now a different byte length)</li>
+<li>Re-serialize the block (its total size changed)</li>
+<li>Update the 4-byte size field in the block's storage header</li>
+<li>Rewrite the <code>blk*.dat</code> file from this point forward, shifting every subsequent block</li>
+<li>Update every affected block's <code>nDataPos</code> in the LevelDB index</li>
+</ol>
+
+<p>For a single block, this means rewriting potentially <strong>hundreds of megabytes</strong> of file data and updating hundreds of index entries. For pruning all inscription witnesses from the entire chain, it means rewriting most of the 650+ GB blockchain.</p>
+
+<h2 id="what-would-work"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">G.6</span>What Would Actually Work</h2>
+
+<p>Selective witness pruning is not impossible — it's just not supported by Core's current storage format. Two approaches could work:</p>
+
+<div class="panel" style="margin:0.8rem 0">
+<div class="panel-hdr">Approach A — External Post-Processor</div>
+<div class="panel-body">
+<p>A standalone tool that operates on the <code>blk*.dat</code> files outside of Core:</p>
+<ol>
+<li>Read each block from the file</li>
+<li>Deserialize, strip witness data from selected transactions</li>
+<li>Re-serialize the block with stripped transactions</li>
+<li>Write the modified blocks to new <code>blk*.dat</code> files</li>
+<li>Rebuild the LevelDB index with corrected offsets</li>
+</ol>
+<p><strong>Advantage:</strong> No modification to Core's consensus code.<br>
+<strong>Disadvantage:</strong> Requires rewriting the entire blockchain on disk. The node must be stopped during the process. Other nodes requesting the stripped blocks would receive invalid data (the witness commitment in the coinbase would not match).</p>
+</div>
+</div>
+
+<div class="panel" style="margin:0.8rem 0">
+<div class="panel-hdr">Approach B — Separate Witness Storage</div>
+<div class="panel-body">
+<p>Modify Core to store witness data in separate files (e.g., <code>wit00428.dat</code>) rather than interleaved in <code>blk*.dat</code>:</p>
+<ol>
+<li>Non-witness transaction data stays in <code>blk*.dat</code> with stable byte offsets</li>
+<li>Witness data goes to <code>wit*.dat</code> files that can be independently deleted</li>
+<li>The block index tracks both positions</li>
+</ol>
+<p><strong>Advantage:</strong> Deleting witness data doesn't shift any byte offsets. Simple and clean.<br>
+<strong>Disadvantage:</strong> Requires a hard migration of existing block files, changes to the serialization layer, and every block-serving function needs to recombine data from two files. No Bitcoin Core developer has proposed this.</p>
+</div>
+</div>
+
+<div class="panel" style="margin:0.8rem 0">
+<div class="panel-hdr">Why the Witness Commitment Makes Pruning Safe (When It Happens)</div>
+<div class="panel-body">
+<p>Every post-SegWit block contains a <strong>witness commitment</strong> — a hash of all witness data, stored in an <code>OP_RETURN</code> output of the coinbase transaction. This commitment is part of the non-witness block data, so it survives pruning. A node that has pruned witness data can still verify that the data <em>existed</em> at validation time by checking the commitment. It just can't serve the witness data to peers requesting full blocks.</p>
+</div>
+</div>
+
+<h2 id="alternatives"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">G.7</span>Proposals and Alternatives</h2>
+
+<p>The Bitcoin Knots client (Luke Dashjr's fork of Core) has explored some transaction filtering options. There have also been periodic mailing-list proposals for witness pruning and for <strong>Utreexo</strong> — a cryptographic accumulator that would allow nodes to verify UTXO existence without storing the full UTXO set. These proposals address different facets of the storage problem but none have reached mainline Core.</p>
+
+<p>As of 2026, the choice for node operators remains binary: keep everything (<code>-prune=0</code>, 650+ GB), or prune entire blocks (<code>-prune=550</code>, ~5 GB but unable to serve historical data to peers).</p>
+
+<h2 id="summary"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">G.8</span>What We Learned</h2>
+
+<ul>
+<li>Bitcoin Core stores blocks in flat files (<code>blk*.dat</code>), 128 MiB each, with non-witness and witness data <strong>interleaved</strong> inside every transaction.</li>
+<li>The block index (LevelDB) stores only <code>(file, offset)</code> per block — no per-transaction sub-index.</li>
+<li>Stripping witness data shrinks the block's serialized size, which would shift every byte offset after it and invalidate every subsequent index entry.</li>
+<li>Two paths could enable selective pruning: an <strong>external post-processor</strong> (rewrites everything on disk) or <strong>separate witness storage</strong> (architectural change to Core).</li>
+<li>The <strong>witness commitment</strong> in the coinbase makes both approaches consensus-safe — a pruned node can still verify that the witness data existed at validation time, even if it can't reproduce the bytes.</li>
+<li>As of 2026, no mainline Bitcoin client offers selective witness pruning. The choice remains binary.</li>
+</ul>
+
+ <div class="chapter-nav">
+ <a href="appF.html">← Previous (Appendix F)</a>
+ <a href="ch19.html#the-storage-debate">Back to §19.6 →</a>
+ </div>
+</div>
+<footer style="text-align:center;padding:2rem;color:var(--warm-gray);font-size:0.8rem;">
+ <em>Every Byte Tells a Story</em> · Imagined by Brian Hirschfield · Magic Internet Math Academy · 2026
+</footer>
+</body>
+</html>

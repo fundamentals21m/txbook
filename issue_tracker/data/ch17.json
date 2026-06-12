@@ -1,0 +1,143 @@
+{
+  "unit": "ch17",
+  "title": "Ch. 17: RBF and CPFP",
+  "kind": "chapter",
+  "html_file": "ch17.html",
+  "latex_chapter": 16,
+  "latex_line_range": [
+    10264,
+    10649
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": null,
+  "audit_completed": "2026-04-17T20:56:12Z",
+  "auditor_agent": "agent-3a-manual",
+  "issues": [
+    {
+      "id": "ch17-001",
+      "location": "ch17.html \u00a717.1.2 (L66-68) / LaTeX L10295-10296",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "format": "both",
+      "status": "fixed",
+      "description": "Phrasing \"The threshold is 0xFFFFFFFE: values at or above this are considered final\" is confusing. \"Threshold\" usually means the boundary; here it is the first value that is NOT signaling. Rewording as \"cutoff: values >= 0xFFFFFFFE are final; values < 0xFFFFFFFE signal RBF\" would be clearer.",
+      "evidence": "HTML/LaTeX both say threshold is 0xFFFFFFFE with \"at or above\" gloss.",
+      "expected": "\"Cutoff is 0xFFFFFFFE: values >= this are final, values < this signal RBF.\"",
+      "created": "2026-04-17T20:56:10Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "HTML edit (prior) + LaTeX L10573 'threshold' rephrased to 'cutoff: values >= 0xFFFFFFFE are final, values < 0xFFFFFFFE signal RBF.' PDF rebuilt.",
+      "fix_files": [
+        "ch* .html (prior)",
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Precise terminology for boundary conditions: 'threshold' is ambiguous (is the threshold value included or excluded?). Replace with 'cutoff' plus explicit comparison ('values >= X are final; values < X signal').",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch17-002",
+      "location": "ch17.html \u00a717.1.2 (BIP 125 Rule 2) / LaTeX L10310-10320",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "high",
+      "format": "both",
+      "status": "fixed",
+      "description": "BIP 125 Rule 2 (\"The replacement transaction may only include an unconfirmed input if that input was included in one of the original transactions\") as stated is silent on whether newly CONFIRMED inputs may be added. A reader may infer that no new inputs at all are allowed, which is wrong \u2014 new confirmed UTXOs are fine.",
+      "evidence": "Both HTML and LaTeX only forbid \"unconfirmed\" new inputs; do not say explicitly that confirmed new inputs are permitted.",
+      "expected": "Explicit clarification: \"No unconfirmed inputs may be added unless already in the original tx. Confirmed new inputs are permitted.\"",
+      "created": "2026-04-17T20:56:10Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "HTML edit (prior) + LaTeX L10318 BIP 125 Rule 2 now explicitly notes newly confirmed inputs may be added freely. PDF rebuilt.",
+      "fix_files": [
+        "ch* .html (prior)",
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "When quoting BIP rules, quote them completely. BIP 125 Rule 2 has a critical addendum about newly confirmed inputs that was missing from the initial citation \u2014 partial quotation produces wrong reader mental models.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch17-003",
+      "location": "ch17.html L71-75 / LaTeX L10303-10308",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "both",
+      "status": "fixed",
+      "description": "Text states nSequence = 0xFFFFFFFD \"disables BIP 68 relative timelocks (bit 31 is set)\" but does not explain what this means operationally: when bit 31 is set, nSequence is not interpreted as a BIP 68 relative timelock even if the lower bits look like one.",
+      "evidence": "HTML/LaTeX: \"Disables BIP 68 relative timelocks (bit 31 is set)\" \u2014 parenthetical only, no operational gloss.",
+      "expected": "Add: \"When bit 31 (disable flag) is set, BIP 68 is inactive for this input regardless of lower bits, so the value does NOT impose a relative timelock.\"",
+      "created": "2026-04-17T20:56:10Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "HTML edit (prior) + LaTeX L10311 added paragraph explaining bit 31 disable flag operationally. PDF rebuilt.",
+      "fix_files": [
+        "ch* .html (prior)",
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Bit semantics ('bit 31 set = BIP 68 disabled') need to translate to behavior ('the lower bits are NOT interpreted as a relative timelock'). Without the operational consequence, the bit description is half-information.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch17-004",
+      "location": "ch17.html \u00a717.3.3 / LaTeX L10451-10462",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "format": "both",
+      "status": "fixed",
+      "description": "Ancestor limits (25 tx, 101 kvB) are presented as Bitcoin Core enforcement. The wording \"Bitcoin Core enforces\" is correct but could more emphatically distinguish policy (node-configurable) from consensus (block-level).",
+      "evidence": "\"To prevent mempool resource exhaustion, Bitcoin Core enforces limits...\"",
+      "expected": "Add clarifier: \"These are default policy limits in Bitcoin Core; custom nodes may set different values. They are not consensus rules.\"",
+      "created": "2026-04-17T20:56:10Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "HTML edit (prior) + LaTeX L10445 rewrote ancestor-limits preamble to distinguish policy vs consensus. PDF rebuilt.",
+      "fix_files": [
+        "ch* .html (prior)",
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Always distinguish policy (relay-layer, per-node configurable) from consensus (protocol-layer, requires soft fork). Phrasing like 'Bitcoin Core enforces' obscures this \u2014 better: 'standard relay policy in Bitcoin Core enforces (overridable with -X); consensus permits any value.'",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch17-005",
+      "location": "ch17.html / examples",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "both",
+      "status": "verified",
+      "description": "Throughout Chapter 17 (RBF and CPFP), examples reference specific fee and vbyte numbers without ever showing where they came from. Reader sees math involving e.g. 5000 sats / 200 vB, 8000 sats / 220 vB but no upstream specimen establishing those values.",
+      "evidence": "User flagged: 'In the Chapter 17 examples, you show numbers of fees and vBytes but never show where these came from. Maybe the example can spell this all out in a call out box (the specimen) before trying to present the math around it all'",
+      "expected": "",
+      "created": "2026-04-26T11:10:32Z",
+      "updated": "2026-04-26T11:25:17Z",
+      "fix": "Added a Specimen callout box at the start of \u00a717.2.1 establishing Alice's parent transaction once, so all subsequent fee/vsize math (RBF replacement at \u00a717.2.1, CPFP package at \u00a717.3.1) reconciles to concrete bytes. Callout includes: type (P2WPKH), input/output structure, nSequence, total fee (500 sats), vsize (141 vB), feerate (3.55 sat/vB), and a per-component weight breakdown table showing where 141 vB comes from (10 + 41 + 62 = 113 non-witness bytes \u00d7 4 = 452 WU, plus 2 + 107 = 109 witness bytes \u00d7 1 = 109 WU, total 561 WU, ceil(561/4) = 141 vB). Also notes the RBF replacement and CPFP child have the same shape and land at ~141 vB. Pair-edited LaTeX (using parsebox + \\ref{sec:rbf-practice}/sec:cpfp), rebuilt PDF, deployed.",
+      "fix_files": [
+        "txbook/ch17.html",
+        "hermes/study-guides/drafts/bitcoin-transactions/bitcoin-transactions.tex"
+      ],
+      "verified": true,
+      "verified_at": "2026-04-26T11:25:17Z",
+      "learning": "When a chapter does fee/feerate/vsize math, the byte counts must trace back to a specific specimen \u2014 readers cannot derive 141 vB from prose alone. Best practice: open the chapter (or first numerical subsection) with a Specimen callout that establishes the transaction shape AND the per-component weight breakdown, so every subsequent figure in the chapter reconciles to those bytes. Rule of thumb: if a number with units (sats, vB, WU, sat/vB) appears anywhere in a chapter and its derivation is not visible upstream, the chapter has a specimen-anchoring gap.",
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 4,
+    "verified": 1
+  }
+}

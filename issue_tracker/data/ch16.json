@@ -1,0 +1,117 @@
+{
+  "unit": "ch16",
+  "title": "Ch. 16: Timelocks: Programming in Time",
+  "kind": "chapter",
+  "html_file": "ch16.html",
+  "latex_chapter": 15,
+  "latex_line_range": [
+    9825,
+    10263
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": null,
+  "audit_completed": "2026-04-17T20:56:12Z",
+  "auditor_agent": "agent-3a-manual",
+  "issues": [
+    {
+      "id": "ch16-001",
+      "location": "ch16.html \u00a716 (nSequence/RBF intro)",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "both",
+      "status": "fixed",
+      "description": "Chapter 16 introduces nSequence and notes it signals RBF, but does not mention BIP 125 inherited signaling (descendants of signaling txs are also replaceable). This rule is important context for the RBF discussion that follows in ch17.",
+      "evidence": "HTML/LaTeX both state nSequence < 0xFFFFFFFE signals RBF but neither mentions inheritance.",
+      "expected": "Brief foreshadowing note: any nSequence < 0xFFFFFFFE on at least one input signals RBF; so does being a descendant of a signaling transaction (BIP 125).",
+      "created": "2026-04-17T20:56:09Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "HTML edit (prior) + LaTeX L9986 added paragraph after nSequence summary table explaining BIP 125 inherited signaling. PDF rebuilt.",
+      "fix_files": [
+        "ch* .html (prior)",
+        "bitcoin-transactions.tex",
+        "bitcoin-transactions.pdf"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "When citing a BIP, surface its full mechanic. BIP 125 has Rules 1\u20135; the inherited-signaling rule (descendants of a signaling tx are themselves considered signaling) is essential for understanding RBF and was missing from initial coverage.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch16-002",
+      "location": "ch16.html \u00a716.1.4 / LaTeX L10202",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "both",
+      "status": "verified",
+      "description": "Anti-fee-sniping section described the attack abstractly as 'theoretical' with no worked example. User flagged that \u00a716.1.4 needed a concrete fee-sniping example.",
+      "evidence": "Original prose: 'Fee sniping is a theoretical attack where a miner re-mines a previous block to steal its fees.' \u2014 no numbers, no scenario.",
+      "expected": "",
+      "created": "2026-04-25T11:32:51Z",
+      "updated": "2026-04-25T11:48:24Z",
+      "fix": "Added insight callout 'Worked Example: The Whale-Fee Block': block 840k contains a whale tx paying 2 BTC fee \u2192 block worth 5.125 BTC; block 840,001 mempool thin (0.2 BTC fees). Strategy table: honest miner 3.325 BTC vs sniper 5.125 BTC = 1.8 BTC per-block incentive. Explained how nLockTime=840,000 on the whale tx blocks the re-mine attempt. Closed with probabilistic-not-absolute framing. Tightened existing 'theoretical attack' \u2192 'game-theoretic attack'. Pair-edited LaTeX, rebuilt PDF (2-pass), deployed.",
+      "fix_files": [
+        "txbook/ch16.html",
+        "hermes/study-guides/drafts/bitcoin-transactions/bitcoin-transactions.tex"
+      ],
+      "verified": true,
+      "verified_at": "2026-04-25T11:32:51Z",
+      "learning": "For game-theoretic attacks, an abstract one-line description is a placeholder, not pedagogy. Provide a concrete numeric example with a strategy comparison table and the exact extra incentive computed (e.g., 'sniper earns 1.8 BTC more for the same hashing effort'). The attack lands when the math is there.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch16-003",
+      "location": "ch16.html \u00a716.2.1 / LaTeX L10260",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "both",
+      "status": "verified",
+      "description": "Sign-bit rule for Script numbers explained abstractly with no worked example. Also: existing prose said encoder appends 'a leading 00' \u2014 incorrect for little-endian (in LE the high-order byte is at the END, so the 00 is trailing).",
+      "evidence": "...the encoder would append a leading 00 to preserve the positive sign...",
+      "expected": "",
+      "created": "2026-04-25T11:32:51Z",
+      "updated": "2026-04-25T11:48:24Z",
+      "fix": "Corrected wording: 'leading 00' \u2192 'trailing 00 byte' (the high-order byte sits at the end of the LE sequence). Added insight callout 'Worked Example: When the Sign Bit Fires' showing block 8,388,608 = 2^23 = 0x800000 \u2014 the smallest height where the rule actually fires. Side-by-side comparison table: Case A (block 900,000, top byte 0x0d, sign clear, 4-byte push) vs Case B (block 8,388,608, top byte 0x80, sign set, fails CLTV without padding, 5-byte push after appending 00). Pair-edited LaTeX, rebuilt PDF, deployed.",
+      "fix_files": [
+        "txbook/ch16.html",
+        "hermes/study-guides/drafts/bitcoin-transactions/bitcoin-transactions.tex"
+      ],
+      "verified": true,
+      "verified_at": "2026-04-25T11:32:51Z",
+      "learning": "When citing byte-level encoding rules, prose endian-direction must match the byte sequence being described. In LE, the high-order byte is at the END \u2014 so the sign-pad byte is 'trailing' in LE form, even though it's the most-significant byte conceptually. 'Leading' vs 'trailing' is a layout statement, not a numeric one.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch16-004",
+      "location": "ch16.html \u00a716.3.1 / LaTeX L10401",
+      "category": "ux-katex",
+      "dimension": "ux-deploy",
+      "severity": "med",
+      "format": "both",
+      "status": "verified",
+      "description": "BIP 68 nSequence encoding examples shown only as raw hex (0x00000001, 0x00000090, 0x004000A9, 0xFFFFFFFF, 0xFFFFFFFD) without making clear whether bit 31 (disable) and bit 22 (type) are set or clear. User had to mentally hex-to-binary to verify.",
+      "evidence": "<table><tr><th>nSequence</th><th>Encoding</th><th>Meaning</th></tr><tr><td><code>0x00000001</code></td>...",
+      "expected": "",
+      "created": "2026-04-25T11:32:51Z",
+      "updated": "2026-04-25T11:35:30Z",
+      "fix": "Replaced 3-column table with 5-column version: nSequence | Bit 31 (disable) | Bit 22 (type) | Value (bits 0\u201315) | Meaning. Each row shows the actual bit value (0/1) color-coded to match the diagram (red=bit31, purple=bit22, blue=value), with '(ignored)' for bits irrelevant when bit 31 set. Added 'Reading the hex by eye' tip explaining how to spot bit 31 (high bit of digit 0) and bit 22 (second-highest bit of digit 2) without manual conversion. Added 'Tracing the Bits in 0x004000A9' callout with full 32-bit colored binary expansion. Also clarified 0xFFFFFFFF does NOT signal RBF (max sequence) vs 0xFFFFFFFD which does. Pair-edited LaTeX (using InputRed/WitnessViolet/VersionBlue defined colors), rebuilt PDF, deployed.",
+      "fix_files": [
+        "txbook/ch16.html",
+        "hermes/study-guides/drafts/bitcoin-transactions/bitcoin-transactions.tex"
+      ],
+      "verified": true,
+      "verified_at": "2026-04-25T11:32:51Z",
+      "learning": "When a hex value carries multiple control bits, raw hex alone is insufficient pedagogy. Surface each control bit in its own table column AND show one fully expanded colored binary for the most complex example.",
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 1,
+    "verified": 3
+  }
+}

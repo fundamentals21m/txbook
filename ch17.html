@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <body>
 <header class="site-header">
  <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
- <nav><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP" class="active">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP" class="active">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
 </header>
 <div class="content-wrap">
  <span class="chapter-label">Part V · Special Transactions</span>
@@ -73,11 +73,12 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>Enables nLockTime enforcement (\(< \texttt{0xFFFFFFFF}\))</li>
 <li>Disables <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> relative timelocks (bit 31 is set)</li>
 </ul>
+<p>When bit 31 of nSequence is set, <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> is inactive for that input: the lower bits are <strong>not</strong> interpreted as a relative timelock, even if they would otherwise look like one. This is how <code>0xFFFFFFFD</code> can simultaneously signal RBF and enforce nLockTime while imposing no relative delay.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">17.1.2</span><a href="https://bips.magicinternetmath.com/#/section/41" target="_blank" style="color:var(--bitcoin)" title="Study BIP 125 on Magic Internet Math">BIP 125</a> Replacement Rules</h3>
 <p>When a node receives a replacement transaction, it must satisfy five rules to be accepted into the mempool:</p>
 <ol>
 <li><strong>Signal:</strong> The original transaction must signal replaceability (nSequence \(< \texttt{0xFFFFFFFE}\) on at least one input), or be a descendant of such a transaction (<em>inherited signaling</em>).</li>
-<li><strong>No new unconfirmed inputs:</strong> The replacement may only include an unconfirmed input if that input was included in one of the original transactions.</li>
+<li><strong>No new unconfirmed inputs:</strong> The replacement may only include an unconfirmed input if that input was included in one of the original transactions. Newly <em>confirmed</em> inputs (UTXOs now in the blockchain) may be added freely.</li>
 <li><strong>Higher absolute fee:</strong> The replacement must pay a total fee at least as high as the sum of fees paid by all original transactions being replaced.</li>
 <li><strong>Bandwidth payment:</strong> The replacement must pay for its own bandwidth at or above the node's minimum relay fee. For example, at 1 sat/vB minimum relay fee, a 200-vB replacement must pay at least 200 sats more than the sum of the originals.</li>
 <li><strong>Eviction limit:</strong> The number of original transactions plus their descendants being evicted must not exceed 100.</li>
@@ -102,7 +103,39 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 <h2 id="rbf-in-practice"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">17.2</span>RBF in Practice</h2>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">17.2.1</span>A Replacement Scenario</h3>
-<p>Consider Alice, who broadcasts a P2WPKH transaction paying Bob 50,000 sats with a fee of 500 sats (about 3.5 sat/vB for a 141-vB transaction). The mempool is congested, and Alice's transaction is not confirming.</p>
+
+<div class="box parsebox">
+<div class="box-title">Specimen — Alice's Stuck Transaction</div>
+<p>Every example in §17.2 (RBF) and §17.3 (CPFP) refers back to this same parent transaction. Establishing it once means the math in each subsection reconciles to concrete bytes, not arbitrary numbers.</p>
+
+<table>
+<tr><th>Field</th><th>Value</th></tr>
+<tr><td>Type</td><td>P2WPKH (native SegWit, 1-of-1)</td></tr>
+<tr><td>Inputs</td><td>1 × P2WPKH spending one of Alice's UTXOs (~50,500 sats)</td></tr>
+<tr><td>Outputs</td><td>2 — pays Bob 50,000 sats; Alice keeps the change</td></tr>
+<tr><td><code>nSequence</code></td><td><code>0xFFFFFFFD</code> (signals RBF + enables nLockTime)</td></tr>
+<tr><td>Total fee</td><td><strong>500 sats</strong></td></tr>
+<tr><td>vsize</td><td><strong>141 vB</strong></td></tr>
+<tr><td>Feerate</td><td>500 ÷ 141 ≈ <strong>3.55 sat/vB</strong> (rounded to 3.5 in prose)</td></tr>
+</table>
+
+<p style="margin-top:0.8em">Where 141 vB comes from — the per-component weight breakdown (recall §8.5):</p>
+
+<table style="font-size:0.88em">
+<tr><th>Component</th><th>Bytes</th><th>Weight (×4 non-witness, ×1 witness)</th></tr>
+<tr><td>Version (4) + counts (3) + locktime (4)</td><td>10</td><td>40 WU</td></tr>
+<tr><td>1 input: 32 prev txid + 4 vout + 1 scriptSig length (=0) + 4 sequence</td><td>41</td><td>164 WU</td></tr>
+<tr><td>2 outputs: each 8 value + 1 length + 22-byte P2WPKH spk</td><td>62</td><td>248 WU</td></tr>
+<tr><td>SegWit marker + flag</td><td>2</td><td>2 WU</td></tr>
+<tr><td>Witness: 1 stack count + (1+72) sig + (1+33) pubkey</td><td>107</td><td>107 WU</td></tr>
+<tr><td><strong>Total</strong></td><td>222 raw</td><td><strong>561 WU</strong></td></tr>
+<tr><td><strong>vsize</strong> = ⌈weight ÷ 4⌉</td><td></td><td><strong>141 vB</strong></td></tr>
+</table>
+
+<p style="margin-top:0.8em;font-size:0.92em">The RBF replacement (§17.2.1 below) is the same shape — same inputs, same outputs (possibly different addresses), so it lands at ~141 vB as well, only with a higher fee. The CPFP child (§17.3.1) is a new transaction spending Bob's 50,000-sat P2WPKH output to a single output, also ~141 vB by the same accounting.</p>
+</div>
+
+<p>Now Alice's transaction is in the mempool, but the mempool is congested, and at 3.55 sat/vB it is not confirming.</p>
 <p>To replace it, Alice creates a new transaction that:</p>
 <ol>
 <li>Spends the <strong>same input(s)</strong> as the original.</li>
@@ -149,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </table>
 <p>When both options are available, RBF is more fee-efficient because it does not consume additional block space. CPFP is essential when the sender cannot or will not cooperate.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">17.3.3</span>Ancestor and Descendant Limits</h3>
-<p>To prevent mempool resource exhaustion, Bitcoin Core enforces limits on unconfirmed transaction chains:</p>
+<p>To prevent mempool resource exhaustion, Bitcoin Core enforces policy limits on unconfirmed transaction chains. These are defaults in Bitcoin Core; individual nodes may configure different values and they are not consensus rules:</p>
 <table>
 <tr><th>Limit</th><th>Default value</th></tr>
 <tr><td>Maximum ancestor count</td><td>25 transactions</td></tr>
@@ -162,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="box-title">CPFP Carve-Out</div>
 <p>Bitcoin Core includes a <strong>CPFP carve-out</strong> rule: one additional child transaction is allowed beyond the descendant limit if it has no more than one unconfirmed ancestor. This exception exists specifically for Lightning Network commitment transactions, where both channel partners need the ability to fee-bump their commitment via CPFP, even if the descendant limit is already reached.</p>
 </div>
-<h2 id="truc-transactions-bip-431"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">17.4</span>TRUC Transactions (BIP 431)</h2>
+<h2 id="truc-transactions-bip-431"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">17.4</span>TRUC Transactions (<a href="https://github.com/bitcoin/bips/blob/master/bip-0431.mediawiki" target="_blank" style="color:var(--bitcoin)" title="BIP 431 on GitHub (no Magic Internet Math page yet)">BIP 431</a>)</h2>
 <p>Bitcoin Core 28.0 introduced <strong>Topologically Restricted Until Confirmation</strong> (TRUC) transactions<sup class="footnote-ref"><a href="https://github.com/bitcoin/bips/blob/master/bip-0431.mediawiki" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="BIP 431, &quot;Topologically Restricted Until Confirmation Transactions,&quot; https://github.com/bitcoin/bips/blob/master/bip-0431.mediawiki.">†</a></sup>, also known as "v3 transactions" because they use \(\texttt{nVersion} = 3\).</p>
 <p>TRUC transactions impose strict topology rules:</p>
 <ul>
@@ -190,7 +223,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li><strong>CPFP</strong> accelerates a stuck transaction by spending its output in a high-fee child. The miner evaluates the <strong>package feerate</strong>.</li>
 <li>Both are <strong>relay policy</strong>, not consensus.</li>
 <li><a href="https://bips.magicinternetmath.com/#/section/41" target="_blank" style="color:var(--bitcoin)" title="Study BIP 125 on Magic Internet Math">BIP 125</a> defines five replacement rules: signal, no new unconfirmed inputs, higher absolute fee, bandwidth payment, and eviction limit (\(\leq 100\)).</li>
-<li><strong>TRUC/v3 transactions</strong> (BIP 431) impose strict 1-parent-1-child topology for reliable fee-bumping.</li>
+<li><strong>TRUC/v3 transactions</strong> (<a href="https://github.com/bitcoin/bips/blob/master/bip-0431.mediawiki" target="_blank" style="color:var(--bitcoin)" title="BIP 431 on GitHub (no Magic Internet Math page yet)">BIP 431</a>) impose strict 1-parent-1-child topology for reliable fee-bumping.</li>
 <li><strong>Package relay</strong> allows parent-child pairs to be evaluated together, solving the chicken-and-egg problem for low-fee parents.</li>
 <li>When both are available, RBF is more fee-efficient; CPFP is essential when the sender cannot cooperate.</li>
 </ul>
@@ -229,7 +262,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>Chapter 19 covers Ordinals. Some Ordinals transactions are very large (up to 4 MB). How does RBF Rule 5 (eviction limit of 100) interact with large Ordinals transactions? Could a large inscription transaction be replaced?</li>
 </ol>
 <p>*Solutions</p>
-<p><strong>L1.</strong> Any \(\texttt{nSequence} < \texttt{0xFFFFFFFE}\) signals RBF replaceability. The threshold is <code>0xFFFFFFFE</code>: values at or above this are considered final (not replaceable).</p>
+<p><strong>L1.</strong> Any \(\texttt{nSequence} < \texttt{0xFFFFFFFE}\) signals RBF replaceability. The cutoff is <code>0xFFFFFFFE</code>: values \(\geq\) this are final (not replaceable), values \(<\) this signal RBF.</p>
 <p><strong>L2.</strong> The five <a href="https://bips.magicinternetmath.com/#/section/41" target="_blank" style="color:var(--bitcoin)" title="Study BIP 125 on Magic Internet Math">BIP 125</a> rules: (1) The original signals replaceability. (2) No new unconfirmed inputs in the replacement. (3) Higher absolute fee. (4) Replacement pays for its own bandwidth at the minimum relay feerate. (5) No more than 100 transactions evicted.</p>
 <p><strong>L3.</strong> RBF is a <strong>relay policy</strong>, not a consensus rule. Individual nodes decide whether to accept replacements into their mempools. Miners can include any valid transaction in a block regardless of RBF rules.</p>
 <p><strong>L4.</strong> Child-Pays-for-Parent. The <strong>recipient</strong> benefits—they accelerate a stuck incoming transaction by spending its unconfirmed output in a high-fee child. The sender can also use CPFP via their change output, but the primary use case is recipient-side fee-bumping.</p>

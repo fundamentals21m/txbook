@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appendix E: Mining a Block — Every Byte Tells a Story</title>
+<meta name="description" content="End-to-end walkthrough of how a miner builds a block: template selection, coinbase construction, Merkle roots, header assembly, nonce search with an interactive in-browser grinder, propagation, and validation.">
+<meta property="og:title" content="Every Byte Tells a Story — Appendix E: Mining a Block">
+<meta property="og:description" content="End-to-end walkthrough of how a miner builds a block, with an interactive in-browser nonce grinder.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://txbook.magicinternetmath.com/appE.html">
+<meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
+<meta property="og:site_name" content="Magic Internet Math">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Every Byte Tells a Story — Appendix E: Mining a Block">
+<meta name="twitter:description" content="End-to-end walkthrough of how a miner builds a block, with an interactive in-browser nonce grinder.">
+<meta name="twitter:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+ function initKaTeX() {
+ if (typeof renderMathInElement === 'function') {
+ renderMathInElement(document.body, {
+ delimiters: [
+ {left: '\\(', right: '\\)', display: false},
+ {left: '\\[', right: '\\]', display: true}
+ ],
+ throwOnError: false
+ });
+ } else {
+ setTimeout(initKaTeX, 100);
+ }
+ }
+ initKaTeX();
+});
+</script>
+</head>
+<body>
+<header class="site-header">
+ <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+</header>
+<div class="content-wrap">
+ <span class="chapter-label">Appendices</span>
+ <span class="chapter-number">Appendix E</span>
+ <h1>Mining a Block — From Mempool to Chain</h1>
+<div class="epigraph">Proof-of-work is essentially one-CPU-one-vote.<span class="source">—Satoshi Nakamoto, Bitcoin whitepaper (2008)</span></div>
+<p class="lettrine">Chapter 14 dissected a coinbase transaction. This appendix zooms out to the full process: what the miner does <em>before</em> the ASIC starts grinding, what the ASIC actually does, and what happens the instant a valid nonce is found. The interactive grinder in §E.6.1 runs a real Bitcoin-style block-header search in your browser — at a toy difficulty, because the real network hashes on the order of 10<sup>21</sup> times faster than a laptop.</p>
+
+<h2 id="pipeline"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.1</span>The Mining Pipeline</h2>
+
+<p>Producing a valid Bitcoin block is an eight-stage pipeline. The ASIC's role — the part everyone thinks of as "mining" — is a single step. Everything else is book-keeping that the pool's software, not the hash hardware, performs.</p>
+
+<table>
+<tr><th>#</th><th>Stage</th><th>Who</th><th>Output</th></tr>
+<tr><td>1</td><td>Build block template</td><td>Pool software</td><td>Transaction list, fees, weight</td></tr>
+<tr><td>2</td><td>Construct the coinbase</td><td>Pool software</td><td>scriptSig, reward outputs, witness commitment</td></tr>
+<tr><td>3</td><td>Compute Merkle roots</td><td>Pool software</td><td>txid Merkle root (for header)</td></tr>
+<tr><td>4</td><td>Assemble 80-byte header</td><td>Pool software</td><td>Header with <code>nonce = 0</code></td></tr>
+<tr><td>5</td><td><strong>Nonce search</strong></td><td><strong>ASIC</strong></td><td>Nonce with <code>H &lt; target</code></td></tr>
+<tr><td>6</td><td>Broadcast block</td><td>Pool node</td><td><code>inv</code>/<code>block</code> messages to peers</td></tr>
+<tr><td>7</td><td>Validate block</td><td>Every full node</td><td>Accept or reject</td></tr>
+<tr><td>8</td><td>Chain extends</td><td>Network consensus</td><td>Block becomes tip, +100 → matured coinbase</td></tr>
+</table>
+
+<div class="box insight">
+<div class="box-title">The Coinbase Exists <em>Before</em> the Block Is Found</div>
+<p>A common misconception is that the coinbase is created after the hash is found. The opposite is true: the coinbase must exist <em>before</em> the ASIC begins hashing, because changing the coinbase changes the Merkle root, which changes the 80-byte header, which is what the ASIC is hashing. The ASIC iterates only the 4-byte <code>nonce</code> field; everything else is fixed at the moment the search starts.</p>
+</div>
+
+<h2 id="template"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.2</span>Step 1 — Build the Block Template</h2>
+
+<p>The miner's software polls the local <strong>mempool</strong> for unconfirmed transactions and constructs a candidate block subject to two consensus limits:</p>
+
+<ul>
+<li><strong>Weight limit:</strong> 4,000,000 weight units (WU). Witness data is discounted 4×, so a block with no SegWit transactions is capped at ~1 MB, while a SegWit-heavy block can approach 4 MB of raw serialized bytes.</li>
+<li><strong>Sigop limit:</strong> 80,000 signature operations per block (with SegWit discount).</li>
+</ul>
+
+<p>Within those limits, miners maximize fee revenue. The standard algorithm is <strong>greedy by fee-per-weight</strong>: sort candidate transactions by <code>fee ÷ weight</code>, descending, and pack them in. Bitcoin Core's implementation uses a more refined algorithm that accounts for <em>ancestor package</em> feerate — a child transaction paying a large fee can "pull in" a low-fee parent, so the effective feerate of the package is what matters (this is how CPFP fee-bumping works; see Chapter 17).</p>
+
+<p>The coinbase transaction sits at <strong>index 0</strong> of the block's transaction list. Every other transaction is ordered by the miner's choosing — the consensus rules impose no order beyond "coinbase first."</p>
+
+<h2 id="coinbase"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.3</span>Step 2 — Construct the Coinbase Transaction</h2>
+
+<p>With fees computed, the miner builds the coinbase. Chapter 14 described every field; this section frames the sequence from a constructor's point of view.</p>
+
+<h3 id="coinbase-inputs"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.3.1</span>Input: the Null Reference</h3>
+
+<p>One input, fixed structure:</p>
+<ul>
+<li>Previous txid: 32 bytes of <code>0x00</code></li>
+<li>Previous vout: <code>0xFFFFFFFF</code></li>
+<li>scriptSig: 2–100 bytes of arbitrary data — the miner's canvas</li>
+<li>Sequence: typically <code>0xFFFFFFFF</code></li>
+</ul>
+
+<p>The scriptSig contains three logical segments:</p>
+<div style="display:flex;gap:1.6em;justify-content:center;align-items:flex-start;margin:1em 0;flex-wrap:wrap">
+  <div style="text-align:center"><code>&lt;BIP&nbsp;34&nbsp;height&gt;</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)">block height,<br>mandatory since block 227,835</div></div>
+  <div style="text-align:center"><code>&lt;pool&nbsp;tag&gt;</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)">optional ASCII branding,<br>merge-mining commitments</div></div>
+  <div style="text-align:center"><code>&lt;extranonce&gt;</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)">4–8 additional bytes<br>the pool rolls when the<br>header nonce is exhausted</div></div>
+</div>
+
+<h3 id="coinbase-outputs"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.3.2</span>Outputs: Reward and Commitment</h3>
+
+<p>A modern coinbase has at least two outputs:</p>
+<ol>
+<li><strong>Reward output(s).</strong> Value = subsidy + \(\sum\) fees. The subsidy at a given height is \(50 \cdot 10^8 \cdot 2^{-\lfloor h/210{,}000\rfloor}\) sats. If the outputs in aggregate exceed this cap, the block is invalid. Paid to whatever <code>scriptPubKey</code> the pool designates — typically a pool-controlled P2WPKH or P2PKH address; pools then pay miners from accumulated pool balances via normal transactions.</li>
+<li><strong>Witness commitment output.</strong> OP_RETURN carrying the 36-byte payload <code>aa21a9ed || &lt;commitment-hash&gt;</code>. Required by <a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a> whenever any transaction in the block has a witness. The commitment-hash is computed in the next sub-step.</li>
+</ol>
+
+<p>Optional additional outputs may carry sidechain commitments (RSK, Namecoin, Elements), sponsor OP_RETURNs, or dust outputs the pool uses for internal accounting. None of these are consensus-required; they are pool-chosen conventions.</p>
+
+<h3 id="witness-commit"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.3.3</span>The Witness Commitment — A Commitment Inside a Commitment</h3>
+
+<p>The witness commitment is what binds SegWit witness data to the block header, whose Merkle root only covers txids (not wtxids). It is computed in two nested steps.</p>
+
+<p><strong>Inner step: the witness Merkle root.</strong> Build a Merkle tree of the block's <em>wtxids</em>, but with one twist — <em>the coinbase's wtxid is replaced with 32 zero bytes</em>. This is because the coinbase's wtxid depends on the commitment that is itself the output of this step, creating a circular dependency. Replacing it with zeros breaks the cycle.</p>
+
+<p>\[ \text{witness\_root} = \text{Merkle}\bigl(\underbrace{00\ldots00}_{32\text{ bytes}},\ \text{wtxid}_1,\ \text{wtxid}_2,\ \ldots,\ \text{wtxid}_n\bigr) \]</p>
+
+<p><strong>Outer step: the commitment hash.</strong> Concatenate the witness root with a 32-byte <strong>coinbase witness nonce</strong> (which lives in the coinbase's single witness stack item, typically all zeros), then double-SHA-256:</p>
+
+<p>\[ \text{commitment} = \text{SHA256d}\bigl(\text{witness\_root}\ \Vert\ \text{coinbase\_witness\_nonce}\bigr) \]</p>
+
+<p>That 32-byte commitment is prefixed with <code>aa21a9ed</code> and dropped into the coinbase's OP_RETURN output. Only now is the coinbase's byte content final — and only now can its <code>txid</code> be computed.</p>
+
+<h2 id="merkle"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.4</span>Step 3 — Compute the Block's Merkle Root</h2>
+
+<p>The 32-byte <code>merkle_root</code> field of the block header is the root of a binary hash tree over all the block's <code>txid</code>s. Leaves are <em>txids</em> (not wtxids); the coinbase is at index 0.</p>
+
+<p>Bitcoin's Merkle tree has one unusual rule: <strong>when a level has an odd number of nodes, the last one is duplicated to pair with itself.</strong> This design choice has a known vulnerability (CVE-2012-2459) that sophisticated validators must account for — two different transaction lists can collide to the same root in specific odd-count cases — but the consensus rules require this exact algorithm.</p>
+
+<p>Each internal node is the double-SHA-256 of its two children concatenated:</p>
+<p>\[ \text{parent} = \text{SHA256d}(\text{left}\ \Vert\ \text{right}) \]</p>
+
+<p>For a block with four transactions \(T_0, T_1, T_2, T_3\):</p>
+<p>\[ \text{merkle\_root} = \text{SHA256d}\bigl(\,\text{SHA256d}(t_0 \Vert t_1)\ \Vert\ \text{SHA256d}(t_2 \Vert t_3)\,\bigr) \]</p>
+<p>where each \(t_i\) is the txid of \(T_i\) in its raw 32-byte internal byte order (<em>not</em> the reversed display form you see on block explorers).</p>
+
+<h2 id="header"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.5</span>Step 4 — Assemble the 80-Byte Block Header</h2>
+
+<p>Every field in the header is little-endian. Total size: exactly 80 bytes.</p>
+
+<table>
+<tr><th>Offset</th><th>Size</th><th>Field</th><th>Meaning</th></tr>
+<tr><td>0</td><td>4 B</td><td><code>version</code></td><td>Block version; <a href="https://bips.magicinternetmath.com/#/section/8" target="_blank" style="color:var(--bitcoin)" title="Study BIP 9 on Magic Internet Math">BIP 9</a> signaling bits</td></tr>
+<tr><td>4</td><td>32 B</td><td><code>prev_block</code></td><td>SHA256d of the previous block's header (internal byte order)</td></tr>
+<tr><td>36</td><td>32 B</td><td><code>merkle_root</code></td><td>Root from §E.4</td></tr>
+<tr><td>68</td><td>4 B</td><td><code>timestamp</code></td><td>Unix epoch seconds; must be &gt; median of previous 11 blocks and ≤ network-adjusted time + 2 h</td></tr>
+<tr><td>72</td><td>4 B</td><td><code>bits</code></td><td>Compact-encoded target (difficulty)</td></tr>
+<tr><td>76</td><td>4 B</td><td><code>nonce</code></td><td>The 32-bit search variable</td></tr>
+</table>
+
+<p>The <strong>target</strong> is recovered from <code>bits</code> as a 256-bit unsigned integer. A block is valid if <code>SHA256d(header) &lt; target</code>, where the 32-byte hash is interpreted as a uint256 in the same byte order as the target (which is the <em>reverse</em> of how hashes appear on explorers — explorers display the byte-reversed form, so "lots of leading zeros" in display = "the uint256 is small").</p>
+
+<h2 id="nonce"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.6</span>Step 5 — The Nonce Search</h2>
+
+<p>With the 80-byte header fully assembled, the ASIC begins iterating the 4-byte <code>nonce</code> field, hashing each variation and comparing to the target. A modern ASIC (e.g., Antminer S21) performs on the order of \(2 \times 10^{14}\) double-SHA-256 operations per second. The whole 32-bit nonce space (\(2^{32} \approx 4.3\) billion) is exhausted in ~21 microseconds at this rate.</p>
+
+<p>When the nonce space is exhausted without finding a valid hash, the pool software <strong>rolls the extranonce</strong> — increments the extranonce bytes in the coinbase scriptSig, which changes the coinbase's txid, which changes the Merkle root, which yields a fresh 80-byte header. The ASIC then re-scans the full 32-bit nonce space. The timestamp field may also be incremented by one second as wall-clock time advances; Bitcoin accepts any timestamp within the network's time window, providing another small amount of grinding entropy.</p>
+
+<h3 id="grinder"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.6.1</span>Interactive: Grind a Toy Nonce</h3>
+
+<p>Below is a real 80-byte Bitcoin block header with all fields fixed except the nonce. Set a <strong>toy difficulty</strong> (number of leading zero bits the resulting hash must have when read in Bitcoin-display order) and click <strong>Grind</strong>. Your browser will iterate the 4-byte nonce, computing double-SHA-256 over the 80-byte header for each value, and stop the moment it finds a hash that meets the target.</p>
+
+<div class="box warning">
+<div class="box-title">Scale Reality Check</div>
+<p>The Bitcoin network currently produces around \(6 \times 10^{20}\) double-SHA-256 hashes per second. Your browser will manage \(10^5\) — about \(10^{-15}\) of the network. At the real ~80-bit target used by mainnet, your laptop would take longer than the age of the universe to find a single valid block. The "toy difficulty" slider below tops out at 22 bits.</p>
+</div>
+
+<div class="box" style="border:1px solid var(--warm-gray,#807669);padding:1em;margin:1em 0">
+  <div class="box-title" style="font-weight:600;margin-bottom:0.6em">Toy Nonce Grinder</div>
+
+  <div style="margin:0.6em 0">
+    <label for="diff-slider">Target: <strong><span id="diff-val">18</span> leading zero bits</strong> &nbsp; (expect ≈ 2<sup><span id="diff-exp">18</span></sup> hashes)</label><br>
+    <input type="range" id="diff-slider" min="12" max="22" value="18" style="width:100%;max-width:400px">
+  </div>
+
+  <div style="display:grid;grid-template-columns:max-content 1fr;gap:0.4em 1em;margin:1em 0;font-family:ui-monospace,Menlo,monospace;font-size:0.82em;line-height:1.35">
+    <span>version:</span>         <code id="hdr-version">20000000</code>
+    <span>prev_block (LE):</span> <code id="hdr-prev" style="word-break:break-all">00000000000000000002a9e8f6c13a9f7b5d8e4c1a2b3d4e5f6789abcdef0123</code>
+    <span>merkle_root (LE):</span><code id="hdr-merkle" style="word-break:break-all">6b3e0d125d0a5e72f5b12c4d9e1a2b3c4f5a8b0d3e9c2a1f8b7d4c5e6a0f9d1b</code>
+    <span>timestamp:</span>       <code id="hdr-time">6626a1f3</code> <small>(= Apr 23, 2024 14:19:31 UTC)</small>
+    <span>bits:</span>            <code id="hdr-bits">17034219</code> <small>(real mainnet target — ignored here; toy target is from slider)</small>
+    <span>nonce:</span>           <code id="hdr-nonce">00000000</code>
+  </div>
+
+  <div style="display:flex;gap:0.5em;margin:0.5em 0">
+    <button id="grind-btn" style="padding:0.4em 1em;font-weight:600">Grind</button>
+    <button id="stop-btn" style="padding:0.4em 1em" disabled>Stop</button>
+    <button id="reset-btn" style="padding:0.4em 1em">Reset</button>
+  </div>
+
+  <div id="grind-output" style="font-family:ui-monospace,Menlo,monospace;font-size:0.82em;min-height:7em;padding:0.6em;background:rgba(0,0,0,0.05);border-radius:4px;white-space:pre-wrap;line-height:1.4">Click Grind to start iterating the 4-byte nonce field.</div>
+</div>
+
+<script>
+(function(){
+  // ——— Compact pure-JS SHA-256 (needed for speed: Web Crypto's Promise overhead
+  //     limits us to ~15 kH/s; this hits ~200 kH/s). ———
+  const K = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  const W = new Uint32Array(64);
+  function sha256(msg){
+    // msg: Uint8Array. Returns Uint8Array(32).
+    const bitlen = msg.length * 8;
+    const padLen = (msg.length + 9 + 63) & ~63;
+    const buf = new Uint8Array(padLen);
+    buf.set(msg);
+    buf[msg.length] = 0x80;
+    // 64-bit big-endian length in last 8 bytes (top 4 always 0 here)
+    buf[padLen-4] = (bitlen>>>24)&0xff;
+    buf[padLen-3] = (bitlen>>>16)&0xff;
+    buf[padLen-2] = (bitlen>>>8)&0xff;
+    buf[padLen-1] = bitlen&0xff;
+
+    let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,
+        h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+
+    for (let b=0;b<padLen;b+=64){
+      for (let i=0;i<16;i++){
+        const o=b+i*4;
+        W[i] = (buf[o]<<24)|(buf[o+1]<<16)|(buf[o+2]<<8)|buf[o+3];
+      }
+      for (let i=16;i<64;i++){
+        const x=W[i-15], y=W[i-2];
+        const s0 = ((x>>>7)|(x<<25)) ^ ((x>>>18)|(x<<14)) ^ (x>>>3);
+        const s1 = ((y>>>17)|(y<<15)) ^ ((y>>>19)|(y<<13)) ^ (y>>>10);
+        W[i] = (W[i-16] + s0 + W[i-7] + s1) | 0;
+      }
+      let a=h0,b1=h1,c=h2,d=h3,e=h4,f=h5,g=h6,hh=h7;
+      for (let i=0;i<64;i++){
+        const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+        const ch = (e&f) ^ (~e&g);
+        const t1 = (hh + S1 + ch + K[i] + W[i]) | 0;
+        const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+        const mj = (a&b1) ^ (a&c) ^ (b1&c);
+        const t2 = (S0 + mj) | 0;
+        hh=g; g=f; f=e; e=(d+t1)|0; d=c; c=b1; b1=a; a=(t1+t2)|0;
+      }
+      h0=(h0+a)|0; h1=(h1+b1)|0; h2=(h2+c)|0; h3=(h3+d)|0;
+      h4=(h4+e)|0; h5=(h5+f)|0; h6=(h6+g)|0; h7=(h7+hh)|0;
+    }
+
+    const out = new Uint8Array(32);
+    const hs = [h0,h1,h2,h3,h4,h5,h6,h7];
+    for (let i=0;i<8;i++){
+      out[i*4]   = (hs[i]>>>24)&0xff;
+      out[i*4+1] = (hs[i]>>>16)&0xff;
+      out[i*4+2] = (hs[i]>>>8)&0xff;
+      out[i*4+3] = hs[i]&0xff;
+    }
+    return out;
+  }
+  function dsha256(msg){ return sha256(sha256(msg)); }
+
+  // ——— Hex helpers ———
+  function hexToBytes(h){
+    const b = new Uint8Array(h.length/2);
+    for (let i=0;i<b.length;i++) b[i] = parseInt(h.substr(i*2,2),16);
+    return b;
+  }
+  function bytesToHex(b){
+    let s=''; for (let i=0;i<b.length;i++) s += b[i].toString(16).padStart(2,'0'); return s;
+  }
+  function hashDisplay(raw){
+    // Bitcoin convention reverses byte order for display
+    let s=''; for (let i=raw.length-1;i>=0;i--) s += raw[i].toString(16).padStart(2,'0'); return s;
+  }
+  function leadingZeroBits(raw){
+    // Count leading zero bits in display (reversed) byte order
+    let c=0;
+    for (let i=raw.length-1;i>=0;i--){
+      const byte = raw[i];
+      if (byte===0){ c+=8; continue; }
+      for (let j=7;j>=0;j--){
+        if ((byte>>j)&1) return c;
+        c++;
+      }
+      return c;
+    }
+    return c;
+  }
+
+  // ——— UI ———
+  const slider   = document.getElementById('diff-slider');
+  const diffVal  = document.getElementById('diff-val');
+  const diffExp  = document.getElementById('diff-exp');
+  const hdrNonce = document.getElementById('hdr-nonce');
+  const btnGrind = document.getElementById('grind-btn');
+  const btnStop  = document.getElementById('stop-btn');
+  const btnReset = document.getElementById('reset-btn');
+  const out      = document.getElementById('grind-output');
+
+  const headerHex = {
+    version: '20000000',
+    prev:    '00000000000000000002a9e8f6c13a9f7b5d8e4c1a2b3d4e5f6789abcdef0123',
+    merkle:  '6b3e0d125d0a5e72f5b12c4d9e1a2b3c4f5a8b0d3e9c2a1f8b7d4c5e6a0f9d1b',
+    time:    '6626a1f3',
+    bits:    '17034219'
+  };
+
+  function updateDiff(){
+    diffVal.textContent = slider.value;
+    diffExp.textContent = slider.value;
+  }
+  slider.addEventListener('input', updateDiff);
+  updateDiff();
+
+  let running = false;
+  let stopRequested = false;
+
+  function reset(){
+    running = false;
+    stopRequested = false;
+    hdrNonce.textContent = '00000000';
+    btnGrind.disabled = false;
+    btnStop.disabled = true;
+    out.textContent = 'Click Grind to start iterating the 4-byte nonce field.';
+  }
+
+  btnReset.addEventListener('click', reset);
+  btnStop.addEventListener('click', () => { stopRequested = true; });
+
+  btnGrind.addEventListener('click', async () => {
+    if (running) return;
+    running = true;
+    stopRequested = false;
+    btnGrind.disabled = true;
+    btnStop.disabled = false;
+
+    const target = +slider.value;
+
+    // Build first 76 bytes of header (everything except nonce)
+    const header = new Uint8Array(80);
+    const prefix = hexToBytes(headerHex.version + headerHex.prev + headerHex.merkle + headerHex.time + headerHex.bits);
+    header.set(prefix, 0);
+
+    let nonce = 0;
+    let bestBits = 0;
+    let bestNonce = 0;
+    let bestHash = null;
+
+    const start = performance.now();
+    let lastReport = start;
+    const CHUNK = 2000; // hashes between UI updates
+
+    while (running){
+      for (let i=0;i<CHUNK;i++){
+        // Write nonce as LE u32 into bytes 76..79
+        header[76] = nonce & 0xff;
+        header[77] = (nonce>>>8) & 0xff;
+        header[78] = (nonce>>>16) & 0xff;
+        header[79] = (nonce>>>24) & 0xff;
+
+        const h = dsha256(header);
+        const bits = leadingZeroBits(h);
+        if (bits > bestBits){
+          bestBits = bits;
+          bestNonce = nonce;
+          bestHash  = h;
+        }
+        if (bits >= target){
+          running = false;
+          const elapsed = (performance.now()-start)/1000;
+          hdrNonce.textContent = bytesToHex(header.slice(76,80));
+          btnGrind.disabled = false;
+          btnStop.disabled = true;
+          out.textContent =
+            `✓ FOUND after ${(nonce+1).toLocaleString()} attempts in ${elapsed.toFixed(2)} s\n` +
+            `  rate       = ${((nonce+1)/elapsed/1000).toFixed(1)} kH/s\n` +
+            `  nonce      = 0x${nonce.toString(16).padStart(8,'0')} (${nonce.toLocaleString()})\n` +
+            `  hash       = ${hashDisplay(h)}\n` +
+            `  zero bits  = ${bits} (target ${target})\n\n` +
+            `final 80-byte block header (little-endian wire order):\n${bytesToHex(header)}`;
+          return;
+        }
+        nonce = (nonce + 1) | 0;
+        if (nonce === 0){
+          // wrapped 2^32 without finding — in real mining, roll extranonce here
+          running = false;
+          out.textContent = `Exhausted 2^32 nonces without finding a match. In real mining, the pool software would now roll the extranonce in the coinbase scriptSig, recompute the Merkle root, and restart.`;
+          btnGrind.disabled = false;
+          btnStop.disabled = true;
+          return;
+        }
+      }
+
+      if (stopRequested){
+        running = false;
+        btnGrind.disabled = false;
+        btnStop.disabled = true;
+        out.textContent += `\n(stopped by user at nonce ${nonce.toLocaleString()})`;
+        return;
+      }
+
+      const now = performance.now();
+      if (now - lastReport > 150){
+        lastReport = now;
+        hdrNonce.textContent = bytesToHex(header.slice(76,80));
+        const elapsed = (now - start)/1000;
+        out.textContent =
+          `grinding... nonce=${nonce.toLocaleString()}   rate=${(nonce/elapsed/1000).toFixed(1)} kH/s\n` +
+          `best so far: ${bestBits} leading zero bits (target ${target})\n` +
+          `best hash  : ${bestHash ? hashDisplay(bestHash) : '—'}`;
+        // yield to the event loop so the UI stays responsive
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+  });
+})();
+</script>
+
+<div class="box insight" style="margin-top:1em">
+<div class="box-title">What the Grinder Proves</div>
+<p>Every hash you just computed is exactly what a Bitcoin ASIC computes — the same SHA-256 compression function, the same 80-byte header layout, the same "is the hash less than the target" check. The only thing the ASIC does differently is scale: hundreds of thousands of specialized chips hashing in parallel, each running on the order of \(10^{11}\) hashes per second. The algorithm is identical.</p>
+</div>
+
+<h2 id="propagate"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.7</span>Step 6 — Propagate the Block</h2>
+
+<p>The instant the ASIC returns a valid nonce, the pool node broadcasts the new block over the Bitcoin p2p network.</p>
+
+<ol>
+<li><strong>Inventory announcement.</strong> The node sends an <code>inv</code> message to every connected peer, containing the block's 32-byte hash (<code>MSG_BLOCK</code> type = 2).</li>
+<li><strong>Data request.</strong> A peer that does not already have this block responds with <code>getdata</code> requesting the full block.</li>
+<li><strong>Block delivery.</strong> The winning node replies with a <code>block</code> message containing the full serialized block: 80-byte header, compact-size transaction count, then each transaction's raw bytes (coinbase first). For modern nodes, <strong>compact blocks</strong> (<a href="https://bips.magicinternetmath.com/#/section/67" target="_blank" style="color:var(--bitcoin)" title="Study BIP 152 on Magic Internet Math">BIP 152</a>) are used instead: a <code>cmpctblock</code> message with short transaction IDs lets the peer reconstruct the block from its mempool in a single round-trip.</li>
+</ol>
+
+<p>Each peer that receives the block validates it and then announces it to its own peers. Block propagation to most of the network takes 1–3 seconds typically; the "FIBRE" and similar relay networks push the tail of propagation below 500 ms to reduce orphan risk for miners.</p>
+
+<h2 id="validate"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.8</span>Step 7 — Every Node Validates</h2>
+
+<p>Receiving a block is only the start. Every full node independently re-verifies it against the consensus rules before accepting. Validation checks include, in rough order:</p>
+
+<ul>
+<li><strong>Proof-of-work.</strong> <code>SHA256d(header) &lt; target</code>, where the target is decoded from the <code>bits</code> field. If this fails, the block is discarded immediately — no other check matters.</li>
+<li><strong>Header context.</strong> <code>prev_block</code> matches an existing block; <code>timestamp</code> is greater than the median of the previous 11 block timestamps and within the network-adjusted time window.</li>
+<li><strong>Merkle root.</strong> Recompute the txid Merkle root from the supplied transactions; it must match the header's field exactly.</li>
+<li><strong>Transaction validity.</strong> For each transaction: inputs exist in the UTXO set (for non-coinbase); scripts execute to true; signatures verify; no double-spends within this block; weight limits respected.</li>
+<li><strong>Coinbase structure.</strong> Single null input; scriptSig begins with the correct <a href="https://bips.magicinternetmath.com/#/section/10" target="_blank" style="color:var(--bitcoin)" title="Study BIP 34 on Magic Internet Math">BIP 34</a> block height; outputs do not exceed subsidy + sum(fees); the witness commitment OP_RETURN matches the recomputed witness Merkle root + coinbase witness nonce.</li>
+<li><strong>Coinbase maturity.</strong> No transaction in the block spends a coinbase output from fewer than 100 blocks ago.</li>
+</ul>
+
+<p>If any check fails, the node rejects the block and may ban the peer that sent it. If all checks pass, the block is written to disk and the UTXO set is updated: every input is removed, every output is added.</p>
+
+<h2 id="finality"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.9</span>Step 8 — Confirmation and Finality</h2>
+
+<p>Once the block is accepted as the new tip of the most-work chain, miners building the next block use it as their <code>prev_block</code>. Each subsequent block that extends this one counts as one more <strong>confirmation</strong>.</p>
+
+<p>The probability that a block is reorganized out of the chain falls roughly as \(p^n\) where \(p\) is the reorg probability of any single block (in practice \(\ll 0.01\) for the honest majority assumption) and \(n\) is confirmation depth. Common conventions:</p>
+
+<table>
+<tr><th>Confirmations</th><th>Use case</th></tr>
+<tr><td>1</td><td>Small payments, acknowledgment</td></tr>
+<tr><td>3</td><td>Typical exchange deposit threshold for small amounts</td></tr>
+<tr><td>6</td><td>Historical "Nakamoto standard" for large payments</td></tr>
+<tr><td>100</td><td><strong>Coinbase maturity gate</strong> — consensus-enforced, not policy</td></tr>
+</table>
+
+<p>The 100-block maturity rule is special because it is a hard consensus rule, not a social convention. Even if the miner controls the address that received the coinbase, no transaction spending that output will be accepted into any valid block until 100 confirmations have passed. This protects the chain from reorganizations invalidating downstream spends of a reward that turned out to be orphaned.</p>
+
+<h2 id="summary"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.10</span>What We Learned</h2>
+
+<ul>
+<li>Mining a block is an <strong>eight-stage pipeline</strong>; the ASIC performs only stage 5 (nonce search).</li>
+<li>The coinbase transaction is <strong>fully constructed before</strong> the nonce search starts — the ASIC iterates only the 4-byte header nonce, not the coinbase.</li>
+<li>The witness commitment is a hash-of-hashes computed from the non-coinbase wtxids (with the coinbase's wtxid replaced by zeros) and a 32-byte coinbase witness nonce, then embedded in the coinbase's OP_RETURN.</li>
+<li>The 80-byte header holds version, prev_block, merkle_root, timestamp, bits, and nonce — all little-endian.</li>
+<li>When the 32-bit nonce space is exhausted, the miner <strong>rolls the extranonce</strong> in the coinbase scriptSig, which changes the coinbase's txid, the Merkle root, and therefore the header — giving a fresh \(2^{32}\) nonces to try.</li>
+<li>A found block propagates via <code>inv</code>/<code>getdata</code>/<code>block</code> (or compact blocks) and is re-validated independently by every full node.</li>
+<li>Coinbase outputs enter the UTXO set immediately but are <strong>unspendable until +100 confirmations</strong>, enforced at the consensus layer.</li>
+</ul>
+
+ <div class="chapter-nav">
+ <a href="appD.html">← Previous</a>
+ <a href="appF.html">Next →</a>
+ </div>
+</div>
+<footer style="text-align:center;padding:2rem;color:var(--warm-gray);font-size:0.8rem;">
+ <em>Every Byte Tells a Story</em> · Imagined by Brian Hirschfield · Magic Internet Math Academy · 2026
+</footer>
+</body>
+</html>

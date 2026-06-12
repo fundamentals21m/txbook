@@ -1,0 +1,66 @@
+{
+  "unit": "ch01",
+  "title": "Ch. 1: The Raw Transaction",
+  "kind": "chapter",
+  "html_file": "ch01.html",
+  "latex_chapter": 1,
+  "latex_line_range": [
+    467,
+    1233
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": "2026-04-17T20:48:54Z",
+  "audit_completed": "2026-04-17T20:54:41Z",
+  "auditor_agent": "agent-1",
+  "issues": [
+    {
+      "id": "ch01-001",
+      "location": "ch01.html L383 (\u00a71.11 Computing the Transaction ID)",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "high",
+      "format": "html",
+      "status": "fixed",
+      "description": "The reversed txid (the permanent identifier of the first person-to-person Bitcoin transaction) is truncated in HTML to only the first half of its 64 hex characters. LaTeX correctly splits the 64-char txid across two table rows; HTML dropped the continuation row.",
+      "evidence": "HTML L383: \"Reversed (txid) | <code>f4184fc596403b9d638783cf57adfe</code>\" \u2014 only 30 hex chars, missing the continuation.",
+      "expected": "Full 64-char txid f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16. LaTeX L1013-1014 shows both halves: \"f4184fc596403b9d638783cf57adfe\" + \"4c75c605f6356fbc91338530e9831e9e16\".",
+      "created": "2026-04-17T20:54:41Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "Added missing txid continuation row (32 more hex chars: 4c75c605f6356fbc91338530e9831e9e16) after line 383.",
+      "fix_files": [
+        "ch01.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Long hex strings that wrap to multiple lines must include every byte. Truncation in row continuations is invisible in HTML but obvious when reconciling to the txid. Verify full byte counts when porting hex-heavy content.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch01-002",
+      "location": "ch01.html \u00a71.10 The Complete Map / LaTeX L907-985",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "LaTeX has a 79-line TikZ diagram The Complete Map showing all 15 transaction fields (version, input count, txid, vout, scriptsig length, scriptsig, sequence, output count, val0, scriptpubkey, val1, scriptpubkey, locktime) as labelled hex blocks with brace annotations grouping them (Input, Output 0, Output 1). HTML has no equivalent visual \u2014 the HTML relies on the specimen-hex widget but does not show the structural field-by-field map.",
+      "evidence": "LaTeX TikZ: 15 nodes (ver, ic, txid, vout, ssl, ss, seq, oc, val0, spkl0, spk0, val1, spkl1, spk1, lock) with brace groupings; HTML \u00a71.10 has no <div style=display:flex> diagram.",
+      "expected": "Port the LaTeX Complete Map structure to HTML as a flex/grid diagram with the same 15 hex-labelled boxes and the same grouping annotations.",
+      "created": "2026-04-18T12:17:35Z",
+      "updated": "2026-04-18T12:26:29Z",
+      "fix": "[Re-triaged \u2014 not a real divergence] HTML \u00a71.10 at lines 327-368 already has a Complete Transaction Map with all 15 fields, grouped by INPUT 0 / OUTPUT 0 / OUTPUT 1 using left-color-strip borders. LaTeX renders it as a TikZ with brace groupings; HTML renders it as a styled code block. Same content, same fields, different visual style. Acceptable style difference.",
+      "fix_files": [],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 2,
+    "verified": 0
+  }
+}

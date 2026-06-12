@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <body>
 <header class="site-header">
  <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
- <nav><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning" class="active">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning" class="active">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
 </header>
 <div class="content-wrap">
  <span class="chapter-label">Part VI · Protocol Layer</span>
@@ -54,6 +54,22 @@ document.addEventListener('DOMContentLoaded', function() {
 <p class="lettrine">Every transaction type we have studied—P2PKH, P2WSH, multisig, timelocks, RBF, CPFP—converges in the Lightning Network. Lightning is not a separate blockchain or token; it is a <strong>protocol for constructing Bitcoin transactions</strong> that parties hold but do not broadcast, updating them off-chain until a final settlement is written to the blockchain.</p>
 <p>This chapter examines the on-chain transaction anatomy of Lightning: the funding transaction that opens a channel, the commitment transactions that track balances, the HTLC outputs that route payments, and the closing transactions that settle on-chain. All formats follow BOLT 3<sup class="footnote-ref"><a href="https://github.com/lightning/bolts/blob/master/03-transactions.md" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="BOLT 3, &quot;Bitcoin Transaction and Script Formats,&quot; https://github.com/lightning/bolts/blob/master/03-transactions.md.">†</a></sup>, the Lightning specification for on-chain transactions.</p>
 <h2 id="the-funding-transaction"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.1</span>The Funding Transaction</h2>
+
+<div class="box parsebox">
+<div class="box-title">Specimen — Alice and Bob's 1-BTC Channel</div>
+<p>Every numerical example in this chapter refers back to a single channel between Alice and Bob. Establishing it once means each later example reconciles to concrete sat amounts.</p>
+<table>
+<tr><th>Field</th><th>Value</th></tr>
+<tr><td>Channel capacity</td><td><strong>1 BTC = 100,000,000 sats</strong></td></tr>
+<tr><td>Funding type</td><td>Dual-funded — Alice contributes 60M sats, Bob contributes 40M sats</td></tr>
+<tr><td>Funding output</td><td>2-of-2 P2WSH at the lex-ordered (pubkey<sub>A</sub>, pubkey<sub>B</sub>)</td></tr>
+<tr><td>Initial balance</td><td>Alice <strong>60,000,000 sats</strong> · Bob <strong>40,000,000 sats</strong></td></tr>
+<tr><td><code>to_self_delay</code></td><td>144 blocks (≈ 1 day)</td></tr>
+<tr><td>Anchor outputs</td><td>option_anchors enabled — 330 sats each, one per party</td></tr>
+</table>
+<p style="margin-top:0.7em;font-size:0.92em">Throughout this chapter, "state #N" refers to the N-th commitment transaction. Both parties hold their own version of state #N as described in §18.2.1. We track <em>Alice's view</em> of the balance unless stated otherwise.</p>
+</div>
+
 <p>A Lightning channel begins with a <strong>funding transaction</strong>: an on-chain transaction that locks bitcoin into a 2-of-2 P2WSH multisig output.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.1.1</span>The Funding Output Script</h3>
 <p>The funding output is a P2WSH whose witness script is:</p>
@@ -63,26 +79,317 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 <p>where <code>pubkey1</code> is the lexicographically <em>lesser</em> of the two funding public keys (compressed, 33 bytes each) and <code>pubkey2</code> is the greater. The canonical ordering ensures both parties derive the same script and the same P2WSH address.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.1.2</span>Channel Lifecycle</h3>
-<p>Once the funding transaction confirms on-chain:</p>
-<ol>
-<li>The channel is <strong>open</strong>: both parties can send and receive payments through it.</li>
-<li>Payments are made by exchanging <strong>commitment transactions</strong>—pre-signed transactions that spend the funding output—without broadcasting them.</li>
-<li>When the parties are done, they <strong>close</strong> the channel by broadcasting a final transaction.</li>
-</ol>
-<p>The funding output is never spent during normal operation. It sits on-chain, holding the channel's capacity, while the commitment transactions (held off-chain) track the current balance.</p>
+<p>Once the funding transaction confirms on-chain, the channel passes through three phases — only the first and last touch the blockchain:</p>
+
+<div style="display:flex;gap:0.8rem;justify-content:center;align-items:stretch;margin:1.2em 0;flex-wrap:wrap;font-size:0.9em">
+  <div style="flex:1;min-width:180px;background:rgba(0,150,70,0.08);border:2px solid var(--output-green,#009646);border-radius:6px;padding:0.8em;text-align:center">
+    <div style="font-weight:700;color:var(--output-green,#009646);margin-bottom:0.3em">1. Open</div>
+    <div style="font-size:0.85em">Funding tx confirms<br><strong>on-chain (1 tx)</strong><br><em>2-of-2 P2WSH locked</em></div>
+  </div>
+  <div style="display:flex;align-items:center;font-size:1.5em;color:var(--warm-gray,#807669)">→</div>
+  <div style="flex:1;min-width:180px;background:rgba(41,98,255,0.08);border:2px solid var(--midnight,#191970);border-radius:6px;padding:0.8em;text-align:center">
+    <div style="font-weight:700;color:var(--midnight,#191970);margin-bottom:0.3em">2. Update</div>
+    <div style="font-size:0.85em">Each payment exchanges<br>new commitments<br><strong>off-chain (0 txs broadcast)</strong><br><em>0 → N states</em></div>
+  </div>
+  <div style="display:flex;align-items:center;font-size:1.5em;color:var(--warm-gray,#807669)">→</div>
+  <div style="flex:1;min-width:180px;background:rgba(247,147,26,0.08);border:2px solid var(--bitcoin,#f7931a);border-radius:6px;padding:0.8em;text-align:center">
+    <div style="font-weight:700;color:var(--bitcoin,#f7931a);margin-bottom:0.3em">3. Close</div>
+    <div style="font-size:0.85em">Final settlement<br><strong>on-chain (1–N txs)</strong></div>
+    <div style="display:flex;flex-direction:column;gap:0.25em;margin-top:0.5em;font-size:0.78em;text-align:left">
+      <div style="background:rgba(0,150,70,0.12);padding:0.2em 0.4em;border-radius:3px"><strong>Coop</strong> — both sign 1 settlement tx</div>
+      <div style="background:rgba(247,147,26,0.12);padding:0.2em 0.4em;border-radius:3px"><strong>Force</strong> — broadcast latest commit + CSV</div>
+      <div style="background:rgba(220,50,50,0.12);padding:0.2em 0.4em;border-radius:3px"><strong>Penalty</strong> — counterparty broadcast revoked state; sweep all</div>
+    </div>
+  </div>
+</div>
+
+<p>The funding output is never spent during normal operation. It sits on-chain, holding the channel's capacity, while the commitment transactions (held off-chain) track the current balance. Hundreds or thousands of payments can flow through a channel before either party touches the blockchain again.</p>
 <div class="box insight">
 <div class="box-title">Why 2-of-2 Multisig?</div>
 <p>A 2-of-2 multisig ensures that <strong>neither party can spend the funds unilaterally</strong> during normal operation. Both signatures are required to create any valid transaction spending the funding output. This mutual control is what makes the off-chain update mechanism safe: neither party can steal by broadcasting a transaction the other hasn't co-signed.</p>
 </div>
 <h2 id="commitment-transactions"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.2</span>Commitment Transactions</h2>
 <p>The core innovation of Lightning is the <strong>commitment transaction</strong>: a pre-signed Bitcoin transaction that both parties hold but do not broadcast. Each commitment transaction spends the funding output and distributes the channel's balance according to the current state.</p>
+<div class="box insight">
+<div class="box-title">A Quick Reminder: CSV</div>
+<p>The next several sections lean heavily on <strong>CSV</strong> — short for <code>OP_CHECKSEQUENCEVERIFY</code> (opcode <code>0xb2</code>, <a href="https://bips.magicinternetmath.com/#/section/14" target="_blank" style="color:var(--bitcoin)" title="Study BIP 112 on Magic Internet Math">BIP 112</a>, activated July 2016). It is the script-level <strong>relative timelock</strong> opcode: a script that contains <code>&lt;N&gt; OP_CHECKSEQUENCEVERIFY OP_DROP</code> can only be unlocked once the spending input's <code>nSequence</code> field encodes a delay of at least <code>N</code> blocks (or <code>N × 512</code> seconds, in time-mode) since the input was confirmed. Where <code>OP_CHECKLOCKTIMEVERIFY</code> (CLTV, BIP 65) enforces an <em>absolute</em> deadline ("after block 900,000"), CSV enforces a <em>relative</em> one ("at least 144 blocks after this output entered the chain"). The full treatment is in <a href="ch16.html#op-checksequenceverify-bip-112">§16.4</a>; for Lightning purposes it is enough to know that a "CSV delay of 144 blocks" on an output means the output cannot be spent for ~24 hours after the transaction containing it confirms — exactly the window Lightning needs to detect and punish a revoked commitment.</p>
+</div>
+<div class="box insight">
+<div class="box-title">And: What Is an "Anchor Output"?</div>
+<p>The commitment-transaction tables below also reference <strong>anchor outputs</strong>. The full definition lives in <a href="#anchor-outputs-and-fee-management">§18.6</a>; for now, the short version: an anchor is a tiny <strong>330-satoshi output</strong> (one per party) added to every commitment transaction under the <code>option_anchors</code> channel feature, which has been the default in mainline Lightning implementations since 2021. Each anchor is locked to its owner's funding key with a script that lets the owner spend it <em>immediately</em>, but lets <em>anyone</em> spend it after a 16-block CSV delay.</p>
+<p>Why it exists: a commitment transaction is signed long before it might be broadcast, so its fee is estimated against fee-market conditions that may have changed by the time the channel actually closes. Anchors give either party a tiny attachable UTXO they can use to pay <strong>CPFP</strong> (Child-Pays-for-Parent — covered in <a href="ch17.html">Chapter 17</a>) and bump the fee at broadcast time, regardless of whether they hold the channel's main balance. The 16-block timeout means abandoned anchors don't pollute the UTXO set forever — anyone can sweep them up after that window. So when the next sections say "anchor (Alice) — 330 sats — Alice now, anyone after 16 blocks," that's the structure being described: a fee-bump escape hatch hard-coded into the commitment.</p>
+</div>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.2.1</span>Asymmetric Commitments</h3>
-<p>A critical design choice: each party holds a <strong>different</strong> commitment transaction for the same state. Alice's version and Bob's version distribute the same balances, but they differ in two important ways:</p>
-<ol>
-<li><strong>Alice's commitment</strong> gives Alice her funds with a <strong>CSV delay</strong> (the <code>to_local</code> output) and gives Bob his funds <strong>immediately</strong> (the <code>to_remote</code> output).</li>
-<li><strong>Bob's commitment</strong> does the reverse: Bob's funds are delayed, Alice's are immediate.</li>
+
+<p><strong>The problem.</strong> A Lightning channel must support <strong>unilateral exit</strong> — either party should be able to settle on chain at any time, even if the other has gone offline or become hostile. The funding output is a 2-of-2 multisig, so no party can spend it alone with a fresh signature; the only way out is to broadcast a transaction that has <em>already been signed by both parties</em>. Lightning therefore has both parties <strong>pre-sign settlement transactions in advance</strong> — one per channel state — and hold them privately until they're needed.</p>
+
+<p>This raises an immediate problem: every new payment creates a new state, but the OLD signed settlements never disappear. Alice could simply broadcast a stale commitment from a moment when she held a more favorable balance. What stops her?</p>
+
+<p><strong>The answer: an asymmetric design with a built-in kill-switch.</strong> Three ingredients work together to make stale-state broadcasts an objectively losing bet:</p>
+
+<ol style="margin:0.6em 0 0.6em 1.6em">
+<li><strong>Each party holds a <em>different</em> version of the commitment for the same state.</strong> When the channel is at state #N, Alice holds <code>commitment_A<sup>(N)</sup></code>; Bob holds <code>commitment_B<sup>(N)</sup></code>. Same balances, different shape.</li>
+<li><strong>The party who <em>broadcasts</em> their commitment puts their own funds in jail.</strong> The version Alice holds locks Alice's payout under a 144-block CSV delay; Bob's payout is immediately spendable. Bob's version mirrors this. The CSV always lands on the broadcaster's own funds.</li>
+<li><strong>Every state transition exchanges a "revocation secret" for the previous state.</strong> When state #6 is negotiated, Alice gives Bob her revocation secret for state #5, and Bob gives Alice his. From that moment on, anyone who broadcasts a state for which the counterparty holds the revocation secret can be punished within the 144-block CSV window: the counterparty derives a revocation key from the secret and uses it to sweep both their own <code>to_remote</code> AND the broadcaster's CSV-locked <code>to_local</code> in a single penalty transaction. Total balance, not just the cheating delta.</li>
 </ol>
-<p>The delay on the broadcaster's own funds creates a window for the counterparty to detect and punish a <strong>revoked commitment</strong> (an old state).</p>
+
+<div class="box insight">
+<div class="box-title">How Each Party Ends Up With the Other's Pre-Signed Commitment</div>
+<p>The trick that makes this work in practice: <strong>Alice signs <em>Bob's</em> version of the commitment</strong> and sends the signature to Bob; <strong>Bob signs <em>Alice's</em> version</strong> and sends the signature back. Now Alice holds a commitment that Bob has already signed — structured to put Alice's funds in CSV jail; Bob holds the mirror. Either party can broadcast unilaterally because the counterparty's signature is already in hand, but the only thing each can broadcast is a transaction the <em>other</em> party deliberately shaped to penalize broadcasting a stale version.</p>
+<p>Neither party ever sees the other's revocation private key in advance — only the secret used to derive it, and only for already-revoked states. This means Alice can sweep Bob's <code>to_local</code> ONLY if Bob has actually broadcast a state for which she received the secret, never preemptively.</p>
+</div>
+
+<p>The diagram below shows both versions of state #1 for the specimen channel — same 60M/40M split, but with the CSV encumbrance on opposite outputs.</p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.2em 0">
+  <div style="border:2px solid var(--midnight,#191970);border-radius:6px;padding:0.8em;background:rgba(41,98,255,0.04)">
+    <div style="font-weight:700;text-align:center;color:var(--midnight,#191970);margin-bottom:0.6em">Alice's Commitment (state #1, what <em>she</em> holds)</div>
+    <table style="font-size:0.85em;width:100%">
+      <tr><th>Output</th><th>Amount</th><th>Spending condition</th></tr>
+      <tr><td><code>to_local</code> (Alice)</td><td>60M sats</td><td><strong style="color:var(--input-red,#dc3232)">CSV 144 blocks</strong> OR revocation</td></tr>
+      <tr><td><code>to_remote</code> (Bob)</td><td>40M sats</td><td><strong style="color:var(--output-green,#009646)">immediate</strong> (1-block CSV with anchors)</td></tr>
+      <tr><td>anchor (Alice)</td><td>330 sats</td><td>Alice now, anyone after 16 blocks</td></tr>
+      <tr><td>anchor (Bob)</td><td>330 sats</td><td>Bob now, anyone after 16 blocks</td></tr>
+    </table>
+    <p style="font-size:0.8em;margin-top:0.5em;color:var(--warm-gray,#807669)">If <strong>Alice</strong> broadcasts this, Alice waits 144 blocks before her funds clear. Bob can sweep his 40M immediately.</p>
+  </div>
+  <div style="border:2px solid var(--midnight,#191970);border-radius:6px;padding:0.8em;background:rgba(247,147,26,0.04)">
+    <div style="font-weight:700;text-align:center;color:var(--midnight,#191970);margin-bottom:0.6em">Bob's Commitment (state #1, what <em>he</em> holds)</div>
+    <table style="font-size:0.85em;width:100%">
+      <tr><th>Output</th><th>Amount</th><th>Spending condition</th></tr>
+      <tr><td><code>to_local</code> (Bob)</td><td>40M sats</td><td><strong style="color:var(--input-red,#dc3232)">CSV 144 blocks</strong> OR revocation</td></tr>
+      <tr><td><code>to_remote</code> (Alice)</td><td>60M sats</td><td><strong style="color:var(--output-green,#009646)">immediate</strong> (1-block CSV with anchors)</td></tr>
+      <tr><td>anchor (Alice)</td><td>330 sats</td><td>Alice now, anyone after 16 blocks</td></tr>
+      <tr><td>anchor (Bob)</td><td>330 sats</td><td>Bob now, anyone after 16 blocks</td></tr>
+    </table>
+    <p style="font-size:0.8em;margin-top:0.5em;color:var(--warm-gray,#807669)">If <strong>Bob</strong> broadcasts this, Bob waits 144 blocks before his funds clear. Alice can sweep her 60M immediately.</p>
+  </div>
+</div>
+
+<p>Both transactions distribute the same 60M / 40M balance, but the CSV delay always lands on the <em>broadcaster's</em> own funds. Three consequences fall out of this single architectural choice:</p>
+
+<ol style="margin:0.6em 0 0.8em 1.6em">
+<li><strong>Force-closing the current state is just a UX tax, not a security risk.</strong> If you broadcast the latest state, you wait 144 blocks (~24 hours) to access your own funds. Inconvenient, but safe — no one holds the revocation secret for a state that hasn't yet been replaced. This is the small price of being able to exit a channel without your counterparty's cooperation.</li>
+<li><strong>Broadcasting an OLD state is a strict net-loss bet.</strong> If you publish a stale commitment, the other party uses the revocation secret to construct a single penalty transaction that sweeps the entire 100M-sat channel balance — both their <code>to_remote</code> and your CSV-locked <code>to_local</code>. You don't merely forfeit the cheating profit; you forfeit everything you legitimately held, plus everything they legitimately held, in one unified swing of the hammer.</li>
+<li><strong>The penalty is <em>total</em>, not proportional, and that's the point.</strong> A proportional penalty (only losing the cheating delta) would still permit rational cheating whenever detection probability fell below some threshold — high-stakes cheats with low expected detection would clear positive expected value. A total penalty makes cheating a losing bet for any non-zero detection probability. This is the property that allows hundreds of off-chain state updates to safely accumulate between on-chain transactions: the strategy "broadcast whichever historical state is most favorable to me" has negative expected value at every moment.</li>
+</ol>
+
+<p>The interactive widget below lets you move through six states of the specimen channel and see — visually — what happens when either party broadcasts each one, current or revoked.</p>
+
+<div class="box" style="border:1px solid var(--warm-gray,#807669);padding:1em;margin:1em 0">
+  <div class="box-title" style="font-weight:600;margin-bottom:0.6em">Interactive: Asymmetric Commitments Across Six States</div>
+  <p>The static table above shows state #1. But Lightning channels evolve: every payment creates a new state, with <em>both</em> parties holding new commitment transactions. Click a state below to see what each party's commitment looks like at that moment, then click <strong>If Alice broadcasts</strong> / <strong>If Bob broadcasts</strong> to trace what happens on chain. The non-current states are <strong>revoked</strong> — broadcasting them is an attempt to cheat, and the widget shows what the other party can do about it.</p>
+
+  <div style="display:flex;flex-wrap:wrap;gap:0.45em;margin:1em 0 0.6em 0;align-items:center">
+    <span style="font-size:0.85em;color:var(--warm-gray,#807669);margin-right:0.4em">state:</span>
+    <button data-asym-state="0" class="asym-state-btn" style="padding:0.35em 0.8em">#1<br><small>open</small></button>
+    <button data-asym-state="1" class="asym-state-btn" style="padding:0.35em 0.8em">#2</button>
+    <button data-asym-state="2" class="asym-state-btn" style="padding:0.35em 0.8em">#5</button>
+    <button data-asym-state="3" class="asym-state-btn" style="padding:0.35em 0.8em">#10</button>
+    <button data-asym-state="4" class="asym-state-btn" style="padding:0.35em 0.8em">#15</button>
+    <button data-asym-state="5" class="asym-state-btn" style="padding:0.35em 0.8em">#20<br><small>current</small></button>
+  </div>
+
+  <div id="asym-status" style="font-size:0.88em;line-height:1.5;margin:0.4em 0 0.7em 0;padding:0.55em 0.8em;border-radius:5px"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8em;margin-top:0.6em">
+    <!-- Alice's commitment card -->
+    <div id="asym-alice-card" style="border:2px solid #2962ff;border-radius:7px;padding:0.85em;background:rgba(41,98,255,0.05)">
+      <div style="font-weight:700;font-size:0.94em;margin-bottom:0.5em;color:#2962ff;display:flex;justify-content:space-between;align-items:baseline">
+        <span>Alice's commitment</span>
+        <span style="font-size:0.78em;color:var(--warm-gray,#807669);font-weight:400">what Alice holds for state <strong id="asym-alice-state">#1</strong></span>
+      </div>
+      <div id="asym-alice-bar" style="height:34px;display:flex;border-radius:4px;overflow:hidden;border:1px solid rgba(0,0,0,0.15);margin-bottom:0.45em"></div>
+      <div id="asym-alice-rows" style="font-family:ui-monospace,Menlo,monospace;font-size:0.78em;line-height:1.55"></div>
+      <button data-asym-broadcast="alice" style="margin-top:0.6em;padding:0.4em 0.8em;font-size:0.85em">If Alice broadcasts this →</button>
+    </div>
+    <!-- Bob's commitment card -->
+    <div id="asym-bob-card" style="border:2px solid #f7931a;border-radius:7px;padding:0.85em;background:rgba(247,147,26,0.05)">
+      <div style="font-weight:700;font-size:0.94em;margin-bottom:0.5em;color:#f7931a;display:flex;justify-content:space-between;align-items:baseline">
+        <span>Bob's commitment</span>
+        <span style="font-size:0.78em;color:var(--warm-gray,#807669);font-weight:400">what Bob holds for state <strong id="asym-bob-state">#1</strong></span>
+      </div>
+      <div id="asym-bob-bar" style="height:34px;display:flex;border-radius:4px;overflow:hidden;border:1px solid rgba(0,0,0,0.15);margin-bottom:0.45em"></div>
+      <div id="asym-bob-rows" style="font-family:ui-monospace,Menlo,monospace;font-size:0.78em;line-height:1.55"></div>
+      <button data-asym-broadcast="bob" style="margin-top:0.6em;padding:0.4em 0.8em;font-size:0.85em">If Bob broadcasts this →</button>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:center;align-items:center;gap:1em;margin:0.8em 0 0.4em 0;font-size:0.78em;color:var(--warm-gray,#807669);flex-wrap:wrap">
+    <span><span style="display:inline-block;width:14px;height:10px;background:#dc7700;vertical-align:middle;border-radius:2px"></span> <code>to_local</code> · CSV 144 + revocation</span>
+    <span><span style="display:inline-block;width:14px;height:10px;background:#2a8000;vertical-align:middle;border-radius:2px"></span> <code>to_remote</code> · immediate (1-block CSV)</span>
+    <span><span style="display:inline-block;width:14px;height:10px;background:#888;vertical-align:middle;border-radius:2px"></span> anchors · 330 sats × 2</span>
+  </div>
+
+  <div id="asym-outcome" style="margin-top:0.7em;padding:0.8em 1em;background:rgba(0,0,0,0.05);border-radius:5px;font-size:0.88em;line-height:1.55;min-height:5em"></div>
+
+  <style>
+    .asym-state-btn { font-size:0.82em;cursor:pointer;border:1px solid var(--warm-gray,#807669);background:transparent;border-radius:4px;line-height:1.15 }
+    .asym-state-btn small { font-size:0.7em;color:var(--warm-gray,#807669);font-weight:400 }
+    .asym-state-btn.active { background:var(--bitcoin,#f7931a);color:#fff;border-color:var(--bitcoin,#f7931a);font-weight:700 }
+    .asym-state-btn.active small { color:#fff }
+    .asym-row { display:grid;grid-template-columns:max-content 1fr max-content;gap:0.6em;align-items:baseline;padding:0.18em 0 }
+    .asym-row .lab { font-weight:600 }
+    .asym-row .val { color:var(--warm-gray,#807669);font-size:0.95em }
+    .asym-row .amt { font-weight:600;text-align:right }
+  </style>
+</div>
+
+<script>
+(function(){
+  // Six channel states. Each entry: [stateNumber, alice_balance, bob_balance, note]
+  const STATES = [
+    { id: 1,  alice: 60_000_000, bob: 40_000_000, note: 'Channel open. Alice contributed 60M, Bob 40M to the dual-funding.' },
+    { id: 2,  alice: 50_000_000, bob: 50_000_000, note: 'Alice paid Bob 10M.' },
+    { id: 5,  alice: 30_000_000, bob: 70_000_000, note: 'Bob has been ahead. This is the state Bob will try to broadcast in §18.3.1.' },
+    { id: 10, alice: 50_000_000, bob: 50_000_000, note: 'Pendulum has swung back to even.' },
+    { id: 15, alice: 60_000_000, bob: 40_000_000, note: 'Alice is now slightly ahead.' },
+    { id: 20, alice: 80_000_000, bob: 20_000_000, note: 'CURRENT honest state. Alice is ahead 80/20.' }
+  ];
+  const CURRENT_IDX = STATES.length - 1;
+  const ANCHOR = 330;
+  const TOTAL = 100_000_000;
+  const CSV = 144;
+
+  const $ = (id) => document.getElementById(id);
+  const elStatus  = $('asym-status');
+  const elAliceBar = $('asym-alice-bar');
+  const elBobBar   = $('asym-bob-bar');
+  const elAliceRows= $('asym-alice-rows');
+  const elBobRows  = $('asym-bob-rows');
+  const elAliceState = $('asym-alice-state');
+  const elBobState   = $('asym-bob-state');
+  const elOutcome  = $('asym-outcome');
+
+  let curIdx = CURRENT_IDX;
+
+  function fmt(n){ return n.toLocaleString(); }
+
+  function renderBar(el, segments){
+    // segments: array of {pct, color, label}
+    el.innerHTML = segments.map(s =>
+      `<div title="${s.label}" style="width:${s.pct}%;background:${s.color};display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.7em;font-weight:600;text-shadow:0 1px 1px rgba(0,0,0,0.3);overflow:hidden;white-space:nowrap;padding:0 0.3em">${s.pct >= 8 ? s.short : ''}</div>`
+    ).join('');
+  }
+
+  function renderRows(el, alice_amt, bob_amt, isAliceCommit){
+    // For Alice's commitment: to_local = Alice's funds (CSV), to_remote = Bob's funds (immediate)
+    // For Bob's commitment: to_local = Bob's funds (CSV), to_remote = Alice's funds (immediate)
+    const local_amt  = isAliceCommit ? alice_amt : bob_amt;
+    const remote_amt = isAliceCommit ? bob_amt   : alice_amt;
+    const local_who  = isAliceCommit ? 'Alice' : 'Bob';
+    const remote_who = isAliceCommit ? 'Bob'   : 'Alice';
+    el.innerHTML = `
+      <div class="asym-row"><span class="lab" style="color:#dc7700">to_local</span><span class="val">→ ${local_who} (CSV 144 OR revocation)</span><span class="amt">${fmt(local_amt)}</span></div>
+      <div class="asym-row"><span class="lab" style="color:#2a8000">to_remote</span><span class="val">→ ${remote_who} (1-block CSV)</span><span class="amt">${fmt(remote_amt)}</span></div>
+      <div class="asym-row"><span class="lab" style="color:#888">anchor</span><span class="val">→ Alice (16-block sweep)</span><span class="amt">${ANCHOR}</span></div>
+      <div class="asym-row"><span class="lab" style="color:#888">anchor</span><span class="val">→ Bob (16-block sweep)</span><span class="amt">${ANCHOR}</span></div>
+    `;
+  }
+
+  function renderStateButtons(){
+    document.querySelectorAll('.asym-state-btn').forEach((b,i) => {
+      b.classList.toggle('active', i === curIdx);
+    });
+  }
+
+  function renderStatusBar(){
+    const s = STATES[curIdx];
+    const isCurrent = curIdx === CURRENT_IDX;
+    if (isCurrent){
+      elStatus.innerHTML = `<span style="background:rgba(0,150,70,0.12);padding:0.18em 0.5em;border-radius:3px;color:#2a8000;font-weight:600;margin-right:0.5em">CURRENT</span>State #${s.id}: Alice ${fmt(s.alice)} · Bob ${fmt(s.bob)}. ${s.note} Either party can broadcast this honestly.`;
+      elStatus.style.background = 'rgba(0,150,70,0.06)';
+      elStatus.style.borderLeft = '3px solid #2a8000';
+    } else {
+      elStatus.innerHTML = `<span style="background:rgba(220,50,50,0.12);padding:0.18em 0.5em;border-radius:3px;color:#c00000;font-weight:600;margin-right:0.5em">REVOKED</span>State #${s.id}: Alice ${fmt(s.alice)} · Bob ${fmt(s.bob)}. ${s.note} Both parties have published their state-#${STATES[curIdx+1] ? STATES[curIdx+1].id : '?'} signatures, which destroyed the validity of broadcasting this — the other side now holds the revocation secret.`;
+      elStatus.style.background = 'rgba(220,50,50,0.06)';
+      elStatus.style.borderLeft = '3px solid #c00000';
+    }
+  }
+
+  function render(){
+    const s = STATES[curIdx];
+    elAliceState.textContent = '#' + s.id;
+    elBobState.textContent   = '#' + s.id;
+
+    // Alice's commitment bar: to_local (Alice's amount), to_remote (Bob's amount), 2 anchors
+    const a_local_pct  = s.alice / TOTAL * 100;
+    const a_remote_pct = s.bob   / TOTAL * 100;
+    const anchor_pct   = ANCHOR  / TOTAL * 100;
+    renderBar(elAliceBar, [
+      { pct: a_local_pct,  color: '#dc7700', short: 'to_local · ' + (s.alice/1e6).toFixed(1) + 'M', label: `to_local: ${fmt(s.alice)} sats (Alice, CSV-locked)` },
+      { pct: a_remote_pct, color: '#2a8000', short: 'to_remote · ' + (s.bob/1e6).toFixed(1) + 'M', label: `to_remote: ${fmt(s.bob)} sats (Bob, immediate)` },
+      { pct: anchor_pct,   color: '#888', short: '', label: 'anchor (Alice): 330 sats' },
+      { pct: anchor_pct,   color: '#aaa', short: '', label: 'anchor (Bob): 330 sats' }
+    ]);
+    renderRows(elAliceRows, s.alice, s.bob, true);
+
+    // Bob's commitment bar: mirror
+    renderBar(elBobBar, [
+      { pct: s.bob / TOTAL * 100,   color: '#dc7700', short: 'to_local · ' + (s.bob/1e6).toFixed(1) + 'M', label: `to_local: ${fmt(s.bob)} sats (Bob, CSV-locked)` },
+      { pct: s.alice / TOTAL * 100, color: '#2a8000', short: 'to_remote · ' + (s.alice/1e6).toFixed(1) + 'M', label: `to_remote: ${fmt(s.alice)} sats (Alice, immediate)` },
+      { pct: anchor_pct,            color: '#888', short: '', label: 'anchor (Alice): 330 sats' },
+      { pct: anchor_pct,            color: '#aaa', short: '', label: 'anchor (Bob): 330 sats' }
+    ]);
+    renderRows(elBobRows, s.alice, s.bob, false);
+
+    renderStateButtons();
+    renderStatusBar();
+    elOutcome.innerHTML = '<em style="opacity:0.65">Click "If Alice/Bob broadcasts" on a card above to see what would happen on chain.</em>';
+  }
+
+  function describeBroadcast(broadcaster){
+    const s = STATES[curIdx];
+    const isCurrent = curIdx === CURRENT_IDX;
+    const me  = broadcaster;
+    const them = broadcaster === 'alice' ? 'bob' : 'alice';
+    const myBal   = s[me];
+    const theirBal= s[them];
+    const meCap = me[0].toUpperCase() + me.slice(1);
+    const themCap = them[0].toUpperCase() + them.slice(1);
+
+    if (isCurrent){
+      // Honest force-close
+      elOutcome.innerHTML = `
+        <div style="color:#2a8000;font-weight:700;margin-bottom:0.35em">✓ HONEST FORCE-CLOSE</div>
+        <div>${meCap} broadcasts the current state #${s.id}. Funds distribute as the channel reflects:</div>
+        <ul style="margin:0.4em 0 0 1.2em">
+          <li><strong>${meCap}'s <code>to_local</code></strong>: ${fmt(myBal)} sats — locked under CSV 144 (≈ 24 hr); ${meCap} can sweep these at block N+144.</li>
+          <li><strong>${themCap}'s <code>to_remote</code></strong>: ${fmt(theirBal)} sats — spendable in 1 block (anchor-channel CSV); ${themCap} sweeps these almost immediately.</li>
+          <li><strong>Anchors</strong>: 330 sats each, available for CPFP fee-bumping.</li>
+        </ul>
+        <div style="margin-top:0.4em">No revocation key exists for state #${s.id}; ${themCap} cannot punish ${meCap} because ${meCap} did nothing wrong. The asymmetry is just paying a small UX tax (the 144-block wait on ${meCap}'s own funds) to force-close a channel rather than cooperatively close it.</div>
+      `;
+    } else {
+      // Revoked broadcast — penalty applies
+      elOutcome.innerHTML = `
+        <div style="color:#c00000;font-weight:700;margin-bottom:0.35em">✗ REVOKED — PENALTY TRIGGERS</div>
+        <div>${meCap} is broadcasting a stale state #${s.id} where they held ${fmt(myBal)} sats; the current honest state #${STATES[CURRENT_IDX].id} would only give them ${fmt(STATES[CURRENT_IDX][me])} sats. ${meCap} is trying to steal ${fmt(myBal - STATES[CURRENT_IDX][me])} sats. But:</div>
+        <ul style="margin:0.4em 0 0 1.2em">
+          <li><strong>${themCap} holds <code>per_commitment_secret_${s.id}</code></strong>, revealed when state #${s.id + 1} was negotiated.</li>
+          <li>${themCap}'s <code>to_remote</code> output (${fmt(theirBal)} sats, on this revoked commitment) is theirs immediately — small consolation prize.</li>
+          <li><strong>${themCap} now combines BOTH outputs in a single penalty transaction</strong>: their own <code>to_remote</code> + ${meCap}'s <code>to_local</code> via the revocation branch (using the secret to derive the revocation key).</li>
+          <li>${themCap}'s penalty transaction must confirm <strong>before block ${'N'} + ${CSV}</strong> (when ${meCap}'s <code>to_local</code> CSV expires). With watchtowers running, this is essentially always achieved.</li>
+        </ul>
+        <div style="margin-top:0.4em;font-weight:600;color:#c00000">Result: ${themCap} sweeps the entire 100,000,000-sat channel balance. ${meCap}: 0 sats. The total penalty is what makes the cheat a strict net-loss bet — try it in §18.3.1's race simulator.</div>
+      `;
+    }
+  }
+
+  document.querySelectorAll('.asym-state-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      curIdx = +btn.dataset.asymState;
+      render();
+    });
+  });
+  document.querySelectorAll('[data-asym-broadcast]').forEach(btn => {
+    btn.addEventListener('click', () => describeBroadcast(btn.dataset.asymBroadcast));
+  });
+
+  render();
+})();
+</script>
+
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.2.2</span>Commitment Transaction Structure</h3>
 <p>Per BOLT 3, a commitment transaction has:</p>
 <table>
@@ -93,8 +400,8 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td>nLockTime</td><td>Upper 8 bits = <code>0x20</code>, lower 24 bits = lower 24 bits of obscured commitment #</td></tr>
 <tr><td>Outputs</td><td><code>to_local</code>, <code>to_remote</code>, HTLCs, anchors</td></tr>
 </table>
-<p>The 48-bit commitment number is <strong>obscured</strong> by XOR with the lower 48 bits of: \[ \text{SHA256}(\textit{payment\_basepoint}_A \| \textit{payment\_basepoint}_B) \] This hides how many state updates have occurred. The nLockTime carries the lower 24 bits and nSequence carries the upper 24 bits, so together they reconstruct the full obscured value. The <code>0x20</code> prefix places nLockTime above 500,000,000 (interpreted as a past Unix timestamp), and the <code>0x80</code> prefix sets bit 31 of nSequence (disabling <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a>)—neither field imposes an actual lock.</p>
-<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.2.3</span>The to_local</h3>
+<p>The 48-bit commitment number is <strong>obscured</strong> by XOR with the lower 48 bits of: \[ \text{SHA256}(\textit{payment\_basepoint}_A \| \textit{payment\_basepoint}_B) \] This hides how many state updates have occurred, so a passive on-chain observer cannot infer channel activity, payment frequency, or the number of failed payment attempts from a broadcast commitment. The nLockTime carries the lower 24 bits and nSequence carries the upper 24 bits, so together they reconstruct the full obscured value. The <code>0x20</code> prefix places nLockTime above 500,000,000 (interpreted as a past Unix timestamp), and the <code>0x80</code> prefix sets bit 31 of nSequence (disabling <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a>)—neither field imposes an actual lock.</p>
+<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.2.3</span>The <code>to_local</code> Output</h3>
 <p>The <code>to_local</code> output returns funds to the commitment's owner, but with two spending paths:</p>
 <div class="box parsebox">
 <p><code>OP_IF</code><br></p>
@@ -109,7 +416,8 @@ document.addEventListener('DOMContentLoaded', function() {
 <li><strong>Normal path</strong> (OP_ELSE): The owner spends after waiting <code>to_self_delay</code> blocks (typically 144–2,016). Witness: <code>&lt;local_sig&gt; &lt;&gt;</code></li>
 <li><strong>Revocation path</strong> (OP_IF): If this is a revoked commitment, the counterparty can spend <strong>immediately</strong> using the revocation key. Witness: <code>&lt;revocation_sig&gt; 1</code></li>
 </ul>
-<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.2.4</span>The to_remote Output</h3>
+<p>The trailing witness element selects the branch: <code>OP_IF</code> executes its <code>then</code> block when the top of stack is non-zero (here, <code>1</code> selects the revocation path) and falls through to <code>OP_ELSE</code> when the top of stack is empty or zero (here, <code>&lt;&gt;</code>—OP_FALSE—selects the normal path).</p>
+<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.2.4</span>The <code>to_remote</code> Output</h3>
 <p>The counterparty's funds. In the simplest case, this is a standard P2WPKH output, immediately spendable with no delay.</p>
 <p>With <code>option_anchors</code> (the modern default), the <code>to_remote</code> output adds a 1-block CSV lock:</p>
 <div class="box parsebox">
@@ -118,6 +426,29 @@ document.addEventListener('DOMContentLoaded', function() {
 <p><code>1 OP_CHECKSEQUENCEVERIFY</code></p>
 </div>
 <p>This 1-block delay ensures the output cannot be spent in the same block as the commitment, preventing certain fee-manipulation attacks.</p>
+
+<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.2.5</span>Worked Example: A Single Payment Update</h3>
+
+<p>Walk through the very first payment after the channel opens. Starting state is #1 (60M / 40M from the specimen above); Alice pays Bob <strong>10,000,000 sats</strong>; the result is state #2 (50M / 50M).</p>
+
+<div class="box insight">
+<div class="box-title">State #1 → State #2 (Alice pays Bob 10M sats)</div>
+
+<table style="margin:0.5em 0">
+<tr><th>Step</th><th>Who</th><th>Action</th><th>Channel state</th></tr>
+<tr><td>0</td><td>—</td><td>Starting balance from specimen</td><td>State #1: <strong>Alice 60M / Bob 40M</strong></td></tr>
+<tr><td>1</td><td>Alice → Bob</td><td>Sends <code>commitment_signed</code> for state #2 — Alice's signature on Bob's commitment for the new (50M, 50M) split.</td><td>State #1 still active</td></tr>
+<tr><td>2</td><td>Bob → Alice</td><td>Sends <code>revoke_and_ack</code>: reveals <code>per_commitment_secret_1</code> (the secret that produces Bob's old revocation key) AND <code>commitment_signed</code> for state #2.</td><td>State #1 partially revoked (Bob's side)</td></tr>
+<tr><td>3</td><td>Alice → Bob</td><td>Sends <code>revoke_and_ack</code>: reveals <em>her</em> <code>per_commitment_secret_1</code>.</td><td>State #1 fully revoked; state #2 active</td></tr>
+<tr><td>4</td><td>—</td><td>Resulting balance</td><td>State #2: <strong>Alice 50M / Bob 50M</strong></td></tr>
+</table>
+
+<p style="font-size:0.92em;margin-top:0.6em"><strong>What "revoked" means concretely:</strong> after step 3, both parties know the other's <code>per_commitment_secret_1</code>. If Alice now broadcasts her old commitment for state #1 (which gives <em>her</em> 60M), Bob can derive the corresponding revocation key and sweep <em>both</em> her <code>to_local</code> (60M) and his own <code>to_remote</code> (40M) — the entire 100M sats — within Alice's 144-block CSV window. Same in reverse: if Bob broadcasts his state-#1 commitment, Alice sweeps everything. The penalty mechanic enforced by §18.3 is the cryptographic flip side of the secret exchange in step 3.</p>
+
+<p style="font-size:0.92em"><strong>What touches the chain:</strong> nothing. Alice and Bob exchanged 4 messages over their encrypted Lightning peer connection. The funding output remains untouched on-chain. The same 4-message dance can repeat thousands of times before either party broadcasts a settlement transaction.</p>
+
+</div>
+
 <h2 id="revoking-old-states"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.3</span>Revoking Old States</h2>
 <p>Every time the channel state updates (a payment is made), both parties:</p>
 <ol>
@@ -127,10 +458,234 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>Once Alice reveals her old revocation secret, she has effectively "destroyed" her old commitment: if she broadcasts it, Bob can use the revocation key to claim <strong>all</strong> channel funds (not just his share—all of it). This is the <strong>penalty mechanism</strong> that keeps Lightning honest.</p>
 <div class="box warning">
 <div class="box-title">The Penalty Is Total</div>
-<p>If a party broadcasts a revoked commitment, the counterparty can claim <strong>the entire channel balance</strong>—not just their share. This harsh penalty ensures that broadcasting old states is economically irrational: you lose everything, even the funds that were legitimately yours. This is why watchtowers exist: automated services that monitor the blockchain for revoked commitments and broadcast penalty transactions on the user's behalf.</p>
+<p>If a party broadcasts a revoked commitment, the counterparty can claim <strong>the entire channel balance</strong>—not just their share. This harsh penalty ensures that broadcasting old states is economically irrational: you lose everything, even the funds that were legitimately yours. A <em>proportional</em> penalty (only losing the cheating party's share) would still permit rational cheating whenever detection probability is low enough; a <em>total</em> penalty removes that calculation regardless of detection probability, provided watchtowers or online partners are watching. This is why watchtowers exist: automated services that monitor the blockchain for revoked commitments and broadcast penalty transactions on the user's behalf.</p>
 </div>
+
+<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.3.1</span>Worked Example: Bob Tries to Cheat</h3>
+
+<p>The specimen channel has been busy. Many payments have flowed both ways since state #1 (Alice 60M / Bob 40M from the specimen). At <strong>state #5</strong>, Bob had been ahead: <strong>Alice 30M / Bob 70M</strong>. By <strong>state #20</strong>, the pendulum has swung back: <strong>Alice 80M / Bob 20M</strong>. Bob is <em>currently</em> holding his commitment for state #20 — but he never deleted his old commitment for state #5, and he's tempted. If he can broadcast state #5 and have it confirm before Alice notices, he claims 70M sats instead of the 20M he is honestly owed.</p>
+
+<div class="box warning">
+<div class="box-title">Step-by-Step: Bob Broadcasts Revoked State #5</div>
+
+<table style="margin:0.5em 0">
+<tr><th>t</th><th>Event</th><th>Effect</th></tr>
+<tr><td>0</td><td>Bob broadcasts his state-#5 commitment to mainnet.</td><td>Funding output spent; on-chain outputs: Bob's <code>to_local</code> = 70M (CSV 144 blocks), Alice's <code>to_remote</code> = 30M (immediate), 2 anchor outputs.</td></tr>
+<tr><td>0</td><td>Alice's watchtower (or her own node) sees the transaction in the mempool.</td><td>It computes the SHA-256 of the commitment txid plus a hint and matches it against the watchtower's pre-shared revocation database — finds <code>per_commitment_secret_5</code>.</td></tr>
+<tr><td>~1 block</td><td>Alice's penalty transaction is broadcast.</td><td>Single transaction with two inputs: (a) Bob's <code>to_local</code> spent via the OP_IF revocation branch using <code>per_commitment_secret_5</code> → revocation_key; (b) Alice's <code>to_remote</code> spent normally with her key. Single output: 99,999,xxx sats to Alice (minus on-chain fees).</td></tr>
+<tr><td>≤ 2 blocks total</td><td>Penalty transaction confirms before Bob's CSV expires.</td><td><strong>Alice claims the full 100M sats.</strong> Bob: 0 sats.</td></tr>
+</table>
+
+<p style="font-size:0.92em;margin-top:0.6em"><strong>Bob's payoff calculation:</strong></p>
+<table style="font-size:0.88em">
+<tr><th>Strategy</th><th>Best case</th><th>Worst case (caught)</th><th>Expected value</th></tr>
+<tr><td>Honest close at state #20</td><td>20M sats</td><td>20M sats</td><td>20M sats</td></tr>
+<tr><td>Cheat with state #5 (70M on his side)</td><td>70M sats (no watchtower)</td><td>0 sats (caught)</td><td>20M × P(no-tower) − ∞ reputation</td></tr>
+</table>
+
+<p style="font-size:0.92em">For the cheat to be profitable, the probability that Alice has no watchtower AND is offline for the full 144-block CSV window must be high enough that 70M × P(success) &gt; 20M. With watchtowers running for free as a service and 144 blocks ≈ 24 hours, P(success) is effectively zero against any moderately resourced counterparty. The penalty mechanism makes cheating an objective net-loss bet; this is what allows hundreds of state updates to occur safely off-chain.</p>
+
+</div>
+
+<div class="box" style="border:1px solid var(--warm-gray,#807669);padding:1em;margin:1em 0">
+  <div class="box-title" style="font-weight:600;margin-bottom:0.6em">Interactive: Race Bob's CSV Against Alice's Penalty</div>
+  <p>Bob has just broadcast his revoked state-#5 commitment at block <strong>0</strong>. His <code>to_local</code> output is locked with <code>OP_CSV 144</code> — he cannot spend it until block <strong>144</strong>. Alice has that window to broadcast a penalty transaction using the revocation secret she learned when state #6 was negotiated. Whoever's transaction confirms first wins the 70M sats. Tune the parameters and run the simulation.</p>
+
+  <div style="display:flex;gap:0.4em;flex-wrap:wrap;margin:0.8em 0 0.4em 0">
+    <button data-bob-scenario="watchtower" style="padding:0.35em 0.8em">Alice has watchtower</button>
+    <button data-bob-scenario="online"     style="padding:0.35em 0.8em">Alice is online (no tower)</button>
+    <button data-bob-scenario="lazy"       style="padding:0.35em 0.8em">Alice notices in 12h</button>
+    <button data-bob-scenario="vacation"   style="padding:0.35em 0.8em">Alice on vacation (3 days)</button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:max-content 1fr;gap:0.4em 0.8em;margin:1em 0;align-items:center;font-size:0.9em">
+    <label for="bob-detection">Alice's detection delay (blocks):</label>
+    <div><input type="range" id="bob-detection" min="0" max="500" value="1" style="width:300px;vertical-align:middle"> <span id="bob-detection-val" style="font-family:ui-monospace,Menlo,monospace">1</span> <span style="color:var(--warm-gray,#807669)">≈ <span id="bob-detection-hours">10 min</span></span></div>
+
+    <label for="bob-confirm">Penalty-tx confirmation delay (blocks):</label>
+    <div><input type="range" id="bob-confirm" min="1" max="20" value="1" style="width:160px;vertical-align:middle"> <span id="bob-confirm-val" style="font-family:ui-monospace,Menlo,monospace">1</span></div>
+  </div>
+
+  <div style="display:flex;gap:0.5em;margin:0.5em 0">
+    <button id="bob-run-btn"   style="padding:0.4em 1em;font-weight:600">▶ Run race</button>
+    <button id="bob-step-btn"  style="padding:0.4em 1em">Step</button>
+    <button id="bob-reset-btn" style="padding:0.4em 1em">Reset</button>
+  </div>
+
+  <div style="margin-top:0.6em;display:flex;align-items:center;gap:0.7em;font-family:ui-monospace,Menlo,monospace;font-size:0.85em">
+    <span style="color:var(--warm-gray,#807669)">block:</span>
+    <strong id="bob-block" style="font-size:1.05em">0</strong>
+    <div style="flex:1;height:14px;background:rgba(0,0,0,0.06);border-radius:7px;position:relative;overflow:hidden">
+      <div id="bob-block-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#2a8000 0%,#dc7700 80%,#c00000 100%);transition:width 0.15s"></div>
+      <div id="bob-csv-marker" style="position:absolute;top:-3px;left:0%;height:20px;width:2px;background:#c00000"><div style="position:absolute;left:4px;top:-2px;font-size:0.72em;color:#c00000;white-space:nowrap">CSV expiry · block 144</div></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8em;margin-top:0.8em;font-family:ui-monospace,Menlo,monospace;font-size:0.82em">
+    <div style="background:rgba(220,50,50,0.06);border:1px solid rgba(220,50,50,0.4);border-radius:5px;padding:0.7em">
+      <div style="font-weight:700;margin-bottom:0.3em">Bob's race</div>
+      <div>broadcast: block <span id="bob-broadcast">0</span></div>
+      <div>CSV expiry: block <span id="bob-csv">144</span></div>
+      <div>can sweep at: <span id="bob-can-sweep">block ≥ 144</span></div>
+    </div>
+    <div style="background:rgba(0,150,70,0.06);border:1px solid rgba(0,150,70,0.4);border-radius:5px;padding:0.7em">
+      <div style="font-weight:700;margin-bottom:0.3em">Alice's race</div>
+      <div>detects at: block <span id="alice-detect">1</span></div>
+      <div>broadcasts at: block <span id="alice-broadcast">1</span></div>
+      <div>confirms at: block <span id="alice-confirm">2</span></div>
+    </div>
+  </div>
+
+  <div id="bob-verdict" style="margin-top:0.8em;padding:0.8em 1em;background:rgba(0,0,0,0.05);border-radius:5px;font-size:0.9em;line-height:1.5;min-height:5em"></div>
+
+  <table style="margin-top:0.8em;font-size:0.85em">
+    <tr><th></th><th>Alice (sats)</th><th>Bob (sats)</th></tr>
+    <tr><td><strong>Honest close at state #20</strong></td><td style="color:var(--output-green,#009646)">80,000,000</td><td style="color:var(--output-green,#009646)">20,000,000</td></tr>
+    <tr><td><strong>Cheat — penalty wins</strong> (Alice confirms first)</td><td style="color:var(--output-green,#009646)">~99,999,xxx</td><td style="color:var(--input-red,#dc3232)">0</td></tr>
+    <tr><td><strong>Cheat — Bob escapes</strong> (CSV expires first)</td><td style="color:var(--input-red,#dc3232)">30,000,000</td><td style="color:var(--bitcoin)">70,000,000</td></tr>
+  </table>
+</div>
+
+<script>
+(function(){
+  const CSV = 144; // Bob's to_local CSV delay
+  const $ = (id) => document.getElementById(id);
+  const elDetSlider = $('bob-detection');
+  const elDetVal    = $('bob-detection-val');
+  const elDetHours  = $('bob-detection-hours');
+  const elConfSlider= $('bob-confirm');
+  const elConfVal   = $('bob-confirm-val');
+  const elBlock     = $('bob-block');
+  const elBlockBar  = $('bob-block-bar');
+  const elBobBC     = $('bob-broadcast');
+  const elBobCSV    = $('bob-csv');
+  const elBobSweep  = $('bob-can-sweep');
+  const elAliceDet  = $('alice-detect');
+  const elAliceBC   = $('alice-broadcast');
+  const elAliceCnf  = $('alice-confirm');
+  const elVerdict   = $('bob-verdict');
+  const btnRun      = $('bob-run-btn');
+  const btnStep     = $('bob-step-btn');
+  const btnReset    = $('bob-reset-btn');
+
+  const SCENARIOS = {
+    watchtower: { detection: 1,   confirm: 1 },
+    online:     { detection: 6,   confirm: 1 },   // ~1 hr to manually notice
+    lazy:       { detection: 72,  confirm: 1 },   // ~12 hr
+    vacation:   { detection: 432, confirm: 1 }    // ~72 hr (3 days)
+  };
+  document.querySelectorAll('[data-bob-scenario]').forEach(b => {
+    b.addEventListener('click', () => {
+      const s = SCENARIOS[b.dataset.bobScenario];
+      elDetSlider.value = s.detection;
+      elConfSlider.value = s.confirm;
+      updateLabels(); reset();
+    });
+  });
+
+  function updateLabels(){
+    const det = +elDetSlider.value;
+    elDetVal.textContent = det;
+    const mins = det * 10;
+    elDetHours.textContent = mins < 60 ? `${mins} min`
+                          : mins < 1440 ? `${(mins/60).toFixed(1)} hr`
+                          : `${(mins/1440).toFixed(1)} days`;
+    elConfVal.textContent = elConfSlider.value;
+  }
+  elDetSlider.addEventListener('input', () => { updateLabels(); reset(); });
+  elConfSlider.addEventListener('input', () => { updateLabels(); reset(); });
+  updateLabels();
+
+  let blk = 0;
+  let detection = 1, confirm = 1;
+  let timer = null;
+  function snapshotInputs(){ detection = +elDetSlider.value; confirm = +elConfSlider.value; }
+
+  function renderHeader(){
+    elBlock.textContent = blk;
+    const pct = Math.min(100, blk / CSV * 100);
+    elBlockBar.style.width = pct + '%';
+    elBobBC.textContent  = '0';
+    elBobCSV.textContent = String(CSV);
+    elBobSweep.textContent = `block ≥ ${CSV}`;
+    elAliceDet.textContent = String(detection);
+    elAliceBC.textContent  = String(detection);
+    elAliceCnf.textContent = String(detection + confirm);
+  }
+
+  function renderVerdict(){
+    const aliceConfirms = detection + confirm;
+    const csvExpires    = CSV;
+    if (blk < detection){
+      elVerdict.innerHTML = `<div>Bob's stale commitment is on chain. Alice has not detected it yet (delay = ${detection} blocks). Bob's CSV countdown is running: <strong>${CSV - blk} blocks remaining</strong>.</div>`;
+    } else if (blk < aliceConfirms){
+      elVerdict.innerHTML = `<div style="color:var(--bitcoin)"><strong>Alice has detected the breach</strong> at block ${detection}. Her penalty transaction is in the mempool, waiting to confirm. Bob's CSV: <strong>${CSV - blk} blocks remaining</strong>.</div>`;
+    } else if (aliceConfirms <= csvExpires){
+      elVerdict.innerHTML = `<div style="color:#2a8000;font-weight:700">✓ ALICE WINS.</div><div>Penalty transaction confirmed at block ${aliceConfirms}, before Bob's CSV expired (${csvExpires}). Alice claims the entire 100,000,000-sat channel balance via the revocation branch on Bob's <code>to_local</code> plus her own <code>to_remote</code>. Bob: 0 sats. The asymmetric commitment + revocation secret made cheating a strict net-loss bet.</div>`;
+    } else if (blk < csvExpires){
+      elVerdict.innerHTML = `<div style="color:var(--bitcoin)"><strong>Race in progress.</strong> Alice's penalty will confirm at block ${aliceConfirms}; Bob's CSV expires at block ${csvExpires}. Block ${blk}, ${csvExpires - blk} blocks until Bob can sweep. Result already determined: ${aliceConfirms <= csvExpires ? 'Alice wins.' : 'Bob escapes.'}</div>`;
+    } else {
+      elVerdict.innerHTML = `<div style="color:#c00000;font-weight:700">✗ BOB ESCAPES.</div><div>Alice's penalty would only confirm at block ${aliceConfirms}, but Bob's CSV expired at block ${csvExpires}. Bob now sweeps his 70,000,000-sat <code>to_local</code> output via the honest delayed-self branch. Alice still gets her ${' '}<code>to_remote</code> (30,000,000 sats), but the cheat succeeded. This is the outcome the watchtower model is designed to prevent.</div>`;
+    }
+  }
+
+  function reset(){
+    if (timer){ clearInterval(timer); timer = null; }
+    blk = 0;
+    snapshotInputs();
+    renderHeader(); renderVerdict();
+    btnRun.disabled = false; btnStep.disabled = false;
+  }
+  function endBlock(){ return Math.max(CSV + 5, detection + confirm + 5); }
+  function step(){
+    if (blk < endBlock()){ blk++; renderHeader(); renderVerdict(); }
+    if (blk >= endBlock()){ btnStep.disabled = true; if (timer){ clearInterval(timer); timer = null; btnRun.disabled = true; } }
+  }
+  function run(){
+    if (timer) return;
+    btnRun.disabled = true;
+    timer = setInterval(() => {
+      if (blk < endBlock()){ step(); }
+      else { clearInterval(timer); timer = null; btnRun.disabled = true; }
+    }, 60);
+  }
+  btnRun.addEventListener('click', run);
+  btnStep.addEventListener('click', step);
+  btnReset.addEventListener('click', reset);
+  reset();
+})();
+</script>
+
 <h2 id="htlc-outputs"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.4</span>HTLC Outputs</h2>
-<p>When a payment is routed through a channel, it appears as an <strong>HTLC output</strong> on the commitment transaction. Each in-flight payment adds an HTLC output with two spending paths:</p>
+
+<p>So far our specimen has just two parties — but the real power of Lightning is <strong>routed payments</strong>: paying a third party (Carol) by hopping through intermediaries (Bob). To make a multi-hop payment atomic, the same <strong>payment_hash</strong> appears as an HTLC output on every channel along the route. Carol controls the preimage; revealing it on her last hop cascades back through every intermediate channel.</p>
+
+<div style="display:grid;grid-template-columns:1fr 0.4fr 1fr 0.4fr 1fr;gap:0.5rem;align-items:center;margin:1.2em 0;text-align:center">
+  <div style="background:rgba(41,98,255,0.08);border:2px solid var(--midnight,#191970);border-radius:6px;padding:0.7em">
+    <div style="font-weight:700">Alice</div>
+    <div style="font-size:0.78em;color:var(--warm-gray,#807669);margin-top:0.2em">Sender<br>knows H = SHA256(R)</div>
+  </div>
+  <div style="display:flex;flex-direction:column;font-size:0.72em;color:var(--warm-gray,#807669);align-items:center">
+    <div style="color:var(--input-red,#dc3232)">→ HTLC(H, 5,001,000) →</div>
+    <div style="margin-top:0.4em;color:var(--output-green,#009646)">← preimage R ←</div>
+  </div>
+  <div style="background:rgba(247,147,26,0.08);border:2px solid var(--bitcoin,#f7931a);border-radius:6px;padding:0.7em">
+    <div style="font-weight:700">Bob</div>
+    <div style="font-size:0.78em;color:var(--warm-gray,#807669);margin-top:0.2em">Routing node<br>earns 1,000-sat fee</div>
+  </div>
+  <div style="display:flex;flex-direction:column;font-size:0.72em;color:var(--warm-gray,#807669);align-items:center">
+    <div style="color:var(--input-red,#dc3232)">→ HTLC(H, 5,000,000) →</div>
+    <div style="margin-top:0.4em;color:var(--output-green,#009646)">← preimage R ←</div>
+  </div>
+  <div style="background:rgba(0,150,70,0.08);border:2px solid var(--output-green,#009646);border-radius:6px;padding:0.7em">
+    <div style="font-weight:700">Carol</div>
+    <div style="font-size:0.78em;color:var(--warm-gray,#807669);margin-top:0.2em">Receiver<br>holds preimage R</div>
+  </div>
+</div>
+
+<p style="font-size:0.92em;text-align:center;color:var(--warm-gray,#807669)"><span style="color:var(--input-red,#dc3232)">Red arrows: HTLCs locked forward (sender → receiver)</span> &nbsp; · &nbsp; <span style="color:var(--output-green,#009646)">Green arrows: preimage revealed backward, HTLCs settle</span></p>
+
+<p>Each in-flight payment adds an HTLC output with two spending paths:</p>
 <ul>
 <li><strong>Success path:</strong> The recipient reveals the hash preimage and claims the funds.</li>
 <li><strong>Timeout path:</strong> If the preimage is not revealed before the CLTV expiry, the sender reclaims the funds.</li>
@@ -164,8 +719,743 @@ document.addEventListener('DOMContentLoaded', function() {
 <li><strong>Timeout path:</strong> The local node uses an <strong>HTLC-timeout transaction</strong> (with <code>nLockTime</code> set to the CLTV expiry). The 2-of-2 <code>OP_CHECKMULTISIG</code> requires both local and remote HTLC signatures, ensuring the timeout cannot be claimed unilaterally before expiry.</li>
 </ul>
 <p>HTLC outputs are resolved via separate <strong>HTLC-success</strong> and <strong>HTLC-timeout</strong> transactions (second-stage transactions), each of which includes its own CSV delay. This two-stage design separates the HTLC resolution from the <code>to_self_delay</code>, preventing the delay from extending HTLC timeouts across the network.</p>
+
+<div class="box" style="border:1px solid var(--warm-gray,#807669);padding:1em;margin:1em 0">
+  <div class="box-title" style="font-weight:600;margin-bottom:0.6em">Interactive: Execute the Offered HTLC Witness Script</div>
+  <p>Pick a spending path, then step through it. The same script routes execution into one of three branches based purely on what the spender pushes onto the stack as witness data. Specimens are real — the hash equality checks below verify (e.g.&nbsp;<code>RIPEMD160(SHA256(R)) == HASH160(R) = ff762f2a…</code>).</p>
+
+  <div style="display:flex;gap:0.5em;margin:0.8em 0;flex-wrap:wrap">
+    <button id="op-path-rev"  style="padding:0.4em 0.9em">Revocation path</button>
+    <button id="op-path-suc"  style="padding:0.4em 0.9em">Success path (preimage)</button>
+    <button id="op-path-tim"  style="padding:0.4em 0.9em">Timeout path</button>
+  </div>
+
+  <div id="op-specimens" style="background:rgba(0,0,0,0.04);border-radius:5px;padding:0.7em 0.9em;margin:0.5em 0;font-family:ui-monospace,Menlo,monospace;font-size:0.78em;line-height:1.55"></div>
+
+  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:0.8em;margin:0.8em 0">
+    <div>
+      <div style="font-size:0.8em;color:var(--warm-gray,#807669);margin-bottom:0.3em;text-transform:uppercase;letter-spacing:0.04em">Witness script</div>
+      <div id="op-script" style="background:rgba(0,0,0,0.05);border-radius:5px;padding:0.6em 0.8em;font-family:ui-monospace,Menlo,monospace;font-size:0.78em;line-height:1.5;white-space:pre"></div>
+    </div>
+    <div>
+      <div style="font-size:0.8em;color:var(--warm-gray,#807669);margin-bottom:0.3em;text-transform:uppercase;letter-spacing:0.04em">Stack <span style="text-transform:none">(top &rarr;)</span></div>
+      <div id="op-stack" style="background:rgba(0,0,0,0.05);border-radius:5px;padding:0.6em 0.8em;font-family:ui-monospace,Menlo,monospace;font-size:0.78em;line-height:1.5;min-height:8em;display:flex;flex-direction:column-reverse"></div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:0.5em;margin:0.7em 0;align-items:center">
+    <button id="op-prev-btn"  style="padding:0.4em 1em">← Prev</button>
+    <button id="op-next-btn"  style="padding:0.4em 1em;font-weight:600">Next →</button>
+    <button id="op-reset-btn" style="padding:0.4em 1em">Reset</button>
+    <span style="margin-left:auto;font-size:0.85em;color:var(--warm-gray,#807669)">frame <strong id="op-frame-num">0</strong> / <span id="op-frame-tot">0</span></span>
+  </div>
+
+  <div id="op-narr" style="margin-top:0.4em;padding:0.7em 0.9em;background:rgba(0,0,0,0.05);border-radius:5px;font-size:0.9em;line-height:1.5;min-height:4em"></div>
+
+  <style>
+    #op-script .op-line       { padding:0 0.2em;border-radius:3px;display:block }
+    #op-script .op-line.cur   { background:rgba(247,147,26,0.25);font-weight:600 }
+    #op-script .op-line.skip  { color:var(--warm-gray,#807669);opacity:0.5 }
+    #op-script .op-line.tag   { color:var(--warm-gray,#807669);font-style:italic }
+    #op-stack  .stk-item      { background:rgba(255,255,255,0.55);border:1px solid rgba(0,0,0,0.12);border-radius:3px;padding:0.18em 0.45em;margin:0.12em 0;font-size:0.95em }
+    #op-stack  .stk-item.flash{ background:rgba(247,147,26,0.3);border-color:var(--bitcoin,#f7931a) }
+    #op-stack  .stk-item.bool-true { background:rgba(0,150,70,0.18);border-color:var(--output-green,#009646) }
+    #op-stack  .stk-item.bool-false{ background:rgba(220,50,50,0.15);border-color:var(--input-red,#dc3232) }
+    #op-stack  .stk-empty     { color:var(--warm-gray,#807669);font-style:italic }
+    .op-spec-row              { display:flex;gap:0.6em;flex-wrap:wrap }
+    .op-spec-row span         { color:var(--warm-gray,#807669) }
+  </style>
+</div>
+
+<script>
+(function(){
+  // ── Specimens (computed; the hash checks below actually verify) ────────
+  const SPEC = {
+    preimage_R:        'feedfacecafebeeffeedfacecafebeeffeedfacecafebeeffeedfacecafebeef',
+    payment_hash_H:    '124deba6f637a455daf5c933f4e4df7f1529a89706d5cebae007c830bf0aeead',
+    rmd_payment_hash:  'ff762f2aecf6bafd507af5f807f28c2d49e81dac', // == HASH160(R)
+    h160_preimage_R:   'ff762f2aecf6bafd507af5f807f28c2d49e81dac',
+    rev_pubkey:        '02b419e60bcdf60bf03e0d6e1c1ad79e0e07ee9c4f0e1d2e3f4a5b6c7d8e9f0102',
+    rev_pub_h160:      '0142f909b745090d44b9d966ae751149c2e6ccf8',
+    remote_pub:        '0359a4d6c2c2b6a8e2d3a4b5c6d7e8f9a0b1c2d3e4f50617283940516273849506',
+    local_pub:         '0289a4d6c2c2b6a8e2d3a4b5c6d7e8f9a0b1c2d3e4f50617283940516273849506',
+    rev_sig:           '3045022100aa…aa0220bb…bb01',
+    remote_sig:        '3045022100cc…cc0220dd…dd01',
+    local_sig:         '3045022100ee…ee0220ff…ff01',
+    h160_empty:        'b472a266d0bd89c13706a4132ccfb16f7c3b9fcb'  // OP_HASH160 of empty bytestring
+  };
+
+  // ── Script lines (1-indexed display; "tag" lines are path labels, not opcodes) ──
+  const LINES = [
+    {n:1,  text:'OP_DUP'},
+    {n:2,  text:'OP_HASH160'},
+    {n:3,  text:'<rev_pub_h160>           // 0142f909…'},
+    {n:4,  text:'OP_EQUAL'},
+    {n:5,  text:'OP_IF'},
+    {n:6,  text:'  OP_CHECKSIG            // ← REVOCATION PATH', tag:true},
+    {n:7,  text:'OP_ELSE'},
+    {n:8,  text:'  <remote_htlcpubkey>    // 0359a4d6…'},
+    {n:9,  text:'  OP_SWAP'},
+    {n:10, text:'  OP_SIZE'},
+    {n:11, text:'  32'},
+    {n:12, text:'  OP_EQUAL'},
+    {n:13, text:'  OP_NOTIF'},
+    {n:14, text:'    OP_DROP              // ← TIMEOUT PATH', tag:true},
+    {n:15, text:'    2'},
+    {n:16, text:'    OP_SWAP'},
+    {n:17, text:'    <local_htlcpubkey>   // 0289a4d6…'},
+    {n:18, text:'    2'},
+    {n:19, text:'    OP_CHECKMULTISIG'},
+    {n:20, text:'  OP_ELSE'},
+    {n:21, text:'    OP_HASH160           // ← SUCCESS PATH', tag:true},
+    {n:22, text:'    <rmd_payment_hash>   // ff762f2a…'},
+    {n:23, text:'    OP_EQUALVERIFY'},
+    {n:24, text:'    OP_CHECKSIG'},
+    {n:25, text:'  OP_ENDIF'},
+    {n:26, text:'OP_ENDIF'}
+  ];
+
+  // ── Helpers ───────────────────────────────────────────────────────────
+  // Stack item shapes:
+  //   {label: '<text>', kind: 'data'|'num'|'bool-true'|'bool-false', flash:bool}
+  // Bottom of array = bottom of stack; last element = top.
+  const I = (label, kind='data', flash=false) => ({label, kind, flash});
+
+  // Build the per-path frame lists.
+  // Each frame: { cur:Set<int>, skip:Set<int>, stack:[items], narr:string }
+
+  // ── REVOCATION PATH ───────────────────────────────────────────────────
+  const REV = (() => {
+    const sig = '<rev_sig>';
+    const pub = '<rev_pubkey>';
+    const expected = '<rev_pub_h160>';
+    const f = [];
+    f.push({ cur:[], skip:[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],
+      stack:[I(sig), I(pub,'data',true)],
+      narr:'Witness data pushed: bottom = '+sig+', top = '+pub+'. The channel was revoked; the counterparty now spends via the revocation path with a signature under their revocation_pubkey.' });
+    f.push({ cur:[1], skip:[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],
+      stack:[I(sig), I(pub), I(pub,'data',true)],
+      narr:'OP_DUP duplicates the top item (the pubkey).' });
+    f.push({ cur:[2], skip:[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],
+      stack:[I(sig), I(pub), I('h160('+pub+')','data',true)],
+      narr:'OP_HASH160 hashes the duplicate to RIPEMD160(SHA256(rev_pubkey)) — should equal the value baked into the script if the spender holds the right key.' });
+    f.push({ cur:[3], skip:[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],
+      stack:[I(sig), I(pub), I('h160('+pub+')'), I(expected,'data',true)],
+      narr:'Push the script-encoded revocation hash 0142f909…' });
+    f.push({ cur:[4], skip:[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],
+      stack:[I(sig), I(pub), I('1','bool-true',true)],
+      narr:'OP_EQUAL: the two hashes match (witness pubkey is the right one). Push 1.' });
+    f.push({ cur:[5], skip:[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],
+      stack:[I(sig), I(pub)],
+      narr:'OP_IF pops 1; takes the if-branch — the revocation path.' });
+    f.push({ cur:[6], skip:[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],
+      stack:[I('1','bool-true',true)],
+      narr:'OP_CHECKSIG verifies the revocation signature against the revocation pubkey and the spending transaction. Valid → push 1. The counterparty has just claimed the entire output as a penalty.' });
+    f.push({ cur:[25,26], skip:[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24],
+      stack:[I('1','bool-true')],
+      narr:'OP_ELSE branch is skipped; OP_ENDIFs close. Final stack: [1] — the script evaluates true. Spend authorized.' });
+    return f;
+  })();
+
+  // ── SUCCESS PATH (preimage) ───────────────────────────────────────────
+  const SUC = (() => {
+    const sig = '<remote_sig>';
+    const R = '<preimage R>';
+    const expRev = '<rev_pub_h160>';
+    const expPay = '<rmd_payment_hash>';
+    const remPub = '<remote_htlcpubkey>';
+    const f = [];
+    f.push({ cur:[], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(R,'data',true)],
+      narr:'Witness data pushed: bottom = '+sig+', top = '+R+' (the 32-byte preimage). The remote node has learned R and now spends via the success path.' });
+    f.push({ cur:[1], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(R), I(R,'data',true)],
+      narr:'OP_DUP duplicates the preimage on top.' });
+    f.push({ cur:[2], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(R), I('h160('+R+') = ff762f2a…','data',true)],
+      narr:'OP_HASH160 hashes the duplicated preimage. RIPEMD160(SHA256(R)) = ff762f2a…' });
+    f.push({ cur:[3], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(R), I('ff762f2a…'), I(expRev+' = 0142f909…','data',true)],
+      narr:'Push the script-encoded revocation hash. We will compare it to the preimage hash next — they will not match (the preimage has nothing to do with the revocation key).' });
+    f.push({ cur:[4], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(R), I('0','bool-false',true)],
+      narr:'OP_EQUAL: ff762f2a… ≠ 0142f909…. Push 0.' });
+    f.push({ cur:[5], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(R)],
+      narr:'OP_IF pops 0; takes the else-branch (this is not a revocation spend).' });
+    f.push({ cur:[7,8], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(R), I(remPub+' = 0359a4d6…','data',true)],
+      narr:'Push remote_htlcpubkey — the pubkey whose signature will be verified later.' });
+    f.push({ cur:[9], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(remPub), I(R,'data',true)],
+      narr:'OP_SWAP exchanges the top two items. The preimage is on top again so we can size-test it.' });
+    f.push({ cur:[10], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(remPub), I(R), I('32','num',true)],
+      narr:'OP_SIZE pushes the byte length of the top item without removing it. The preimage is exactly 32 bytes.' });
+    f.push({ cur:[11], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(remPub), I(R), I('32'), I('32','num',true)],
+      narr:'Push 32 — the constant we test against.' });
+    f.push({ cur:[12], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(remPub), I(R), I('1','bool-true',true)],
+      narr:'OP_EQUAL: 32 == 32. Push 1. (This is the size-discriminator that distinguishes a preimage spend from a timeout spend.)' });
+    f.push({ cur:[13], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(remPub), I(R)],
+      narr:'OP_NOTIF pops 1; takes the else-branch (since the size matched, this must be the success path — fall through to the preimage check).' });
+    f.push({ cur:[20,21], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(remPub), I('h160('+R+') = ff762f2a…','data',true)],
+      narr:'OP_HASH160 hashes the preimage. We already saw RIPEMD160(SHA256(R)) = ff762f2a…' });
+    f.push({ cur:[22], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(remPub), I('ff762f2a…'), I(expPay+' = ff762f2a…','data',true)],
+      narr:'Push the script-encoded RIPEMD160(payment_hash) — same value, by construction: payment_hash = SHA256(R), so RIPEMD160(payment_hash) = HASH160(R).' });
+    f.push({ cur:[23], skip:[6,14,15,16,17,18,19],
+      stack:[I(sig), I(remPub)],
+      narr:'OP_EQUALVERIFY: ff762f2a… == ff762f2a…. Pops both; if they had differed, the script would have aborted. Spender has proved knowledge of R.' });
+    f.push({ cur:[24], skip:[6,14,15,16,17,18,19],
+      stack:[I('1','bool-true',true)],
+      narr:'OP_CHECKSIG verifies '+sig+' against '+remPub+' and the spending tx. Valid → push 1. Spend authorized: the remote node walks away with the HTLC amount.' });
+    f.push({ cur:[25,26], skip:[6,14,15,16,17,18,19],
+      stack:[I('1','bool-true')],
+      narr:'OP_ENDIFs close. Final stack: [1]. ✓' });
+    return f;
+  })();
+
+  // ── TIMEOUT PATH (2-of-2 multisig pre-signed HTLC-timeout tx) ─────────
+  const TIM = (() => {
+    const ZS = '0';                  // dummy 0 for OP_CHECKMULTISIG
+    const ZE = '<empty>';            // empty placeholder ("not 32 bytes")
+    const rsig = '<remote_sig>';
+    const lsig = '<local_sig>';
+    const expRev = '<rev_pub_h160>';
+    const remPub = '<remote_htlcpubkey>';
+    const locPub = '<local_htlcpubkey>';
+    const f = [];
+    f.push({ cur:[], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(ZE,'data',true)],
+      narr:'Witness pushed: 0 (CHECKMULTISIG dummy), <remote_sig>, <local_sig>, <empty>. The bottom 0 satisfies the historic OP_CHECKMULTISIG off-by-one bug. The top empty push is the placeholder where a preimage would go in the success path — its zero size will route execution into the timeout branch.' });
+    f.push({ cur:[1], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(ZE), I(ZE,'data',true)],
+      narr:'OP_DUP duplicates the top empty item.' });
+    f.push({ cur:[2], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(ZE), I('h160(<empty>) = b472a266…','data',true)],
+      narr:'OP_HASH160 of the empty bytestring is b472a266… — this will not match the revocation hash.' });
+    f.push({ cur:[3], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(ZE), I('b472a266…'), I(expRev+' = 0142f909…','data',true)],
+      narr:'Push the script-encoded revocation hash 0142f909…' });
+    f.push({ cur:[4], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(ZE), I('0','bool-false',true)],
+      narr:'OP_EQUAL: b472a266… ≠ 0142f909…. Push 0.' });
+    f.push({ cur:[5], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(ZE)],
+      narr:'OP_IF pops 0; takes the else-branch (not a revocation spend).' });
+    f.push({ cur:[7,8], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(ZE), I(remPub+' = 0359a4d6…','data',true)],
+      narr:'Push remote_htlcpubkey.' });
+    f.push({ cur:[9], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(remPub), I(ZE,'data',true)],
+      narr:'OP_SWAP — the empty placeholder is on top so we can size-test it.' });
+    f.push({ cur:[10], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(remPub), I(ZE), I('0','num',true)],
+      narr:'OP_SIZE pushes the byte length of the top item — the empty placeholder is 0 bytes.' });
+    f.push({ cur:[11], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(remPub), I(ZE), I('0','num'), I('32','num',true)],
+      narr:'Push 32.' });
+    f.push({ cur:[12], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(remPub), I(ZE), I('0','bool-false',true)],
+      narr:'OP_EQUAL: 0 ≠ 32. Push 0. (Size mismatch is exactly what flags this as a timeout spend.)' });
+    f.push({ cur:[13], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(remPub), I(ZE)],
+      narr:'OP_NOTIF pops 0; takes the if-branch — the timeout path.' });
+    f.push({ cur:[14], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(remPub)],
+      narr:'OP_DROP removes the empty placeholder. We have used it only as a path-selector; it is no longer needed.' });
+    f.push({ cur:[15], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I(remPub), I('2','num',true)],
+      narr:'Push 2 — to become the pubkey count, but we still need to position the local pubkey.' });
+    f.push({ cur:[16], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I('2','num'), I(remPub,'data',true)],
+      narr:'OP_SWAP — now 2 sits below remote_htlcpubkey. (We want CHECKMULTISIG\'s pubkey count on top of both pubkeys.)' });
+    f.push({ cur:[17], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I('2','num'), I(remPub), I(locPub+' = 0289a4d6…','data',true)],
+      narr:'Push local_htlcpubkey.' });
+    f.push({ cur:[18], skip:[6,20,21,22,23,24],
+      stack:[I(ZS,'num'), I(rsig), I(lsig), I('2','num'), I(remPub), I(locPub), I('2','num',true)],
+      narr:'Push 2 (the signature count m for OP_CHECKMULTISIG).' });
+    f.push({ cur:[19], skip:[6,20,21,22,23,24],
+      stack:[I('1','bool-true',true)],
+      narr:'OP_CHECKMULTISIG pops in order: 2 (m), local_pub, remote_pub, 2 (n), local_sig, remote_sig, dummy 0. Verifies both signatures against the pre-signed HTLC-timeout transaction. Both valid → push 1. The local node is now committed to broadcasting that second-stage tx, which itself has its own CSV delay before to_local can be claimed.' });
+    f.push({ cur:[25,26], skip:[6,20,21,22,23,24],
+      stack:[I('1','bool-true')],
+      narr:'OP_ENDIFs close. Final stack: [1]. ✓ The output may now be claimed by the HTLC-timeout transaction.' });
+    return f;
+  })();
+
+  const PATHS = {
+    rev: { name:'Revocation', frames: REV,
+           specimens: [['<rev_sig>',     SPEC.rev_sig],
+                       ['<rev_pubkey>',  SPEC.rev_pubkey.slice(0,12)+'…'+SPEC.rev_pubkey.slice(-4)],
+                       ['<rev_pub_h160>',SPEC.rev_pub_h160]] },
+    suc: { name:'Success',    frames: SUC,
+           specimens: [['<remote_sig>',       SPEC.remote_sig],
+                       ['<preimage R>',       SPEC.preimage_R],
+                       ['payment_hash = SHA256(R)', SPEC.payment_hash_H],
+                       ['<rmd_payment_hash>', SPEC.rmd_payment_hash + '   // == HASH160(R)'],
+                       ['<remote_htlcpubkey>',SPEC.remote_pub.slice(0,12)+'…'+SPEC.remote_pub.slice(-4)]] },
+    tim: { name:'Timeout',    frames: TIM,
+           specimens: [['<remote_sig>',       SPEC.remote_sig],
+                       ['<local_sig>',        SPEC.local_sig],
+                       ['<remote_htlcpubkey>',SPEC.remote_pub.slice(0,12)+'…'+SPEC.remote_pub.slice(-4)],
+                       ['<local_htlcpubkey>', SPEC.local_pub.slice(0,12)+'…'+SPEC.local_pub.slice(-4)],
+                       ['HASH160(<empty>)',   SPEC.h160_empty]] }
+  };
+
+  // ── Render ────────────────────────────────────────────────────────────
+  const $ = (id) => document.getElementById(id);
+  const elScript = $('op-script');
+  const elStack  = $('op-stack');
+  const elNarr   = $('op-narr');
+  const elFnum   = $('op-frame-num');
+  const elFtot   = $('op-frame-tot');
+  const elSpecs  = $('op-specimens');
+
+  let curPath = 'suc';
+  let frameIdx = 0;
+
+  function renderSpecimens(){
+    const p = PATHS[curPath];
+    elSpecs.innerHTML = '<div style="font-weight:600;margin-bottom:0.3em">Specimens — ' + p.name + ' path:</div>'
+      + p.specimens.map(([k,v]) => `<div class="op-spec-row"><span style="min-width:14em">${k}</span><span style="color:inherit;font-weight:500;word-break:break-all">${v}</span></div>`).join('');
+  }
+
+  function renderScript(curSet, skipSet){
+    const cur = new Set(curSet || []);
+    const skip = new Set(skipSet || []);
+    elScript.innerHTML = LINES.map(l => {
+      const cls = ['op-line'];
+      if (cur.has(l.n))  cls.push('cur');
+      else if (skip.has(l.n)) cls.push('skip');
+      if (l.tag) cls.push('tag');
+      return `<span class="${cls.join(' ')}">${String(l.n).padStart(2,' ')}: ${l.text.replace(/</g,'&lt;')}</span>`;
+    }).join('');
+  }
+
+  function renderStack(items){
+    if (!items.length){
+      elStack.innerHTML = '<div class="stk-empty">(empty)</div>';
+      return;
+    }
+    elStack.innerHTML = items.map(it => {
+      const cls = ['stk-item'];
+      if (it.flash) cls.push('flash');
+      if (it.kind === 'bool-true')  cls.push('bool-true');
+      if (it.kind === 'bool-false') cls.push('bool-false');
+      return `<div class="${cls.join(' ')}">${it.label.replace(/</g,'&lt;')}</div>`;
+    }).join('');
+  }
+
+  function render(){
+    const p = PATHS[curPath];
+    const f = p.frames[frameIdx];
+    elFnum.textContent = String(frameIdx);
+    elFtot.textContent = String(p.frames.length - 1);
+    renderScript(f.cur, f.skip);
+    renderStack(f.stack);
+    elNarr.innerHTML = `<div><strong>${p.name} path · frame ${frameIdx}/${p.frames.length-1}:</strong> ${f.narr}</div>`;
+    $('op-prev-btn').disabled = frameIdx === 0;
+    $('op-next-btn').disabled = frameIdx === p.frames.length - 1;
+    // highlight active path button
+    ['rev','suc','tim'].forEach(k => {
+      $('op-path-'+k).style.fontWeight = (k === curPath) ? '700' : '400';
+      $('op-path-'+k).style.background = (k === curPath) ? 'rgba(247,147,26,0.25)' : '';
+    });
+  }
+
+  function selectPath(p){
+    curPath = p;
+    frameIdx = 0;
+    renderSpecimens();
+    render();
+  }
+
+  $('op-path-rev').addEventListener('click', () => selectPath('rev'));
+  $('op-path-suc').addEventListener('click', () => selectPath('suc'));
+  $('op-path-tim').addEventListener('click', () => selectPath('tim'));
+  $('op-prev-btn').addEventListener('click',  () => { if (frameIdx > 0) { frameIdx--; render(); } });
+  $('op-next-btn').addEventListener('click',  () => { const n = PATHS[curPath].frames.length; if (frameIdx < n - 1){ frameIdx++; render(); } });
+  $('op-reset-btn').addEventListener('click', () => { frameIdx = 0; render(); });
+
+  selectPath('suc');  // start on the most-instructive path
+})();
+</script>
+
+<h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.4.1</span>Worked Example: Alice Pays Carol 5M Sats via Bob</h3>
+
+<p>Assume two channels: our specimen Alice↔Bob (state #2 from §18.2.5: 50M / 50M), plus a Bob↔Carol channel that opened separately (50M / 50M). Carol has been waiting for a payment of 5,000,000 sats. Bob is willing to forward for a 1,000-sat fee.</p>
+
+<div class="box insight">
+<div class="box-title">Atomic Multi-Hop Payment, Step by Step</div>
+
+<p><strong>Phase 1 — Setup (off-chain, no transactions broadcast):</strong></p>
+<table style="margin:0.5em 0">
+<tr><th>Step</th><th>Who</th><th>Action</th></tr>
+<tr><td>0</td><td>Carol</td><td>Generates random 32-byte preimage <code>R</code>. Computes <code>H = SHA256(R)</code>. Sends Alice a Lightning invoice containing <code>H</code> + amount 5,000,000 + her node ID + min CLTV expiry.</td></tr>
+<tr><td>1</td><td>Alice</td><td>Routes the payment: discovers Alice→Bob→Carol path via gossip. Constructs an onion-encrypted message: outer layer for Bob (forward 5M to Carol, take 1k fee), inner layer for Carol (final payment, amount 5M).</td></tr>
+</table>
+
+<p style="margin-top:0.6em"><strong>Phase 2 — HTLCs locked forward:</strong></p>
+<table style="margin:0.5em 0">
+<tr><th>Step</th><th>Channel</th><th>State change</th></tr>
+<tr><td>2</td><td>Alice↔Bob</td><td>Update from state #2 (50M / 50M) to state #3: Alice 44,999,000 / Bob 50M / <strong>HTLC out 5,001,000</strong> sats locked to <code>H</code>, CLTV = current + 80 blocks.</td></tr>
+<tr><td>3</td><td>Bob↔Carol</td><td>Bob forwards: update Bob↔Carol channel to a new state with <strong>HTLC out 5,000,000</strong> sats locked to the same <code>H</code>, CLTV = current + 40 blocks (stricter — must resolve before Bob's upstream HTLC times out).</td></tr>
+</table>
+
+<p style="margin-top:0.6em"><strong>Phase 3 — Preimage revealed backward, HTLCs settle:</strong></p>
+<table style="margin:0.5em 0">
+<tr><th>Step</th><th>Channel</th><th>State change</th></tr>
+<tr><td>4</td><td>Bob↔Carol</td><td>Carol sends <code>update_fulfill_htlc</code> revealing <code>R</code>. Bob verifies <code>SHA256(R) = H</code>, accepts. Channel updates: HTLC removed, <strong>Carol +5M sats</strong>. New state: Bob 45M / Carol 55M.</td></tr>
+<tr><td>5</td><td>Alice↔Bob</td><td>Bob forwards <code>update_fulfill_htlc</code> with <code>R</code> to Alice. Alice verifies, channel updates: HTLC removed, <strong>Bob +5,001,000 sats</strong>. New state: Alice 44,999,000 / Bob 55,001,000.</td></tr>
+</table>
+
+<p style="margin-top:0.6em"><strong>Net effect across all parties:</strong></p>
+<table style="font-size:0.92em;margin:0.5em 0">
+<tr><th>Party</th><th>Δ Balance</th><th>Notes</th></tr>
+<tr><td>Alice</td><td><strong style="color:var(--input-red,#dc3232)">−5,001,000 sats</strong></td><td>Paid 5M to Carol + 1k routing fee to Bob</td></tr>
+<tr><td>Bob</td><td><strong style="color:var(--output-green,#009646)">+1,000 sats</strong></td><td>Earned routing fee. Net liquidity moved: 5,001,000 in from Alice, 5,000,000 out to Carol</td></tr>
+<tr><td>Carol</td><td><strong style="color:var(--output-green,#009646)">+5,000,000 sats</strong></td><td>Received the full payment</td></tr>
+<tr><td>Sum</td><td><strong>0 sats</strong></td><td>Lightning is conservation-of-sats, just like base Bitcoin</td></tr>
+</table>
+
+<p style="font-size:0.92em;margin-top:0.6em"><strong>Atomicity:</strong> if Carol disappears before step 4, the HTLCs simply time out — Alice gets her 5,001,000 back via the timeout path, Bob gets his 5,000,000 back. There is no scenario where Bob loses money but Carol gains; both HTLCs share the same <code>H</code>, so either both succeed (preimage revealed, both settle forward) or both fail (preimage never appears, both refund). The CLTV cushion (80 vs 40 blocks) gives Bob a 40-block window to claim his upstream HTLC after his downstream one expires — he is never left holding a paid-out forward with no recourse.</p>
+
+</div>
+
+<div class="box" style="border:1px solid var(--warm-gray,#807669);padding:1em;margin:1em 0">
+  <div class="box-title" style="font-weight:600;margin-bottom:0.6em">Interactive: Step Through the Atomic Route</div>
+  <p>Pick a scenario and walk forward step-by-step. Watch how Bob's <strong>net Δ from start</strong> goes <strong style="color:var(--input-red,#dc3232)">negative</strong> the moment he forwards (he has fronted his own liquidity) and only returns to positive after he claims upstream — that's the temporary loss the routing fee compensates for. The timeout scenario shows what happens if Carol never reveals <code>R</code>: every HTLC eventually expires and refunds, restoring the starting balances.</p>
+
+  <div style="display:flex;gap:0.5em;margin:0.7em 0;flex-wrap:wrap;align-items:center">
+    <button id="htlc-path-happy"   style="padding:0.4em 0.9em">Happy path (R revealed)</button>
+    <button id="htlc-path-timeout" style="padding:0.4em 0.9em">Timeout (Carol disappears)</button>
+    <span style="margin-left:auto;font-size:0.85em;color:var(--warm-gray,#807669)">block height <strong id="htlc-block">+0</strong></span>
+  </div>
+
+  <div style="display:flex;gap:0.5em;margin:0.4em 0">
+    <button id="htlc-prev-btn"  style="padding:0.4em 1em">← Prev</button>
+    <button id="htlc-next-btn"  style="padding:0.4em 1em;font-weight:600">Next →</button>
+    <button id="htlc-reset-btn" style="padding:0.4em 1em">Reset</button>
+    <span style="margin-left:auto;font-size:0.85em;color:var(--warm-gray,#807669);align-self:center">step <strong id="htlc-step-num">0</strong> / <span id="htlc-step-total">0</span></span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:0.5em;margin:0.8em 0;font-family:ui-monospace,Menlo,monospace;font-size:0.82em">
+    <div id="htlc-alice" class="htlc-node"></div>
+    <div id="htlc-bob"   class="htlc-node"></div>
+    <div id="htlc-carol" class="htlc-node"></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5em;margin:0.5em 0;font-family:ui-monospace,Menlo,monospace;font-size:0.78em">
+    <div id="htlc-edge-ab" style="background:rgba(0,0,0,0.04);border-radius:5px;padding:0.5em;text-align:center"></div>
+    <div id="htlc-edge-bc" style="background:rgba(0,0,0,0.04);border-radius:5px;padding:0.5em;text-align:center"></div>
+  </div>
+
+  <div id="htlc-narr" style="margin-top:0.7em;padding:0.7em 0.9em;background:rgba(0,0,0,0.05);border-radius:5px;font-size:0.9em;line-height:1.5;min-height:4em"></div>
+
+  <style>
+    .htlc-node {
+      background: rgba(0,0,0,0.03);
+      border: 1px solid var(--warm-gray,#807669);
+      border-radius: 6px;
+      padding: 0.7em 0.8em;
+      line-height: 1.5;
+    }
+    .htlc-node.alice { border-color: var(--midnight,#191970); background: rgba(41,98,255,0.05); }
+    .htlc-node.bob   { border-color: var(--bitcoin,#f7931a); background: rgba(247,147,26,0.05); }
+    .htlc-node.carol { border-color: var(--output-green,#009646); background: rgba(0,150,70,0.05); }
+    .htlc-node .name      { font-weight:700;font-size:1.05em;margin-bottom:0.4em;display:flex;justify-content:space-between }
+    .htlc-node .role      { font-size:0.78em;color:var(--warm-gray,#807669);font-weight:400 }
+    .htlc-node .row       { display:flex;justify-content:space-between;margin:0.16em 0 }
+    .htlc-node .row.sub   { font-size:0.86em;color:var(--warm-gray,#807669) }
+    .htlc-node .row.delta { margin-top:0.35em;padding-top:0.35em;border-top:1px dashed rgba(0,0,0,0.18);font-weight:700 }
+    .htlc-node .knows-yes { color:var(--output-green,#009646);font-weight:700 }
+    .htlc-node .knows-no  { color:var(--warm-gray,#807669) }
+    .htlc-node .delta-up   { color:var(--output-green,#009646) }
+    .htlc-node .delta-down { color:var(--input-red,#dc3232) }
+    .htlc-node .delta-zero { color:var(--midnight,#191970) }
+    .htlc-edge-locked   { color:var(--input-red,#dc3232) }
+    .htlc-edge-expired  { color:var(--input-red,#dc3232);font-weight:700 }
+    .htlc-edge-settled  { color:var(--output-green,#009646);font-weight:700 }
+    .htlc-edge-refunded { color:var(--midnight,#191970);font-weight:700 }
+    .htlc-edge-empty    { color:var(--warm-gray,#807669) }
+    #htlc-path-happy.active, #htlc-path-timeout.active { background:rgba(247,147,26,0.25);font-weight:700 }
+  </style>
+</div>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const elAlice  = $('htlc-alice');
+  const elBob    = $('htlc-bob');
+  const elCarol  = $('htlc-carol');
+  const elEdgeAB = $('htlc-edge-ab');
+  const elEdgeBC = $('htlc-edge-bc');
+  const elNarr   = $('htlc-narr');
+  const elStepN  = $('htlc-step-num');
+  const elStepT  = $('htlc-step-total');
+  const elBlock  = $('htlc-block');
+  const btnPrev  = $('htlc-prev-btn');
+  const btnNext  = $('htlc-next-btn');
+  const btnReset = $('htlc-reset-btn');
+
+  // ── Frame shape ──────────────────────────────────────────────────────
+  // ab.state: 'init' | 'locked' | 'settled' | 'expired' | 'refunded'
+  // bc.state: same
+  // ab.htlc:  { from, amount, expiry } when locked
+  // h: current block height offset
+  // knowsR: { alice, bob, carol } booleans
+  // narr: narration string
+
+  // ── HAPPY PATH (R revealed) ──────────────────────────────────────────
+  const HAPPY = [
+    { // 0 — initial
+      ab: { state:'init', aliceBal: 50_000_000, bobBal: 50_000_000, htlc: null },
+      bc: { state:'init', bobBal:   50_000_000, carolBal: 50_000_000, htlc: null },
+      h: 0, knowsR: { alice:false, bob:false, carol:true },
+      narr: 'Initial. Two open channels: Alice↔Bob 50M/50M, Bob↔Carol 50M/50M. Carol generated a 32-byte preimage R and committed to its hash H=SHA256(R). She handed H (never R) to Alice via a Lightning invoice. Alice wants to pay Carol 5,000,000 sats; Bob will route for a 1,000-sat fee.'
+    },
+    { // 1 — Alice→Bob HTLC offered
+      ab: { state:'locked', aliceBal: 44_999_000, bobBal: 50_000_000, htlc: { from:'Alice', amount: 5_001_000, expiry:'+80' } },
+      bc: { state:'init',   bobBal:   50_000_000, carolBal: 50_000_000, htlc: null },
+      h: 0, knowsR: { alice:false, bob:false, carol:true },
+      narr: 'Alice locks 5,001,000 sats into an upstream HTLC: payable to Bob if he reveals R within 80 blocks; refundable to Alice otherwise. Alice\'s settled balance drops by 5,001,000. Bob\'s settled balance is unchanged — the HTLC is "in limbo" between them, payable to whoever wins the cryptographic condition.'
+    },
+    { // 2 — Bob→Carol HTLC offered (Bob fronts his liquidity)
+      ab: { state:'locked', aliceBal: 44_999_000, bobBal: 50_000_000, htlc: { from:'Alice', amount: 5_001_000, expiry:'+80' } },
+      bc: { state:'locked', bobBal:   45_000_000, carolBal: 50_000_000, htlc: { from:'Bob',   amount: 5_000_000, expiry:'+40' } },
+      h: 0, knowsR: { alice:false, bob:false, carol:true },
+      narr: 'Bob forwards by locking 5,000,000 of HIS OWN sats into a downstream HTLC under the same H. Bob\'s BC settled balance drops 50M→45M. Bob\'s total settled is now 50M+45M = 95,000,000 — he is DOWN 5,000,000 sats vs. start. He has fronted Carol\'s payment from his liquidity. CLTV cushion: outgoing +40 < incoming +80, giving Bob a 40-block window to react.'
+    },
+    { // 3 — Carol claims downstream (reveals R to Bob)
+      ab: { state:'locked', aliceBal: 44_999_000, bobBal: 50_000_000, htlc: { from:'Alice', amount: 5_001_000, expiry:'+80' } },
+      bc: { state:'settled', bobBal: 45_000_000, carolBal: 55_000_000, htlc: null },
+      h: 0, knowsR: { alice:false, bob:true, carol:true },
+      narr: 'Carol sends update_fulfill_htlc revealing R to Bob. Bob verifies SHA256(R)=H, removes the BC HTLC, credits Carol +5M. Bob\'s BC settled stays 45M — he has now PERMANENTLY paid out 5,000,000 to Carol. Bob is still down 5M overall, but he now KNOWS R, so the upstream HTLC has become claimable for him. The risk window is open: he must forward R to Alice before block +80 or he loses the 5M for good.'
+    },
+    { // 4 — Bob claims upstream (forwards R to Alice)
+      ab: { state:'settled', aliceBal: 44_999_000, bobBal: 55_001_000, htlc: null },
+      bc: { state:'settled', bobBal:   45_000_000, carolBal: 55_000_000, htlc: null },
+      h: 0, knowsR: { alice:true, bob:true, carol:true },
+      narr: 'Bob immediately forwards R to Alice. Alice verifies SHA256(R)=H, settles the AB HTLC, credits Bob 5,001,000. Bob\'s AB settled jumps 50M→55,001,000. Total Bob = 55,001,000 + 45,000,000 = 100,001,000 → Δ +1,000 (the routing fee). The risk window has CLOSED. Both HTLCs have settled atomically off-chain.'
+    },
+    { // 5 — net summary
+      ab: { state:'settled', aliceBal: 44_999_000, bobBal: 55_001_000, htlc: null },
+      bc: { state:'settled', bobBal:   45_000_000, carolBal: 55_000_000, htlc: null },
+      h: 0, knowsR: { alice:true, bob:true, carol:true },
+      narr: 'Net: Alice −5,001,000 (paid 5M + 1k fee). Bob +1,000 (forwarded 5,001k in, sent 5,000k out — kept the 1,000 spread). Carol +5,000,000. Sum 0. The chain saw zero of this — only an AB channel funding output and a BC channel funding output exist on-chain; their balance updates were entirely off-chain.'
+    },
+    { // 6 — pedagogical recap
+      ab: { state:'settled', aliceBal: 44_999_000, bobBal: 55_001_000, htlc: null },
+      bc: { state:'settled', bobBal:   45_000_000, carolBal: 55_000_000, htlc: null },
+      h: 0, knowsR: { alice:true, bob:true, carol:true },
+      narr: 'What just happened: Bob took on a brief −5,000,000 exposure between step 3 (Carol claimed) and step 4 (Bob claimed upstream). His routing fee of 1,000 sats compensates for that exposure plus the operational cost of running a high-availability node. The timeout scenario (other button) shows what happens if Carol never reveals R — Bob never enters the −5M state at all because he refunds his downstream HTLC after the +40 deadline.'
+    }
+  ];
+
+  // ── TIMEOUT PATH (Carol disappears) ───────────────────────────────────
+  const TIMEOUT = [
+    { // 0 — initial (same as HAPPY 0)
+      ab: { state:'init', aliceBal: 50_000_000, bobBal: 50_000_000, htlc: null },
+      bc: { state:'init', bobBal:   50_000_000, carolBal: 50_000_000, htlc: null },
+      h: 0, knowsR: { alice:false, bob:false, carol:true },
+      narr: 'Initial. Same setup as the happy path: AB 50M/50M, BC 50M/50M, Carol holds R. Now imagine Carol\'s node is offline (or malicious) and never sends update_fulfill_htlc.'
+    },
+    { // 1 — Alice→Bob HTLC offered
+      ab: { state:'locked', aliceBal: 44_999_000, bobBal: 50_000_000, htlc: { from:'Alice', amount: 5_001_000, expiry:'+80' } },
+      bc: { state:'init',   bobBal:   50_000_000, carolBal: 50_000_000, htlc: null },
+      h: 0, knowsR: { alice:false, bob:false, carol:true },
+      narr: 'Alice locks 5,001,000 in an upstream HTLC, deadline +80. Same as happy path so far — Alice doesn\'t know yet that Carol won\'t respond.'
+    },
+    { // 2 — Bob→Carol HTLC offered (Bob fronts; same as HAPPY 2)
+      ab: { state:'locked', aliceBal: 44_999_000, bobBal: 50_000_000, htlc: { from:'Alice', amount: 5_001_000, expiry:'+80' } },
+      bc: { state:'locked', bobBal:   45_000_000, carolBal: 50_000_000, htlc: { from:'Bob',   amount: 5_000_000, expiry:'+40' } },
+      h: 0, knowsR: { alice:false, bob:false, carol:true },
+      narr: 'Bob forwards: locks 5,000,000 of his liquidity to Carol, deadline +40. Bob is down 5M settled — same temporary exposure as in the happy path. Now everyone waits for Carol.'
+    },
+    { // 3 — time passes, no fulfill
+      ab: { state:'locked', aliceBal: 44_999_000, bobBal: 50_000_000, htlc: { from:'Alice', amount: 5_001_000, expiry:'+80' } },
+      bc: { state:'locked', bobBal:   45_000_000, carolBal: 50_000_000, htlc: { from:'Bob',   amount: 5_000_000, expiry:'+40' } },
+      h: 25, knowsR: { alice:false, bob:false, carol:true },
+      narr: 'Block +25. Carol has not sent update_fulfill_htlc. The HTLCs remain locked — funds in limbo on both channels. Bob remains at Δ −5,000,000 settled, but he is patient: the BC deadline (+40) is still 15 blocks away.'
+    },
+    { // 4 — BC HTLC expires, Bob refunds
+      ab: { state:'locked',   aliceBal: 44_999_000, bobBal: 50_000_000, htlc: { from:'Alice', amount: 5_001_000, expiry:'+80' } },
+      bc: { state:'refunded', bobBal:   50_000_000, carolBal: 50_000_000, htlc: null },
+      h: 40, knowsR: { alice:false, bob:false, carol:true },
+      narr: 'Block +40. The BC HTLC expires. Bob broadcasts an HTLC-timeout transaction (or, if cooperative, the channel state simply removes the HTLC and refunds Bob off-chain). BC is back to 50M/50M. Bob has recovered his 5M — Δ is back to 0. The AB HTLC is still locked, but Bob is no longer at risk: he has 40 more blocks for Alice\'s side to also expire, and crucially, since he never learned R, he has no way to claim the AB HTLC anyway.'
+    },
+    { // 5 — AB HTLC expires, Alice refunds
+      ab: { state:'refunded', aliceBal: 50_000_000, bobBal: 50_000_000, htlc: null },
+      bc: { state:'refunded', bobBal:   50_000_000, carolBal: 50_000_000, htlc: null },
+      h: 80, knowsR: { alice:false, bob:false, carol:true },
+      narr: 'Block +80. The AB HTLC expires. Alice claims her refund — AB returns to 50M/50M. The whole route has timed out and unwound. Net: every party is exactly where they started. Lightning\'s atomicity guarantee held — the payment did not partially complete.'
+    },
+    { // 6 — recap
+      ab: { state:'refunded', aliceBal: 50_000_000, bobBal: 50_000_000, htlc: null },
+      bc: { state:'refunded', bobBal:   50_000_000, carolBal: 50_000_000, htlc: null },
+      h: 80, knowsR: { alice:false, bob:false, carol:true },
+      narr: 'Why the CLTV cushion matters: Bob\'s outgoing HTLC expires 40 blocks BEFORE his incoming. If it were the other way around (incoming expires first), Carol could wait until block +79, then reveal R to Bob — and Bob would not have time to forward R to Alice before the AB HTLC expired. Bob would be left with R but no claim, paying 5M out of pocket. The 40-block cushion makes that race impossible. Routing fees compensate Bob for the operational cost of being available to react within that window.'
+    }
+  ];
+
+  const PATHS = { happy: HAPPY, timeout: TIMEOUT };
+  let pathKey = 'happy';
+  let stepIdx = 0;
+
+  const START = { aliceAB: 50_000_000, bobAB: 50_000_000, bobBC: 50_000_000, carolBC: 50_000_000 };
+
+  function fmt(n){ return n.toLocaleString(); }
+  function signed(n){ return (n>0?'+':'') + fmt(n); }
+
+  function deltaCls(d){ return d > 0 ? 'delta-up' : (d < 0 ? 'delta-down' : 'delta-zero'); }
+  function deltaWarn(d){ return d < 0 ? ' ⚠' : (d > 0 ? ' ✓' : ''); }
+
+  function renderAlice(s){
+    const settled = s.ab.aliceBal;
+    const locked  = (s.ab.htlc && s.ab.htlc.from === 'Alice') ? s.ab.htlc.amount : 0;
+    const delta   = settled + locked - START.aliceAB;
+    const krCls = s.knowsR.alice ? 'knows-yes' : 'knows-no';
+    elAlice.className = 'htlc-node alice';
+    elAlice.innerHTML = `<div class="name">Alice<span class="role">sender</span></div>
+      <div class="row"><span>AB settled:</span><span><strong>${fmt(settled)}</strong></span></div>
+      <div class="row sub"><span>AB locked-in-HTLC:</span><span>${locked ? fmt(locked) : '—'}</span></div>
+      <div class="row"><span>knows R:</span><span class="${krCls}">${s.knowsR.alice?'yes ✓':'no ✗'}</span></div>
+      <div class="row delta"><span>Δ vs start:</span><span class="${deltaCls(delta)}">${signed(delta)}${deltaWarn(delta)}</span></div>`;
+  }
+
+  function renderBob(s){
+    // Bob's settled across both channels. We deliberately do NOT count locked HTLCs
+    // (offered or received) toward Bob's "available" balance — they are conditional.
+    const abSettled = s.ab.bobBal;
+    const bcSettled = s.bc.bobBal;
+    const total = abSettled + bcSettled;
+    const delta = total - (START.bobAB + START.bobBC);
+    const lockedOut = (s.bc.htlc && s.bc.htlc.from === 'Bob') ? s.bc.htlc.amount : 0;
+    const lockedIn  = (s.ab.htlc && s.ab.htlc.from === 'Alice') ? s.ab.htlc.amount : 0;
+    const krCls = s.knowsR.bob ? 'knows-yes' : 'knows-no';
+    elBob.className = 'htlc-node bob';
+    elBob.innerHTML = `<div class="name">Bob<span class="role">router</span></div>
+      <div class="row sub"><span>AB-side settled:</span><span>${fmt(abSettled)}</span></div>
+      <div class="row sub"><span>BC-side settled:</span><span>${fmt(bcSettled)}</span></div>
+      <div class="row"><span>total settled:</span><span><strong>${fmt(total)}</strong></span></div>
+      <div class="row sub"><span>HTLC owed downstream:</span><span>${lockedOut ? fmt(lockedOut) : '—'}</span></div>
+      <div class="row sub"><span>HTLC claimable upstream:</span><span>${(lockedIn && s.knowsR.bob) ? fmt(lockedIn)+' (knows R)' : (lockedIn ? fmt(lockedIn)+' (needs R)' : '—')}</span></div>
+      <div class="row"><span>knows R:</span><span class="${krCls}">${s.knowsR.bob?'yes ✓':'no ✗'}</span></div>
+      <div class="row delta"><span>Δ vs start:</span><span class="${deltaCls(delta)}">${signed(delta)}${deltaWarn(delta)}</span></div>`;
+  }
+
+  function renderCarol(s){
+    const settled = s.bc.carolBal;
+    const delta = settled - START.carolBC;
+    const krCls = s.knowsR.carol ? 'knows-yes' : 'knows-no';
+    elCarol.className = 'htlc-node carol';
+    elCarol.innerHTML = `<div class="name">Carol<span class="role">receiver</span></div>
+      <div class="row"><span>BC settled:</span><span><strong>${fmt(settled)}</strong></span></div>
+      <div class="row sub"><span>BC locked-in-HTLC:</span><span>—</span></div>
+      <div class="row"><span>knows R:</span><span class="${krCls}">${s.knowsR.carol?'yes ✓':'no ✗'}</span></div>
+      <div class="row delta"><span>Δ vs start:</span><span class="${deltaCls(delta)}">${signed(delta)}${deltaWarn(delta)}</span></div>`;
+  }
+
+  function renderEdge(el, label, channel){
+    if (channel.state === 'locked'){
+      const dir = channel.htlc.from === 'Alice' ? 'Alice → Bob' : 'Bob → Carol';
+      el.className = 'htlc-edge-locked';
+      el.innerHTML = `<strong>${label}</strong><br>HTLC LOCKED · ${fmt(channel.htlc.amount)} sats · ${dir} · CLTV ${channel.htlc.expiry} · payable to receiver if R revealed`;
+    } else if (channel.state === 'settled'){
+      el.className = 'htlc-edge-settled';
+      el.innerHTML = `<strong>${label}</strong><br>HTLC SETTLED · R revealed · receiver credited`;
+    } else if (channel.state === 'refunded'){
+      el.className = 'htlc-edge-refunded';
+      el.innerHTML = `<strong>${label}</strong><br>HTLC EXPIRED · refunded to sender · channel back to baseline`;
+    } else {
+      el.className = 'htlc-edge-empty';
+      el.innerHTML = `<strong>${label}</strong><br>(no HTLC in flight)`;
+    }
+  }
+
+  function render(){
+    const frames = PATHS[pathKey];
+    const s = frames[stepIdx];
+    elStepN.textContent = String(stepIdx);
+    elStepT.textContent = String(frames.length - 1);
+    elBlock.textContent = '+' + s.h;
+
+    renderAlice(s);
+    renderBob(s);
+    renderCarol(s);
+    renderEdge(elEdgeAB, 'Alice ↔ Bob channel', s.ab);
+    renderEdge(elEdgeBC, 'Bob ↔ Carol channel', s.bc);
+
+    elNarr.innerHTML = `<div><strong>${pathKey === 'happy' ? 'Happy' : 'Timeout'} path · step ${stepIdx}/${frames.length-1}:</strong> ${s.narr}</div>`;
+    btnPrev.disabled = stepIdx === 0;
+    btnNext.disabled = stepIdx === frames.length - 1;
+
+    // active path button
+    $('htlc-path-happy').classList.toggle('active', pathKey === 'happy');
+    $('htlc-path-timeout').classList.toggle('active', pathKey === 'timeout');
+  }
+
+  function selectPath(p){ pathKey = p; stepIdx = 0; render(); }
+
+  $('htlc-path-happy').addEventListener('click',   () => selectPath('happy'));
+  $('htlc-path-timeout').addEventListener('click', () => selectPath('timeout'));
+  btnNext.addEventListener('click',  () => { const n = PATHS[pathKey].length; if (stepIdx < n - 1){ stepIdx++; render(); } });
+  btnPrev.addEventListener('click',  () => { if (stepIdx > 0){ stepIdx--; render(); } });
+  btnReset.addEventListener('click', () => { stepIdx = 0; render(); });
+  selectPath('happy');
+})();
+</script>
+
 <h2 id="closing-transactions"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.5</span>Closing Transactions</h2>
-<p>A Lightning channel can close in three ways:</p>
+
+<p>A Lightning channel can close in three ways. Which path the channel takes depends on the answers to two questions: <em>are both parties online and cooperating?</em> and <em>has either party already broadcast a revoked commitment?</em></p>
+
+<div style="margin:1.2em auto;max-width:720px;font-size:0.88em">
+  <div style="background:var(--midnight-10,rgba(25,25,112,0.06));border:2px solid var(--midnight,#191970);border-radius:6px;padding:0.8em;text-align:center;font-weight:600">
+    Channel needs to close
+  </div>
+  <div style="text-align:center;color:var(--warm-gray,#807669);margin:0.3em 0">↓</div>
+  <div style="background:var(--midnight-10,rgba(25,25,112,0.06));border:1px solid var(--midnight,#191970);border-radius:6px;padding:0.6em;text-align:center">
+    Both parties online and willing to cooperate?
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0.6em">
+    <div>
+      <div style="text-align:center;color:var(--output-green,#009646);font-weight:600">YES ↓</div>
+      <div style="background:rgba(0,150,70,0.08);border:2px solid var(--output-green,#009646);border-radius:6px;padding:0.7em;margin-top:0.3em">
+        <div style="font-weight:700;color:var(--output-green,#009646);text-align:center">§18.5.1 Cooperative Close</div>
+        <div style="margin-top:0.4em;font-size:0.92em">Both sign one settlement transaction directly spending the funding output. No CSV delays, no HTLCs to resolve. Funds available <strong>at next confirmation</strong>. Cheapest, fastest close.</div>
+      </div>
+    </div>
+    <div>
+      <div style="text-align:center;color:var(--bitcoin,#f7931a);font-weight:600">NO ↓</div>
+      <div style="background:rgba(247,147,26,0.08);border:1px solid var(--bitcoin,#f7931a);border-radius:6px;padding:0.6em;margin-top:0.3em;text-align:center">
+        Did the broadcaster publish a <em>revoked</em> commitment?
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6em;margin-top:0.6em">
+        <div>
+          <div style="text-align:center;color:var(--bitcoin,#f7931a);font-weight:600;font-size:0.85em">NO ↓</div>
+          <div style="background:rgba(247,147,26,0.08);border:2px solid var(--bitcoin,#f7931a);border-radius:6px;padding:0.6em;margin-top:0.2em">
+            <div style="font-weight:700;color:var(--bitcoin,#f7931a);text-align:center;font-size:0.9em">§18.5.2 Force Close</div>
+            <div style="margin-top:0.3em;font-size:0.84em">Broadcaster's <code>to_local</code> waits 144 blocks (CSV); counterparty's <code>to_remote</code> immediate. HTLCs resolved via 2nd-stage txs.</div>
+          </div>
+        </div>
+        <div>
+          <div style="text-align:center;color:var(--input-red,#dc3232);font-weight:600;font-size:0.85em">YES ↓</div>
+          <div style="background:rgba(220,50,50,0.08);border:2px solid var(--input-red,#dc3232);border-radius:6px;padding:0.6em;margin-top:0.2em">
+            <div style="font-weight:700;color:var(--input-red,#dc3232);text-align:center;font-size:0.9em">§18.5.3 Penalty Close</div>
+            <div style="margin-top:0.3em;font-size:0.84em">Counterparty (or watchtower) sweeps <strong>both</strong> outputs via revocation key. Cheater loses entire balance.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.5.1</span>Cooperative Close</h3>
 <p>Both parties agree on the final balance and co-sign a <strong>closing transaction</strong> that spends the funding output directly to each party's address. No timelocks, no HTLCs, no delays—the simplest and most efficient close.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">18.5.2</span>Force Close (Unilateral)</h3>

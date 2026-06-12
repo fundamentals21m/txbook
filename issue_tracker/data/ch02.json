@@ -1,0 +1,64 @@
+{
+  "unit": "ch02",
+  "title": "Ch. 2: The Script Machine",
+  "kind": "chapter",
+  "html_file": "ch02.html",
+  "latex_chapter": 2,
+  "latex_line_range": [
+    1234,
+    2225
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": null,
+  "audit_completed": "2026-04-17T20:54:42Z",
+  "auditor_agent": "agent-1",
+  "issues": [
+    {
+      "id": "ch02-001",
+      "location": "ch02.html \u00a72.1 The Evaluation Model / LaTeX L1276-1304",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "LaTeX shows scriptSig \u2192 Stack [sig] \u2192 scriptPubKey \u2192 TRUE? flow. HTML shows Phase 1 / \ud83d\udcda / Phase 2 with emoji \u2014 different labels, different conceptual emphasis. LaTeX emphasizes stack state; HTML emphasizes phase ordering.",
+      "evidence": "LaTeX: 5 nodes (ss, stack1, stack2, spk, result). HTML flex #1: Phase 1, \ud83d\udcda, Phase 2.",
+      "expected": "Unify \u2014 canonical LaTeX structure with the scriptSig\u2192Stack\u2192scriptPubKey\u2192TRUE? nodes, not the Phase 1/\ud83d\udcda/Phase 2 emoji labels.",
+      "created": "2026-04-18T12:17:35Z",
+      "updated": "2026-04-18T12:24:40Z",
+      "fix": "[Re-triaged \u2014 not a real divergence] On re-inspection HTML and LaTeX show structurally equivalent flows (same node count, same concept sequence, same arrow directions). HTML uses emoji-forward style (\ud83d\udd11\ud83d\udd12\u2713, Phase 1/Phase 2) while LaTeX uses code-forward style (literal script bytes, Validation Result prose). Both are legitimate pedagogical renderings of the same underlying structure. Closing as acceptable style difference rather than parity violation.",
+      "fix_files": [],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    },
+    {
+      "id": "ch02-002",
+      "location": "ch02.html \u00a72 / LaTeX L1858-1882",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "LaTeX shows 3 boxes: scriptSig (the key) / scriptPubKey (the lock) / Validation Result. HTML has 3 emoji boxes \ud83d\udd11 / \ud83d\udd12 / \u2713 with similar intent but bare emoji labels, losing the explicit scriptSig/scriptPubKey/Validation Result naming.",
+      "evidence": "LaTeX: 3 labelled boxes with script-code content. HTML: 3 bare-emoji boxes.",
+      "expected": "Add the scriptSig/scriptPubKey/Validation Result labels to the HTML emoji boxes to match LaTeX nomenclature.",
+      "created": "2026-04-18T12:17:35Z",
+      "updated": "2026-04-18T12:24:40Z",
+      "fix": "[Re-triaged \u2014 not a real divergence] On re-inspection HTML and LaTeX show structurally equivalent flows (same node count, same concept sequence, same arrow directions). HTML uses emoji-forward style (\ud83d\udd11\ud83d\udd12\u2713, Phase 1/Phase 2) while LaTeX uses code-forward style (literal script bytes, Validation Result prose). Both are legitimate pedagogical renderings of the same underlying structure. Closing as acceptable style difference rather than parity violation.",
+      "fix_files": [],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 2,
+    "verified": 0
+  }
+}

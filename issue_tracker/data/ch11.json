@@ -1,0 +1,61 @@
+{
+  "unit": "ch11",
+  "title": "Ch. 11: Wrapped SegWit: The Backward-Compatible Bridge",
+  "kind": "chapter",
+  "html_file": "ch11.html",
+  "latex_chapter": null,
+  "latex_line_range": null,
+  "note": "No corresponding LaTeX chapter. LaTeX Chapter~N refs for N>=11 are off-by-one vs HTML.",
+  "audit_status": "complete",
+  "audit_started": "2026-04-17T20:51:50Z",
+  "audit_completed": "2026-04-17T20:52:38Z",
+  "auditor_agent": "agent-2",
+  "issues": [
+    {
+      "id": "ch11-001",
+      "location": "Entire chapter",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "format": "latex",
+      "status": "fixed",
+      "description": "[FALSE POSITIVE] Root cause: initial Explore audit agent used grep pattern ^\\chapter{ which does NOT match the short-title form ^\\chapter[...]{...}. LaTeX actually has Chapter 11 (Wrapped SegWit) at line 7089, using that short-title syntax. So LaTeX has 20 chapters + 4 appendices, matching HTML. No off-by-one exists. All Chapter~N refs are correct as-is.",
+      "evidence": "grep -nE \"^\\\\chapter\\{|^\\\\appendix\" bitcoin-transactions.tex returns 19 \\chapter{} before \\appendix at line 12018. HTML has ch11.html (Wrapped SegWit).",
+      "expected": "LaTeX should contain a \\chapter{Wrapped SegWit: The Backward-Compatible Bridge} between ch10 (P2WSH, L7490) and what is currently ch11 Taproot (L7491), so LaTeX and HTML chapter numbers align.",
+      "created": "2026-04-17T20:49:23Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "No source change required. Original claim was based on a flawed initial grep. After reverting my 9 earlier edits that were based on the false premise, LaTeX is back in correct state: grep -c Chapter~11 returns 9 (all valid refs pointing to the real Ch 11), and the file has 24 \\chapter entries when the pattern ^\\chapter([|{) is used.",
+      "fix_files": [],
+      "verified": false,
+      "verified_at": null,
+      "learning": "[FALSE POSITIVE PATTERN] grep '^\\\\chapter{' misses '\\\\chapter[Short]{Full}'. Always grep '^\\\\chapter(\\[|\\{)' or read the PDF TOC. This one grep error generated 9 false-positive findings before being caught.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch11-002",
+      "location": "LaTeX lines 5116, 5178, 5755, 5806, 6061, 6100, 6193, 6344, 6436",
+      "category": "cross-ref",
+      "dimension": "links-tools",
+      "severity": "low",
+      "format": "latex",
+      "status": "fixed",
+      "description": "[FALSE POSITIVE] Root cause: initial Explore audit agent used grep pattern ^\\chapter{ which does NOT match the short-title form ^\\chapter[...]{...}. LaTeX actually has Chapter 11 (Wrapped SegWit) at line 7089, using that short-title syntax. So LaTeX has 20 chapters + 4 appendices, matching HTML. No off-by-one exists. All Chapter~N refs are correct as-is.",
+      "evidence": "L5755: \"\\textbf{Chapter~11} explores P2SH-P2WPKH and P2SH-P2WSH, the backward-compatible wrappers that bridged the old and new worlds.\"; L6061: \"Chapter~11 explores the backward-compatible wrappers (P2SH-P2WPKH and P2SH-P2WSH)\"",
+      "expected": "Either (a) add the missing Wrapped SegWit chapter in LaTeX at the line 7490/7491 boundary, or (b) update all Chapter~11 refs in LaTeX to point to wherever Wrapped SegWit coverage actually lives.",
+      "created": "2026-04-17T20:49:23Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "No source change required. Original claim was based on a flawed initial grep. After reverting my 9 earlier edits that were based on the false premise, LaTeX is back in correct state: grep -c Chapter~11 returns 9 (all valid refs pointing to the real Ch 11), and the file has 24 \\chapter entries when the pattern ^\\chapter([|{) is used.",
+      "fix_files": [],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Same root cause as ch11-001 \u2014 flawed grep pattern. Audit findings must be verified against the actual document structure, not just grep output, before being logged as parity issues.",
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 2,
+    "verified": 0
+  }
+}

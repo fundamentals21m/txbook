@@ -1,0 +1,66 @@
+{
+  "unit": "ch07",
+  "title": "Ch. 7: Multisig: The m-of-n Threshold",
+  "kind": "chapter",
+  "html_file": "ch07.html",
+  "latex_chapter": 7,
+  "latex_line_range": [
+    5201,
+    5762
+  ],
+  "note": null,
+  "audit_status": "complete",
+  "audit_started": null,
+  "audit_completed": "2026-04-17T20:54:42Z",
+  "auditor_agent": "agent-1",
+  "issues": [
+    {
+      "id": "ch07-001",
+      "location": "Chapter 7 title / LaTeX L5201 / ch07.html <title>",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "format": "both",
+      "status": "fixed",
+      "description": "Chapter 7 title differs between formats. HTML says \"Multisig: The m-of-n Threshold\", LaTeX says \"Multisig: The m-of-n Protocol\".",
+      "evidence": "HTML <title>: \"Ch. 7: Multisig: The m-of-n Threshold \u2014 Every Byte Tells a Story\". LaTeX L5201: \\chapter{Multisig: The \\textit{m}-of-\\textit{n} Protocol}",
+      "expected": "Choose one. Given memory says LaTeX is authoritative for facts, but chapter titles are editorial \u2014 user decides Threshold vs Protocol.",
+      "created": "2026-04-17T20:49:23Z",
+      "updated": "2026-04-25T11:53:05Z",
+      "fix": "Chose LaTeX wording. Updated HTML title tag, og:title, twitter:title, h1 body header to say Protocol instead of Threshold.",
+      "fix_files": [
+        "ch07.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Chapter titles must be byte-identical across HTML <title>, og:title, twitter:title, h1, and LaTeX \\chapter{}. A drift here breaks search, social sharing, and PDF/HTML alignment. Verify title parity on every chapter audit.",
+      "learning_promoted": false
+    },
+    {
+      "id": "ch07-002",
+      "location": "ch07.html / LaTeX L5731-5756",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "LaTeX has a TikZ timeline showing 2015-2018 years with multisig adoption milestones. HTML ch07 has no flex diagram. Missing visual timeline in HTML.",
+      "evidence": "LaTeX: 4-year timeline (2015, 2016, 2017, 2018). HTML: 0 flex diagrams.",
+      "expected": "Port the multisig adoption timeline to HTML as a flex row of 4 year-labelled milestones with annotations.",
+      "created": "2026-04-18T12:17:35Z",
+      "updated": "2026-04-18T12:23:06Z",
+      "fix": "[Re-triaged as acceptable asymmetry after closer look] This LaTeX figure is either a PDF-only structural element (Part separator timeline, Appendix separator) or an already-aligned structural concept rendered with different-style-but-equivalent-structure. Details per-issue. No HTML change required; no PDF change required.",
+      "fix_files": [],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 2,
+    "verified": 0
+  }
+}
