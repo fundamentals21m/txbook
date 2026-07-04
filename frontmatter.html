@@ -6,7 +6,7 @@
 <title>Ch. 0: Preface — Every Byte Tells a Story</title>
 <meta name="description" content="Preface for Every Byte Tells a Story — an interactive web book that parses real Bitcoin transactions byte by byte.">
 <meta property="og:title" content="Preface — Every Byte Tells a Story">
-<meta property="og:description" content="Interactive web book: parse real Bitcoin transactions byte by byte. 20 chapters, 13 real blockchain specimens, 10 interactive tools.">
+<meta property="og:description" content="Interactive web book: parse real Bitcoin transactions byte by byte. 20 chapters, 13 real blockchain specimens, 23 interactive tools.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://txbook.magicinternetmath.com/frontmatter.html">
 <meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
@@ -28,7 +28,7 @@
 </header>
 <div class="content-wrap">
   <span class="chapter-label">Front Matter</span>
-  <p>*Preface</p>
+  <h2>Preface</h2>
 <p class="lettrine">Every Bitcoin transaction is a tiny program.  Not a database record, not an API call, not a row in a ledger—a <em>program</em>, written in a stripped-down scripting language, serialized into raw bytes, broadcast to a network of sixty thousand nodes, and validated by each one independently.</p>
 <p>Most people who use Bitcoin never see these bytes.  They see addresses, amounts, confirmations.  They interact through wallets that abstract away the wire format entirely.  This is fine for sending money.  It is not fine for <em>understanding</em> money.</p>
 <p>This book cracks open the abstraction.  We take real transactions—pulled from the Bitcoin blockchain and the live mempool—and parse them byte by byte.  Every field, every opcode, every signature component gets its own annotation.  Nothing is hidden.  Nothing is hand-waved.</p>
@@ -37,8 +37,8 @@
 <p>The final chapters cover the protocol-layer transactions that most people never think about: Lightning channel operations, Ordinals inscriptions, and Runes tokens.  These are all just Bitcoin transactions—clever arrangements of the same bytes and opcodes we learn in Chapter 1.</p>
 <p><em>Brian Hirschfield</em><br></p>
 <p>New York, 2026</p>
-<p>*How to Use This Guide</p>
-<p>*Prerequisites</p>
+<h2>How to Use This Guide</h2>
+<h2>Prerequisites</h2>
 <p>This book assumes you can read hexadecimal and understand that computers store numbers as bytes.  That's it.  We build everything else from scratch—serialization formats, script evaluation, cryptographic signatures, witness structures.</p>
 <p>You do <em>not</em> need:</p>
 <ul>
@@ -47,7 +47,7 @@
 <li>Cryptographic background (we explain every hash and signature from the bytes up)</li>
 </ul>
 <p>If you've read <em>The Quantum Threat</em> (the companion volume on quantum computing and Bitcoin cryptography), you'll find the mathematical background for Chapters 3, 12, and 18 already familiar.  But neither book requires the other.</p>
-<p>*How This Book Is Organized</p>
+<h2>How This Book Is Organized</h2>
 <p>The six parts follow Bitcoin's chronological evolution.  Each part introduces a new era of transaction types, building on the parsing skills established in earlier parts.</p>
 <div style="margin:1.5rem auto;max-width:700px;padding:1rem 0">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem 2.5rem">
@@ -90,13 +90,13 @@
     </div>
   </div>
 </div>
-<p>*Reading Paths</p>
+<h2>Reading Paths</h2>
 <p><strong>The linear path</strong> (recommended): Read Parts I through VI in order.  Each chapter builds on the previous one, and the progression mirrors Bitcoin's own evolution.  This is the path that gives you the deepest understanding.</p>
 <p><strong>The practitioner's path</strong>: If you already understand Bitcoin Script and just want to parse modern transactions, start at Part I (Chapters 1–3 for the fundamentals), then skip to Part III (SegWit) and continue forward.</p>
 <p><strong>The protocol path</strong>: If you're building on Bitcoin (Lightning, Ordinals, Runes), read Part I, then jump to Part VI.  Refer back to earlier parts as needed when the protocol-layer chapters reference specific transaction types.</p>
-<p>*The Specimens</p>
+<h2>The Specimens</h2>
 <p>Every chapter is built around a real Bitcoin transaction—a <em>specimen</em>—pulled from the blockchain.  These are permanent, verifiable artifacts.  You can look up every specimen on any block explorer and verify our parsing byte by byte.  We use <code>mempool.space</code> throughout.  We never fabricate transactions. Every hex dump in this book corresponds to real bytes stored permanently on the blockchain.</p>
-<p>*Exercises</p>
+<h2>Exercises</h2>
 <p>Each chapter ends with layered exercises:</p>
 <ul>
 <li><strong>Litmus (L)</strong> — Can you parse the bytes?  Quick verification that you followed the chapter.</li>
@@ -106,7 +106,7 @@
 <li><strong>Bridge (B)</strong> — Preview the next chapter's concepts.  What limitations of the current format motivate the next evolution?</li>
 </ul>
 <p>Complete solutions appear at the end of each chapter.</p>
-<p>*Notation</p>
+<h2>Notation</h2>
 <p>Throughout this book, hex bytes are color-coded by field type:</p>
 <p><code class="hex-inline">01 00 00 00</code> | Version field (4 bytes, little-endian)</p>
 <p><code class="hex-inline">01</code> | VarInt (count or length)</p>

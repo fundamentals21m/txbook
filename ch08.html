@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ch. 8: Segregated Witness — Every Byte Tells a Story</title>
-<meta name="description" content="SegWit separates signatures from the txid, fixing malleability and enabling the witness discount. <a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>/143/144 explained.">
+<meta name="description" content="SegWit separates signatures from the txid, fixing malleability and enabling the witness discount. BIP 141/143/144 explained.">
 <meta property="og:title" content="Every Byte Tells a Story — Chapter 8: Segregated Witness">
-<meta property="og:description" content="SegWit separates signatures from the txid, fixing malleability and enabling the witness discount. <a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>/143/144 explained.">
+<meta property="og:description" content="SegWit separates signatures from the txid, fixing malleability and enabling the witness discount. BIP 141/143/144 explained.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://txbook.magicinternetmath.com/ch08.html">
 <meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <meta property="og:site_name" content="Magic Internet Math">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Every Byte Tells a Story — Chapter 8: Segregated Witness">
-<meta name="twitter:description" content="SegWit separates signatures from the txid, fixing malleability and enabling the witness discount. <a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>/143/144 explained.">
+<meta name="twitter:description" content="SegWit separates signatures from the txid, fixing malleability and enabling the witness discount. BIP 141/143/144 explained.">
 <meta name="twitter:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function() {
  <h1>Segregated Witness</h1>
 <div class="epigraph">"This BIP defines a new structure called a 'witness' that is committed to blocks separately from the transaction merkle tree."<span class="source">—<a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>, Segregated Witness</span></div>
 <p class="lettrine">On August 24, 2017, at 01:57 UTC, Bitcoin miner BTCC Pool mined block 481,824—the block at which Segregated Witness activated. Among its transactions was one that carried, in an OP_RETURN output, a message for posterity:</p>
-<p style="text-align:center"><code>BIP141 o/ Hello SegWit :-) keep it strong! LLAP Bitcoin</code></p>
+<p style="text-align:center"><code>BIP141 \o/ Hello SegWit :-) keep it strong! LLAP Bitcoin</code></p>
 <p>That transaction—our specimen for this chapter—was the first SegWit transaction ever confirmed on the Bitcoin network. It marked the most significant upgrade to Bitcoin's transaction format since the genesis block: the separation of witness data from the transaction structure that the witness authenticates.</p>
 <h2 id="the-malleability-problem"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">8.1</span>The Malleability Problem</h2>
 <p>To understand why SegWit was necessary, we must understand what it fixed.</p>
@@ -77,12 +77,12 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="specimen-hex" data-specimen="segwit_481k"></div>
 <p>Txid:</p>
 <p><code>8f907925d2ebe48765103e6845c06f1f2bb77c6adc1cc002865865eb5cfd5c1c</code><sup class="footnote-ref"><a href="https://mempool.space/tx/8f907925d2ebe48765103e6845c06f1f2bb77c6adc1cc002865865eb5cfd5c1c" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="Viewable at https://mempool.space/tx/8f907925d2ebe48765103e6845c06f1f2bb77c6adc1cc002865865eb5cfd5c1c.">†</a></sup></p>
-<p>This 302-byte transaction introduced a new element to Bitcoin's serialization: the two bytes <code class="hex-inline"><code>00 01</code></code> between the version and the input count—the <strong>marker</strong> and <strong>flag</strong>—and the violet witness data between the outputs and the locktime. These are the hallmarks of a SegWit transaction.</p>
+<p>This 302-byte transaction introduced a new element to Bitcoin's serialization: the two bytes <code class="hex-inline">00 01</code> between the version and the input count—the <strong>marker</strong> and <strong>flag</strong>—and the violet witness data between the outputs and the locktime. These are the hallmarks of a SegWit transaction.</p>
 <h2 id="the-new-serialization-format"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">8.3</span>The New Serialization Format</h2>
 <p>Pre-SegWit, a transaction was serialized as:</p>
 <p><code>[version][inputs][outputs][locktime]</code></p>
 <p>SegWit transactions add three new elements:</p>
-<p><code>[version]</code> <code class="hex-inline"><code>[marker][flag]</code></code> <code>[inputs][outputs]</code> <code class="hex-inline"><code>[witness]</code></code> <code>[locktime]</code></p>
+<p><code>[version]</code> <code class="hex-inline">[marker][flag]</code> <code>[inputs][outputs]</code> <code class="hex-inline">[witness]</code> <code>[locktime]</code></p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">8.3.1</span>Marker and Flag</h3>
 <p>The <strong>marker</strong> byte (<code>0x00</code>) and <strong>flag</strong> byte (<code>0x01</code>) appear immediately after the version field. Together they signal that this transaction contains witness data.</p>
 <div class="box insight">
@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="box-title">Witness Data — Input 0 (108 bytes)</div>
 <table>
 <tr><th><strong>Hex</strong></th><th><strong>Element</strong></th><th><strong>Size</strong></th></tr>
-<tr><td><code>02</code></td><td>Item count</td><td>2 items in this witness stack</td></tr>
+<tr><td><code>02</code></td><td>Item count</td><td>1 byte (2 items in this stack)</td></tr>
 <tr><td><code>48</code></td><td>Item 0 length</td><td>72 bytes</td></tr>
 <tr><td><code>3045… c57401</code></td><td>DER signature + SIGHASH_ALL</td><td>72 bytes</td></tr>
 <tr><td><code>21</code></td><td>Item 1 length</td><td>33 bytes</td></tr>
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </ul>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">8.9.1</span>Looking Ahead</h3>
 <p>This chapter introduced SegWit's format and economics. The next three chapters examine the transaction types it enables. Chapter 9 covers P2WPKH—native SegWit for single-key payments, with empty scriptSigs and bech32 addresses. Chapter 10 presents P2WSH—SegWit's replacement for P2SH, with larger script limits and witness-discounted multisig. Chapter 11 explores the backward-compatible wrappers (P2SH-P2WPKH and P2SH-P2WSH) that our specimen uses—the bridge between the legacy and SegWit worlds.</p>
-<p>Exercises</p>
+<h2>Exercises</h2>
 <h3>Litmus (L)</h3>
 <ol>
 <li>What two bytes immediately follow the version in a SegWit transaction?</li>
@@ -209,9 +209,9 @@ document.addEventListener('DOMContentLoaded', function() {
 <h3>Bridge (B)</h3>
 <ol>
 <li>Our specimen uses P2SH-P2WPKH (Chapter 11). How would the transaction differ if it used native P2WPKH (Chapter 9)?</li>
-<li>Taproot (Chapter 12) replaces the witness version from 0 to 1. What new capabilities does witness version 1 enable?</li>
+<li>Taproot (Chapter 12) introduces witness version 1 (alongside version 0). What new capabilities does witness version 1 enable?</li>
 </ol>
-<p>Solutions</p>
+<h2>Solutions</h2>
 <p><strong>L1.</strong> The marker byte <code>0x00</code> and the flag byte <code>0x01</code>.</p>
 <p><strong>L2.</strong> Because <code>0x00</code> as an input count is invalid in legacy transactions (no transaction can have zero inputs). When a parser encounters <code>0x00</code> after the version, it unambiguously identifies the transaction as SegWit, without protocol negotiation.</p>
 <p><strong>L3.</strong> 4 WU. Witness bytes cost 1 WU.</p>
@@ -225,7 +225,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>Weight: \(192 \times 3 + 302 = 576 + 302 = 878\) WU. </li>
 </ul>
 <p><strong>H2.</strong> The OP_RETURN payload (<code>424950313431…</code>) decodes to ASCII:</p>
-<p><code>BIP141 o/ Hello SegWit :-) keep it strong! LLAP Bitcoin twitter.com/khs9ne</code></p>
+<p><code>BIP141 \o/ Hello SegWit :-) keep it strong! LLAP Bitcoin twitter.com/khs9ne</code></p>
 <p>"LLAP" stands for <em>Live Long and Prosper</em>—the Vulcan salutation from Star Trek, popularized by Leonard Nimoy.</p>
 <p><strong>H3.</strong> Legacy P2PKH (226 bytes, no witness):</p>
 <ul>

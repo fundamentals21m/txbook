@@ -85,14 +85,14 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>This chapter examines each mechanism in detail, building from the simplest (nLockTime, present since the Genesis block) to the most sophisticated (OP_CSV, which enables Lightning Network payment channels).</p>
 <h2 id="nlocktime-the-original-timelock"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">16.1</span>nLockTime: The Original Timelock</h2>
 <p>Every transaction has a 4-byte <code>nLockTime</code> field—the very last field in the transaction, in both legacy and SegWit serialization. We have encountered it in every specimen, always as <code>00 00 00 00</code>—except in Chapter 12, where our Taproot specimen had:</p>
-<p><code>ff d3 0a 00</code>_nLockTime = 709,631 (little-endian)</p>
-<p>This meant the transaction could not be included in any block with height \(<709,631\).</p>
+<p><code>ff d3 0a 00</code> — nLockTime = 709,631 (little-endian)</p>
+<p>This meant the transaction could not be included in any block at height 709,631 or below — the earliest valid block is 709,632.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">16.1.1</span>The Dual Interpretation</h3>
 <p>The nLockTime field has a dual interpretation based on its value:</p>
 <table>
 <tr><th>Value</th><th>Interpretation</th><th>Meaning</th></tr>
 <tr><td>\(0\)</td><td>Disabled</td><td>Transaction valid immediately</td></tr>
-<tr><td>\(1\)–\(499,999,999\)</td><td>Block height</td><td>Not valid until block \(\geq\) nLockTime</td></tr>
+<tr><td>\(1\)–\(499,999,999\)</td><td>Block height</td><td>Not valid until block height \(>\) nLockTime (earliest: nLockTime + 1)</td></tr>
 <tr><td>\(\geq 500,000,000\)</td><td>UNIX timestamp</td><td>Not valid until time \(\geq\) nLockTime</td></tr>
 </table>
 <p>The threshold 500,000,000 corresponds to November 5, 1985—well before Bitcoin's creation, ensuring no ambiguity between heights and timestamps for any real transaction.</p>
@@ -145,12 +145,12 @@ document.addEventListener('DOMContentLoaded', function() {
   <div style="text-align:center"><code>03</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)"><code>OP_PUSHBYTES_3</code><br>(the opcode, not data)</div></div>
   <div style="text-align:center"><code>a0 bb 0d</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)">3-byte little-endian value<br>= <code>0x0DBBA0</code> = 900,000</div></div>
 </div>
-<p>The leading <code>03</code> is the <strong>push opcode</strong>, which tells the interpreter "the next 3 bytes are data to push onto the stack." Only the <em>following</em> three bytes encode the number. Reversing them to big-endian gives \(\texttt{0x0DBBA0} = 13 \times 65{,}536 + 187 \times 256 + 160 = 900{,}000\). If you treated all four bytes as the number (little-endian \(\texttt{0x0DBBA003}\) = 230,498,307) it would not reconcile — the <code>03</code> is structural, not numeric.</p>
+<p>The leading <code>03</code> is the <strong>push opcode</strong>, which tells the interpreter "the next 3 bytes are data to push onto the stack." Only the <em>following</em> three bytes encode the number. Reversing them to big-endian gives \(\texttt{0x0DBBA0} = 13 \times 65{,}536 + 187 \times 256 + 160 = 900{,}000\). If you treated all four bytes as the number (little-endian \(\texttt{0x0DBBA003}\) = 230,400,003) it would not reconcile — the <code>03</code> is structural, not numeric.</p>
 <p>A subtle related rule worth flagging: Script numbers use a <strong>sign bit</strong> in the high bit of the most-significant byte (the last byte in little-endian). Because 900,000's top byte is <code>0x0d</code> (high bit clear), no sign-padding is needed. If the value were instead, say, \(\texttt{0x80BBA0}\), the interpreter would read it as negative, so the encoder would append a trailing <code>00</code> byte to preserve the positive sign — changing both the byte count <em>and</em> the push opcode (<code>04</code> instead of <code>03</code>). The opcode-and-payload are not independent choices; the sign-bit rule forces them to travel together.</p>
 
 <div class="box insight">
 <div class="box-title">Worked Example: When the Sign Bit Fires</div>
-<p>The smallest block height where the sign-bit rule actually forces an extra byte is <strong>8,388,608 = 2<sup>23</sup> = 0x800000</strong>. Compare its encoding to the 900,000 example:</p>
+<p>The smallest value where the sign-bit rule forces an extra byte is <strong>128</strong> (<code>0x80</code> → <code>80 00</code>); the smallest <em>three-byte</em> height where it strikes is <strong>8,388,608 = 2<sup>23</sup> = 0x800000</strong>. Compare its encoding to the 900,000 example:</p>
 
 <table style="margin:0.6em 0">
 <tr><th></th><th>Case A: block 900,000</th><th>Case B: block 8,388,608</th></tr>
@@ -276,7 +276,7 @@ document.addEventListener('DOMContentLoaded', function() {
       mutate: (s) => { s.stack = []; s.checks = []; }
     },
     {
-      script: 1, label: 'push <900000>',
+      script: 1, label: 'push &lt;900000&gt;',
       narr: 'OP_PUSHBYTES_3 pushes the 3-byte little-endian encoding of 900,000 onto the stack. CLTV will read this as the required minimum lock-time for spending.',
       mutate: (s) => { s.stack = [900000]; }
     },
@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', function() {
       mutate: (s) => { s.stack.pop(); }
     },
     {
-      script: 4, label: 'push <pubkey>',
+      script: 4, label: 'push &lt;pubkey&gt;',
       narr: 'The owner\'s 33-byte compressed public key is pushed onto the stack. Combined with the signature already in the scriptSig (pushed earlier), this sets up OP_CHECKSIG.',
       mutate: (s) => { s.stack.push('pubkey'); }
     },
@@ -362,7 +362,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   ];
 
-  const SCRIPT_TOKENS = ['', '<900000>', 'OP_CHECKLOCKTIMEVERIFY', 'OP_DROP', '<pubkey>', 'OP_CHECKSIG', ''];
+  const SCRIPT_TOKENS = ['', '&lt;900000&gt;', 'OP_CHECKLOCKTIMEVERIFY', 'OP_DROP', '&lt;pubkey&gt;', 'OP_CHECKSIG', ''];
 
   let state = null;
   let stepIdx = 0;
@@ -743,7 +743,7 @@ document.addEventListener('DOMContentLoaded', function() {
           s.halted = true;
           s.narr = `CSV FAILED: ${s.failed}. Execution halts; the output stays time-locked.`;
         } else {
-          s.narr = 'All four CSV sub-checks passed. Execution continues with the stack unchanged (CSV is non-destructive).';
+          s.narr = 'All five CSV sub-checks passed. Execution continues with the stack unchanged (CSV is non-destructive).';
         }
       } },
     { script: 3, narr: 'OP_DROP pops the 144 off the stack, leaving it empty. CSV intentionally didn\'t pop so OP_DROP could clean up afterward — symmetric to CLTV\'s pattern.',
@@ -756,7 +756,7 @@ document.addEventListener('DOMContentLoaded', function() {
       mutate: (s) => { s.done = true; } }
   ];
 
-  const SCRIPT_TOKENS = ['', '<144>', 'OP_CHECKSEQUENCEVERIFY', 'OP_DROP', '<pubkey>', 'OP_CHECKSIG', ''];
+  const SCRIPT_TOKENS = ['', '&lt;144&gt;', 'OP_CHECKSEQUENCEVERIFY', 'OP_DROP', '&lt;pubkey&gt;', 'OP_CHECKSIG', ''];
 
   let state = null;
   let stepIdx = 0;
@@ -842,9 +842,9 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="box parsebox">
 <div class="box-title">HTLC Script Pattern (simplified)</div>
 <p><code>OP_IF</code><br></p>
-<p><code>OP_HASH160 &lt;hash&gt; OP_EQUALVERIFY <recipient_pubkey> OP_CHECKSIG</code><br></p>
+<p><code>OP_HASH160 &lt;hash&gt; OP_EQUALVERIFY &lt;recipient_pubkey&gt; OP_CHECKSIG</code><br></p>
 <p><code>OP_ELSE</code><br></p>
-<p><code><timeout> OP_CHECKLOCKTIMEVERIFY OP_DROP <sender_pubkey> OP_CHECKSIG</code><br></p>
+<p><code>&lt;timeout&gt; OP_CHECKLOCKTIMEVERIFY OP_DROP &lt;sender_pubkey&gt; OP_CHECKSIG</code><br></p>
 <p><code>OP_ENDIF</code></p>
 </div>
 <p>This script has two spending paths:</p>
@@ -864,7 +864,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </ul>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">16.7.1</span>Looking Ahead</h3>
 <p>Timelocks are about <em>when</em> funds can move. Chapter 17 explores <em>how</em> transactions compete: Replace-by-Fee (RBF) and Child-Pays-for-Parent (CPFP)—the tools for navigating Bitcoin's fee market. Both rely on nSequence, the same field we studied here.</p>
-<p>*Exercises</p>
+<h2>Exercises</h2>
 <h3>Litmus (L)</h3>
 <ol>
 <li>What is the dual interpretation of nLockTime? What value serves as the threshold?</li>
@@ -896,7 +896,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>Chapter 17 covers RBF, which uses nSequence \(<\) <code>0xFFFFFFFE</code> as a signal. How does RBF signaling interact with <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> relative timelocks? Can a transaction signal RBF <em>and</em> enforce a relative timelock simultaneously?</li>
 <li>Chapter 18 covers Lightning Network. Explain at a high level how HTLCs use both CLTV (for the refund path) and hash preimages (for the claim path) to enable trustless multi-hop payments.</li>
 </ol>
-<p>*Solutions</p>
+<h2>Solutions</h2>
 <p><strong>L1.</strong> nLockTime values \(< 500,000,000\) are interpreted as <strong>block heights</strong>: the transaction is invalid before that block. Values \(\geq 500,000,000\) are interpreted as <strong>UNIX timestamps</strong>: the transaction is invalid before that time. The threshold is \(500,000,000\) (corresponding to November 5, 1985—well before Bitcoin's creation).</p>
 <p><strong>L2.</strong> If every input has \(\texttt{nSequence} = \texttt{0xFFFFFFFF}\), nLockTime is <strong>disabled</strong>: the transaction is valid immediately regardless of the nLockTime value. This is the original behavior from Satoshi's design.</p>
 <p><strong>L3.</strong> <code>OP_CHECKLOCKTIMEVERIFY</code> (CLTV) = <code>0xb1</code>. <code>OP_CHECKSEQUENCEVERIFY</code> (CSV) = <code>0xb2</code>.</p>
@@ -923,15 +923,15 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="box parsebox">
 <div class="box-title">Two-Path Escrow</div>
 <p><code>OP_IF</code><br></p>
-<p><code>OP_2 <alice_pub> <bob_pub> OP_2 OP_CHECKMULTISIG</code><br></p>
+<p><code>OP_2 &lt;alice_pub&gt; &lt;bob_pub&gt; OP_2 OP_CHECKMULTISIG</code><br></p>
 <p><code>OP_ELSE</code><br></p>
-<p><code><900000> OP_CHECKLOCKTIMEVERIFY OP_DROP</code><br></p>
-<p><code><alice_pub> OP_CHECKSIG</code><br></p>
+<p><code>&lt;900000&gt; OP_CHECKLOCKTIMEVERIFY OP_DROP</code><br></p>
+<p><code>&lt;alice_pub&gt; OP_CHECKSIG</code><br></p>
 <p><code>OP_ENDIF</code></p>
 </div>
 <p>Path 1 (cooperative): Alice and Bob both sign, supplying <code>OP_TRUE</code> to take the <code>OP_IF</code> branch. No timelock. Path 2 (timeout): After block 900,000, Alice provides her signature with <code>OP_FALSE</code> to take the <code>OP_ELSE</code> branch. The spending transaction must have \(\texttt{nLockTime} \geq 900,000\) and at least one input with \(\texttt{nSequence} < \texttt{0xFFFFFFFF}\). Note: CLTV uses absolute heights. For a <em>relative</em> delay (e.g., "30 days after the output is created"), use CSV instead.</p>
 <p><strong>B1.</strong> Yes, a transaction can signal RBF <em>and</em> enforce a <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> relative timelock simultaneously. Any nSequence with bit 31 clear and value \(<\) <code>0xFFFFFFFE</code> satisfies both: bit 31 = 0 activates <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a>, and the sub-maximum value signals RBF per <a href="https://bips.magicinternetmath.com/#/section/41" target="_blank" style="color:var(--bitcoin)" title="Study BIP 125 on Magic Internet Math">BIP 125</a>. For example, \(\texttt{nSequence} = \texttt{0x00000090}\) (144-block relative lock) also signals RBF because \(\texttt{0x00000090} < \texttt{0xFFFFFFFE}\).</p>
-<p><strong>B2.</strong> In a Lightning multi-hop payment, each intermediate node creates an HTLC with two paths: (1) the recipient reveals a hash preimage to claim the funds (the "success" path), or (2) the sender reclaims the funds after a CLTV timeout (the "refund" path). The timeouts decrease along the route: if the payment is A B C, the HTLC from A to B might timeout at block \(n+20\), while B to C times out at block \(n+10\). This ensures that if C claims the preimage from B, B has time to claim from A before A's timeout. The hash preimage propagates backward (C B A), and the timelocks ensure every hop can claim or refund. The atomicity guarantee: either all hops complete (preimage revealed), or all hops refund (timeouts expire).</p>
+<p><strong>B2.</strong> In a Lightning multi-hop payment, each intermediate node creates an HTLC with two paths: (1) the recipient reveals a hash preimage to claim the funds (the "success" path), or (2) the sender reclaims the funds after a CLTV timeout (the "refund" path). The timeouts decrease along the route: if the payment is A → B → C, the HTLC from A to B might timeout at block \(n+20\), while B to C times out at block \(n+10\). This ensures that if C claims the preimage from B, B has time to claim from A before A's timeout. The hash preimage propagates backward (C → B → A), and the timelocks ensure every hop can claim or refund. The atomicity guarantee: either all hops complete (preimage revealed), or all hops refund (timeouts expire).</p>
  <div class="chapter-nav">
  <a href="ch15.html">← Ch. 15</a>
  <a href="ch17.html">Ch. 17 →</a>

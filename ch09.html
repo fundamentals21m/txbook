@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ch. 9: P2WPKH: Native SegWit — Every Byte Tells a Story</title>
-<meta name="description" content="Native SegWit v0 for single-key spends — witness programs, Bech32 addresses, and the <a href="https://bips.magicinternetmath.com/#/section/17" target="_blank" style="color:var(--bitcoin)" title="Study BIP 143 on Magic Internet Math">BIP 143</a> sighash algorithm.">
+<meta name="description" content="Native SegWit v0 for single-key spends — witness programs, Bech32 addresses, and the BIP 143 sighash algorithm.">
 <meta property="og:title" content="Every Byte Tells a Story — Chapter 9: P2WPKH — Native SegWit">
-<meta property="og:description" content="Native SegWit v0 for single-key spends — witness programs, Bech32 addresses, and the <a href="https://bips.magicinternetmath.com/#/section/17" target="_blank" style="color:var(--bitcoin)" title="Study BIP 143 on Magic Internet Math">BIP 143</a> sighash algorithm.">
+<meta property="og:description" content="Native SegWit v0 for single-key spends — witness programs, Bech32 addresses, and the BIP 143 sighash algorithm.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://txbook.magicinternetmath.com/ch09.html">
 <meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <meta property="og:site_name" content="Magic Internet Math">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Every Byte Tells a Story — Chapter 9: P2WPKH — Native SegWit">
-<meta name="twitter:description" content="Native SegWit v0 for single-key spends — witness programs, Bech32 addresses, and the <a href="https://bips.magicinternetmath.com/#/section/17" target="_blank" style="color:var(--bitcoin)" title="Study BIP 143 on Magic Internet Math">BIP 143</a> sighash algorithm.">
+<meta name="twitter:description" content="Native SegWit v0 for single-key spends — witness programs, Bech32 addresses, and the BIP 143 sighash algorithm.">
 <meta name="twitter:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td><code>033f…0331</code></td><td>Compressed public key</td><td>Starts with <code>03</code> (odd \(y\))</td></tr>
 </table>
 </div>
-<p>Total witness: \(1 + 1 + 71 + 1 + 33 = 107\) bytes. The signature is 71 bytes rather than the maximum 72 because both the \(r\) and \(s\) values are 32 bytes—neither requires the <code>0x00</code> padding byte that DER demands when the most significant bit is set (Chapter 3).</p>
+<p>Total witness: \(1 + 1 + 71 + 1 + 33 = 107\) bytes. The signature is 71 bytes (including the SIGHASH byte) rather than the maximum 73 because both the \(r\) and \(s\) values are 32 bytes—neither requires the <code>0x00</code> padding byte that DER demands when the most significant bit is set (Chapter 3).</p>
 <div class="box insight">
 <div class="box-title">DER Signature Length Varies</div>
 <p>A DER-encoded ECDSA signature ranges from 70 to 72 bytes (plus the 1-byte SIGHASH flag, giving 71–73 total). The \(r\) and \(s\) integers are each 32 bytes, but if the high bit is set (<code>0x80–0xFF</code>), DER requires a leading <code>0x00</code> to indicate a positive integer, adding 1 byte per padded value. Our specimen's \(r\) starts with <code>0x5a</code> and \(s\) with <code>0x5f</code>—both below <code>0x80</code>, so neither needs padding.</p>
@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><th>Property</th><th>Base58Check</th><th>Bech32</th></tr>
 <tr><td>Case sensitivity</td><td>Mixed case</td><td><strong>Lowercase only</strong></td></tr>
 <tr><td>Error detection</td><td>Detects up to 1 error</td><td><strong>Detects up to 4 errors</strong></td></tr>
-<tr><td>Ambiguous characters</td><td>Excludes <code>0OIl</code></td><td>Not applicable (no mixed case)</td></tr>
+<tr><td>Ambiguous characters</td><td>Excludes <code>0OIl</code></td><td>Excludes <code>1</code>, <code>b</code>, <code>i</code>, <code>o</code></td></tr>
 <tr><td>QR code efficiency</td><td>Byte mode (mixed case)</td><td><strong>Alphanumeric mode</strong> (smaller QR)</td></tr>
 <tr><td>Address length (20-byte hash)</td><td>34 chars</td><td>42 chars</td></tr>
 </table>
@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>P2WPKH's scriptPubKey is 22 bytes (<code>OP_0 <20></code>) versus P2PKH's 25 bytes (<code>OP_DUP OP_HASH160 <20> OP_EQUALVERIFY OP_CHECKSIG</code>). This 3-byte difference in non-witness data saves an additional \(3 \times 4 = 12\) WU per output. For a 2-output transaction, that is 24 WU of savings beyond the witness discount.</p>
 </div>
 <h2 id="the-change-output"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">9.8</span>The Change Output</h2>
-<p>Our specimen sends 100,000 sats (the full value of the input) to two outputs:</p>
+<p>Our specimen spends a 100,000-sat input, sending 89,500 sats to two outputs (the remaining 10,500 sats are the fee):</p>
 <table>
 <tr><th>Output</th><th>Address</th><th>Value</th></tr>
 <tr><td>0</td><td><code>bc1qdg63zvel9zrc0jk4n4ajzvum9j2sj3fqzpj8um</code></td><td>64,680 sats</td></tr>
@@ -250,7 +250,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </ul>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">9.9.1</span>Looking Ahead</h3>
 <p>P2WPKH handles the single-key case. Chapter 10 introduces <strong>P2WSH</strong>—Pay to Witness Script Hash—which extends the SegWit model to arbitrary scripts: multisig, timelocks, and any spending condition that exceeds a single key. Where P2WPKH commits to a 20-byte Hash160, P2WSH commits to a 32-byte SHA-256 hash of the witness script, enabling a larger and more expressive script space.</p>
-<p>Exercises</p>
+<h2>Exercises</h2>
 <h3>Litmus (L)</h3>
 <ol>
 <li>What is the size of a P2WPKH scriptPubKey in bytes? How does it compare to P2PKH?</li>
@@ -282,7 +282,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>How would our specimen differ if it used P2SH-P2WPKH (Chapter 11) instead of native P2WPKH? What changes in the scriptSig, scriptPubKey, address format, and total weight?</li>
 <li>Taproot (Chapter 12) introduces witness version 1 with 32-byte x-only public keys. If our specimen were a P2TR key-path spend, how would the witness differ?</li>
 </ol>
-<p>Solutions</p>
+<h2>Solutions</h2>
 <p><strong>L1.</strong> 22 bytes: <code>OP_0</code> (1 byte) + <code>OP_PUSHBYTES_20</code> (1 byte) + Hash160 (20 bytes). P2PKH's scriptPubKey is 25 bytes (5 opcodes + 20-byte hash), so P2WPKH saves 3 bytes per output.</p>
 <p><strong>L2.</strong> Exactly 2 items: the signature and the public key. <a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a> requires this for version 0, 20-byte witness programs. Any other item count causes validation to fail.</p>
 <p><strong>L3.</strong> Empty—0 bytes. The scriptSig length varint is <code>0x00</code>. In native SegWit, the signature and public key live entirely in the witness field.</p>
@@ -302,12 +302,11 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>RIPEMD-160 of the SHA-256 result</li>
 <li>Result: <code>6a3511333f288787cad59d7b21339b2c95094520</code></li>
 </ol>
-<p>This matches the 20-byte witness program in the scriptPubKey <code>0014\-6a3511…4520</code>. </p>
-<p><strong>H3.</strong> Both scriptPubKeys follow the pattern <code>0014<20 bytes></code>:</p>
+<p>This matches the 20-byte witness program in the scriptPubKey <code>00146a3511…4520</code>. </p>
+<p><strong>H3.</strong> Both scriptPubKeys follow the pattern <code>0014&lt;20 bytes&gt;</code>:</p>
 <ul>
-<li>Output 0 program: <code>6a3511333f288787cad59d7b21339b2c95094520</code></li>
-<p> <code>bc1qdg63zvel9zrc0jk4n4ajzvum9j2sj3fqzpj8um</code> Output 1 program: <code>f6d9d13d3d3595c2de97975505ce0897bccce83a</code></p>
-<p> <code>bc1q7mvaz0faxk2u9h5hja2stnsgj77ve6p63q33sf</code></p>
+<li>Output 0 program: <code>6a3511333f288787cad59d7b21339b2c95094520</code> → <code>bc1qdg63zvel9zrc0jk4n4ajzvum9j2sj3fqzpj8um</code></li>
+<li>Output 1 program: <code>f6d9d13d3d3595c2de97975505ce0897bccce83a</code> → <code>bc1q7mvaz0faxk2u9h5hja2stnsgj77ve6p63q33sf</code></li>
 </ul>
 <p>The bech32 encoding converts each 20-byte program to 5-bit groups, prepends the witness version (<code>q</code> \(=\) 0), and appends a 6-character BCH checksum.</p>
 <p><strong>H4.</strong> With 3 inputs (72-byte sig each) and 2 P2WPKH outputs:</p>

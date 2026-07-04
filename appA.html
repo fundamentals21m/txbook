@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function() {
  <span class="chapter-label">Appendices</span>
  <span class="chapter-number">Appendix A</span>
  <h1>Complete Opcode Reference</h1>
-<div class="epigraph">Script is a stack-based language deliberately designed to be stateless and not Turing-complete.<span class="source">—Satoshi Nakamoto</span></div>
+<div class="epigraph">Script is a stack-based language deliberately designed to be stateless and not Turing-complete.<span class="source">—Bitcoin Wiki, “Script”</span></div>
 <p class="lettrine">This appendix catalogues every opcode recognized by Bitcoin's Script interpreter, organized by functional category. The <strong>Hex</strong> column gives the single-byte opcode value; the <strong>Dec</strong> column gives its decimal equivalent. Opcodes marked <strong>disabled</strong> will cause the script to fail immediately if encountered, even inside an unexecuted <code>OP_IF</code> branch. Opcodes marked <strong>reserved</strong> fail only when executed.</p>
 <h2 id="constants"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">A.1</span>Constants</h2>
 <table>
@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td><code>0x8a</code></td><td>138</td><td><code>OP_RESERVED2</code></td><td>Reserved; fails if executed</td></tr>
 </table>
 <h2 id="arithmetic"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">A.6</span>Arithmetic</h2>
-<p>All arithmetic inputs are interpreted as little-endian signed integers limited to 4 bytes (range \(-2^{31}+1\) to \(2^{31}-1\)). Results that overflow this range cause the script to fail.</p>
+<p>All arithmetic inputs are interpreted as little-endian signed integers limited to 4 bytes (range \(-2^{31}+1\) to \(2^{31}-1\)). Results may exceed 4 bytes (e.g. OP_ADD on two maximal values); the script fails only when an oversized value is later consumed as a numeric input.</p>
 <table>
 <tr><th>Hex</th><th>Dec</th><th>Name</th><th>Description</th></tr>
 <tr><td><code>0x8b</code></td><td>139</td><td><code>OP_1ADD</code></td><td>Add 1 to top</td></tr>
@@ -172,7 +172,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <table>
 <tr><th>Hex</th><th>Dec</th><th>Name</th><th>Description</th></tr>
 <tr><td><code>0xb0</code></td><td>176</td><td><code>OP_NOP1</code></td><td>No-op (reserved for future soft forks)</td></tr>
-<tr><td><code>0xb1</code></td><td>177</td><td><code>OP_CHECKLOCKTIMEVERIFY</code></td><td>Fail unless <code>nLockTime</code> top (<a href="https://bips.magicinternetmath.com/#/section/11" target="_blank" style="color:var(--bitcoin)" title="Study BIP 65 on Magic Internet Math">BIP 65</a>)</td></tr>
+<tr><td><code>0xb1</code></td><td>177</td><td><code>OP_CHECKLOCKTIMEVERIFY</code></td><td>Fail unless <code>nLockTime</code> ≥ top (<a href="https://bips.magicinternetmath.com/#/section/11" target="_blank" style="color:var(--bitcoin)" title="Study BIP 65 on Magic Internet Math">BIP 65</a>)</td></tr>
 <tr><td><code>0xb2</code></td><td>178</td><td><code>OP_CHECKSEQUENCEVERIFY</code></td><td>Fail unless relative time elapsed (<a href="https://bips.magicinternetmath.com/#/section/14" target="_blank" style="color:var(--bitcoin)" title="Study BIP 112 on Magic Internet Math">BIP 112</a>)</td></tr>
 <tr><td><code>0xb3</code>–<code>0xb9</code></td><td>179–185</td><td><code>OP_NOP4</code>–<code>OP_NOP10</code></td><td>No-ops (reserved for future soft forks)</td></tr>
 </table>
@@ -185,11 +185,11 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td><code>0xba</code></td><td>186</td><td><code>OP_CHECKSIGADD</code></td><td>Schnorr batch: increment counter if valid</td></tr>
 <tr><td><code>0xae</code></td><td>174</td><td><code>OP_CHECKMULTISIG</code></td><td><strong>Disabled</strong> in Tapscript</td></tr>
 <tr><td><code>0xaf</code></td><td>175</td><td><code>OP_CHECKMULTISIGVERIFY</code></td><td><strong>Disabled</strong> in Tapscript</td></tr>
-<tr><td><code>0xbb</code>–<code>0xfe</code></td><td>187–254</td><td><code>OP_SUCCESS187</code>–<code>OP_SUCCESS254</code></td><td>Success opcodes (future soft forks)</td></tr>
+<tr><td><code>0xbb</code>–<code>0xfe</code></td><td>187–254</td><td><code>OP_SUCCESS187</code>–<code>OP_SUCCESS254</code></td><td>Success opcodes (future soft forks). In Tapscript, BIP 342 also assigns OP_SUCCESS to 80, 98, 126–129, 131–134, 137–138, 141–142, 149–153 — the formerly disabled opcodes</td></tr>
 </table>
 <div class="box insight">
 <div class="box-title">Cross-Reference</div>
-<p><code>OP_CHECKSIGADD</code> replaces the \(O(n^2)\) <code>OP_CHECKMULTISIG</code> for threshold signatures in Tapscript (Chapter 13, :checksigadd). The <code>OP_SUCCESS</code> opcodes provide upgrade hooks—any script containing an unrecognized <code>OP_SUCCESS</code> opcode passes unconditionally, enabling future soft-fork redefinition.</p>
+<p><code>OP_CHECKSIGADD</code> replaces the \(O(n^2)\) <code>OP_CHECKMULTISIG</code> for threshold signatures in Tapscript (Chapter 13, §13.9). The <code>OP_SUCCESS</code> opcodes provide upgrade hooks—any script containing an unrecognized <code>OP_SUCCESS</code> opcode passes unconditionally, enabling future soft-fork redefinition.</p>
 </div>
  <div class="chapter-nav">
  <a href="ch20.html">← Ch. 20</a>

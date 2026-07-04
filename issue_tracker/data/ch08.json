@@ -57,6 +57,140 @@
       "verified_at": null,
       "learning": "Forward chapter references ('explored in Chapter 10') drift when chapters are renumbered or inserted. After any chapter restructure, grep '(?:Chapter|chapter|Ch\\.)\\s+\\d+' across all files and reconcile to the current TOC.",
       "learning_promoted": false
+    },
+    {
+      "id": "ch08-003",
+      "category": "deploy",
+      "dimension": "ux-deploy",
+      "severity": "high",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch08.html L7,9,16",
+      "description": "Anchor markup injected into meta description/og:description/twitter:description content attributes \u2014 nested quotes terminate the attribute early, breaking head markup and social previews.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Plain-text descriptions (strip the <a> tags).",
+      "fix": "Stripped injected <a> markup from all three meta description attributes (plain text now). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch08.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch08-004",
+      "category": "content-hex",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch08.html L55,228",
+      "description": "OP_RETURN decode misses the backslash of the \\o/ emoticon: on-chain bytes 5c 6f 2f read 'BIP141 \\o/ Hello SegWit\u2026'; both quotations print 'BIP141 o/'.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "BIP141 \\o/ Hello SegWit :-) \u2026",
+      "fix": "Restored the backslash in 'BIP141 \\o/' (both occurrences; tex already had \\textbackslash o/). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch08.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch08-005",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch08.html L80,85",
+      "description": "Nested <code> inside <code class=hex-inline> \u2014 invalid duplicated markup.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Single code element.",
+      "fix": "Removed nested <code> duplicates (3 instances). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch08.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch08-006",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch08.html L102",
+      "description": "Witness-stack table: the Size column cell for the item-count row contains a description ('2 items in this witness stack') instead of a size.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Size '1 byte', description in the third column.",
+      "fix": "Size cell now '1 byte (2 items in this stack)'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch08.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch08-007",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch08.html L212",
+      "description": "'Taproot (Chapter 12) replaces the witness version from 0 to 1' \u2014 doesn't parse, and Taproot adds v1 rather than replacing v0.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "'introduces witness version 1 alongside version 0'.",
+      "fix": "'replaces the witness version from 0 to 1' \u2192 'introduces witness version 1 (alongside version 0)'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch08.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch08-008",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch08.html L182,214",
+      "description": "Exercises/Solutions demoted to bare <p> paragraphs.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "<h2> headings.",
+      "fix": "Exercises/Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch08.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
     }
   ],
   "summary": {

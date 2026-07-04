@@ -58,6 +58,98 @@
       "verified_at": null,
       "learning": "Visual flow diagrams (TikZ in LaTeX, flex/grid in HTML) are first-class content. A diagram showing wrong content in one format while the other shows correct content is a parity bug, not a presentation choice.",
       "learning_promoted": false
+    },
+    {
+      "id": "ch04-003",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch04.html L122 (and L461-470)",
+      "description": "P2PK vs P2PKH size comparison silently switches key formats: '107 bytes to unlock' uses a compressed key against P2PK's uncompressed figures; like-for-like uncompressed P2PKH is 139+25=164 bytes (bigger, not 'a modest saving'). P3 solution repeats the switch under an '(uncompressed keys)' premise.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "State the key-format assumption explicitly and make both sides consistent.",
+      "fix": "Comparison now states the key-format assumption (compressed P2PKH = 132 B saving; uncompressed = 164 B, more than P2PK). Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch04.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch04-004",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch04.html L420 (solution L5)",
+      "description": "'67 \u2212 35 = 32 bytes per output (exactly the y-coordinate that was removed, plus the 32-byte difference\u2026)' \u2014 presents the same 32 bytes twice as additive components.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "The 32-byte saving IS the dropped y-coordinate (= the 65\u219233 key-size difference); remove 'plus'.",
+      "fix": "Removed the double-count: y-coordinate = the 65\u221233 difference, stated as equivalent not additive. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch04.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch04-005",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch04.html L312 (vs ch03 L543)",
+      "description": "Near-verbatim duplicate plug for The Quantum Threat in back-to-back chapters.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Trim ch04's to a brief cross-reference.",
+      "fix": "ch04's near-verbatim Quantum Threat plug trimmed to a brief cross-reference (ch03's stays). Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch04.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch04-006",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch04.html L124 (Sec 4.x Block 170 trace); tex L3549",
+      "description": "Found during fix pass (same class as ch01 B1): 'When a node validates this input, it concatenates the scriptSig and the scriptPubKey into a single program' \u2014 present tense for the pre-2010 concatenation model, contradicting ch02.",
+      "evidence": "Verified in both formats before fix.",
+      "expected": "Historical framing: 2009-era nodes concatenated; modern nodes run two phases.",
+      "fix": "Reworded to '2009-era node validated\u2026 concatenated\u2026 \u2014 modern nodes run the two phases separately (Chapter 2)'. Both formats. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch04.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-04T10:30:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
     }
   ],
   "summary": {

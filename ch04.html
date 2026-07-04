@@ -119,9 +119,9 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td style="padding:0.4rem 0.6rem;border:1px solid #e0ddd6"><strong>Total: 72 bytes</strong></td><td style="padding:0.4rem 0.6rem;border:1px solid #e0ddd6"></td><td style="padding:0.4rem 0.6rem;border:1px solid #e0ddd6"></td></tr>
 </tbody>
 </table>
-<p>The combined P2PK script burden—72 bytes to unlock, 67 bytes to lock—totals 139 bytes for one coin lifecycle.  A P2PKH equivalent requires 107 bytes to unlock (signature <em>plus</em> public key in the scriptSig) but only 25 bytes to lock (a 20-byte hash), totaling 132 bytes—a modest saving overall, but with a dramatically smaller output footprint (see Chapter 5).  The 65-byte public key in the P2PK output accounts for nearly half the transaction.</p>
+<p>The combined P2PK script burden—72 bytes to unlock, 67 bytes to lock—totals 139 bytes for one coin lifecycle.  A P2PKH equivalent using a modern <em>compressed</em> key requires 107 bytes to unlock (signature plus the 33-byte public key in the scriptSig) but only 25 bytes to lock (a 20-byte hash), totaling 132 bytes—a modest saving (with the same 65-byte uncompressed key it would total 164 bytes, <em>more</em> than P2PK), but with a dramatically smaller output footprint (see Chapter 5).  The 65-byte public key in the P2PK output accounts for nearly half the transaction.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">4.1.4</span>Execution: The Stack in Action</h3>
-<p>Let us trace the Block 170 spend step by step through the script engine described in Chapter 2.  When a node validates this input, it concatenates the scriptSig (unlocking) and the scriptPubKey (locking) into a single program:</p>
+<p>Let us trace the Block 170 spend step by step through the script engine described in Chapter 2.  When a 2009-era node validated this input, it concatenated the scriptSig (unlocking) and the scriptPubKey (locking) into a single program—modern nodes run the two phases separately (Chapter 2), but the combined listing still shows the logical flow:</p>
 <div class="box parsebox">
 <div class="box-title">Combined Script: Block 170 P2PK Spend</div>
 <p><code>&lt;sig&gt;</code> from scriptSig<br></p>
@@ -309,7 +309,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li><strong>P2PKH (Chapter 5)</strong>: the scriptPubKey contains only a 20-byte hash of the public key.  The actual public key is not revealed until the coins are spent (in the scriptSig).  A quantum attacker would need to break <em>both</em> RIPEMD-160 and ECDLP.  <strong>Vulnerable only during the spend.</strong></li>
 </ul>
 <p>The practical difference: P2PKH outputs that have never been spent are quantum-resistant (the public key is hidden behind a hash).  P2PK outputs are quantum-vulnerable regardless of whether they've been spent.  All of Satoshi's estimated 1.1 million BTC is in P2PK coinbase outputs.</p>
-<p>For a rigorous treatment of the mathematical progression from classical number theory through quantum computing to Shor's algorithm, see <em>The Quantum Threat: A Mathematical Journey from Arithmetic to Shor's Algorithm</em> (Hirschfield, 2026), particularly Chapters 17–20.</p>
+<p>See <em>The Quantum Threat</em> (Hirschfield, 2026), Chapters 17–20, for the full mathematical treatment (first referenced in Chapter 3).</p>
 </div>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">4.6.3</span>The Numbers</h3>
 <p>As of 2026, approximately 1.8 million BTC remains locked in P2PK outputs—the vast majority from early coinbase rewards.  This includes:</p>
@@ -417,7 +417,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p><strong>L2.</strong>   The P2PK scriptSig is: <code>&lt;push_opcode&gt; &lt;DER_signature + SIGHASH&gt;</code>.  It contains exactly <strong>one element</strong>: the signature.  The public key is not needed in the scriptSig because it's already in the scriptPubKey.</p>
 <p><strong>L3.</strong>   <strong>False.</strong>  The Genesis Block's 50 BTC cannot be spent by anyone, regardless of key knowledge.  The coinbase transaction was hardcoded into Bitcoin's source code and was never added to the UTXO set.  The node software will reject any transaction that tries to spend it because it cannot find the output in the UTXO database.</p>
 <p><strong>L4.</strong>   The prefix byte indicates the key encoding format: <code>04</code> means both coordinates (\(x\) and \(y\)) follow (65 bytes total).  <code>02</code> means only \(x\) follows and \(y\) is even; <code>03</code> means only \(x\) follows and \(y\) is odd.  The receiver recovers \(y\) from the curve equation \(y^2 = x^3 + 7 \pmod{p}\) and selects the root matching the parity indicated by the prefix.</p>
-<p><strong>L5.</strong>   An uncompressed P2PK scriptPubKey is 67 bytes.  A compressed P2PK scriptPubKey is 35 bytes.  The savings: \(67 - 35 = 32\) bytes per output (exactly the \(y\)-coordinate that was removed, plus the 32-byte difference between the 65-byte and 33-byte key representations: \(65 - 33 = 32\)).</p>
+<p><strong>L5.</strong>   An uncompressed P2PK scriptPubKey is 67 bytes.  A compressed P2PK scriptPubKey is 35 bytes.  The savings: \(67 - 35 = 32\) bytes per output (exactly the \(y\)-coordinate that was removed—equivalently, the difference between the 65-byte and 33-byte key representations: \(65 - 33 = 32\)).</p>
 <h3>Hands-On Solutions</h3>
 <p><strong>H1.</strong>   Parsing the 204-byte Genesis Block coinbase:</p>
 <table style="width:100%;border-collapse:collapse;font-size:0.85rem;margin:1rem 0">
@@ -458,7 +458,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p><strong>P2.</strong>   Assume ECDSA is secure (the ECDLP is hard).  The P2PK scriptPubKey contains public key \(Q = dG\), and <code>OP_CHECKSIG</code> verifies that the scriptSig contains a valid ECDSA signature \((r, s)\) on the sighash \(z\) under key \(Q\).</p>
 <p>By the security of ECDSA, producing a valid \((r, s)\) for a given \((z, Q)\) requires either: (a) knowledge of the private key \(d\), or (b) an algorithm that solves the ECDLP (computing \(d\) from \(Q = dG\)).  Since we assumed the ECDLP is hard, only (a) is feasible.</p>
 <p>Note: this argument assumes the hash function (SHA-256d) is collision-resistant.  If an attacker could find a collision in the sighash, they could potentially reuse a signature from a different transaction—but this would require breaking SHA-256, not ECDSA.</p>
-<p><strong>P3.</strong>   For a P2PK transaction with \(n\) inputs and \(m\) outputs (uncompressed keys):</p>
+<p><strong>P3.</strong>   For a P2PK transaction with \(n\) inputs and \(m\) outputs (uncompressed P2PK keys, compressed P2PKH keys):</p>
 <ul>
 <li><strong>Fixed overhead</strong>: 4 (version) + 1 (input count varint, assuming \(n < 253\)) + 1 (output count varint) + 4 (locktime) = 10 bytes.</li>
 <li><strong>Per input</strong>: 32 (txid) + 4 (vout) + 1 (scriptSig length) + 72 (scriptSig) + 4 (sequence) = 113 bytes.</li>
@@ -467,7 +467,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>Total P2PK: \(10 + 113n + 76m\) bytes.</p>
 <p>For P2PKH (Chapter 5 preview):</p>
 <ul>
-<li>Per input: 32 + 4 + 1 + 107 (scriptSig with key + sig) + 4 = 148 bytes.</li>
+<li>Per input: 32 + 4 + 1 + 107 (scriptSig with sig + 33-byte compressed key) + 4 = 148 bytes.</li>
 <li>Per output: 8 + 1 + 25 (scriptPubKey) = 34 bytes.</li>
 </ul>
 <p>Total P2PKH: \(10 + 148n + 34m\) bytes.</p>

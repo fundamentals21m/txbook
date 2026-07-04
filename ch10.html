@@ -92,7 +92,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 <div style="margin-bottom:0.4rem">
   <div style="font-size:0.72rem;font-weight:600;color:#191970;margin-bottom:0.2rem">WitnessScript (105 bytes — the 2-of-3 multisig):</div>
-  <textarea id="sha-input" rows="2" spellcheck="false" style="width:100%;font-family:'Courier New',monospace;font-size:0.72rem;padding:0.4rem 0.6rem;border:1px solid #e0ddd6;border-radius:4px;background:#fafaf5;resize:vertical;line-height:1.5">522102ca355b567bff51c9b4a1c1590e25f685f8d12273efb7f7685a50e546786d0de72103e5fa93cffa7533c6b68906c4a9b8665f5167f3ed95b830328835ca4d39b6495f2103ee6664f625e0a44fad0ad53ae1ecdc7c7239346b81514e8f87cfd2be4f8fec2153ae</textarea>
+  <textarea id="sha-input" rows="2" spellcheck="false" style="width:100%;font-family:'Courier New',monospace;font-size:0.72rem;padding:0.4rem 0.6rem;border:1px solid #e0ddd6;border-radius:4px;background:#fafaf5;resize:vertical;line-height:1.5">52210375e00eb72e29da82b89367947f29ef34afb75e8654f6ea368e0acdfd92976b7c2103a1b26313f430c4b15bb1fdce663207659d8cac749a0e53d70eff01874496feff2103c96d495bfdd5ba4145e3e046fee45e84a8a48ad05bd8dbb395c011a32cf9f88053ae</textarea>
 </div>
 <div id="sha-result" style="min-height:2rem"></div>
 </div>
@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <table>
 <tr><th>Metric</th><th>P2SH (Ch. 6)</th><th>P2WSH</th><th>Savings</th></tr>
 <tr><td>Total size</td><td>370 bytes</td><td>380 bytes</td><td>\(-10\) (larger!)</td></tr>
-<tr><td>ScriptSig</td><td>254 bytes</td><td>0 bytes</td><td>\(-254\)</td></tr>
+<tr><td>ScriptSig</td><td>253 bytes</td><td>0 bytes</td><td>\(-253\)</td></tr>
 <tr><td>Witness</td><td>0 bytes</td><td>252 bytes</td><td>\(+252\)</td></tr>
 <tr><td>Weight</td><td>1,480 WU</td><td>758 WU</td><td><strong>\(-\)722 (49%)</strong></td></tr>
 <tr><td>Virtual size</td><td>370 vbytes</td><td>190 vbytes</td><td><strong>\(-\)180 (49%)</strong></td></tr>
@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>For P2WPKH (Chapter 9), the fee savings were 38%. For P2WSH multisig, the savings are 49%. The more data that moves to the witness, the greater the discount. A 2-of-3 multisig has 252 bytes of witness data versus P2WPKH's 107—more than twice as much data benefiting from the 4:1 discount.</p>
 </div>
 <h2 id="the-10-000-byte-script-limit"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">10.7</span>The 10,000-Byte Script Limit</h2>
-<p>P2SH imposes a 520-byte limit on the redeem script (the maximum data push in Bitcoin Script). This limits bare multisig to 15-of-15 (Chapter 7).</p>
+<p>P2SH imposes a 520-byte limit on the redeem script (the maximum data push in Bitcoin Script). This limits P2SH multisig to 15-of-15 (Chapter 7).</p>
 <p>P2WSH raises this limit to <strong>10,000 bytes</strong> for the witnessScript. The witnessScript is delivered in the witness, not as a data push in Script, so the 520-byte push limit does not apply. This enables:</p>
 <ul>
 <li>Multisig configurations beyond 15-of-15 (though OP_CHECKMULTISIG still has a consensus limit of 20 keys)</li>
@@ -275,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>How would this transaction differ if it used P2SH-P2WSH (Chapter 11)? What additional data would appear in the scriptSig?</li>
 <li>Taproot's key-path spend (Chapter 12) can represent any multisig as a single signature via MuSig2. How would a 2-of-3 Taproot spend compare to our P2WSH specimen in weight?</li>
 </ol>
-<p>Solutions</p>
+<h2>Solutions</h2>
 <p><strong>L1.</strong> 34 bytes: <code>OP_0</code> (1) + <code>OP_PUSHBYTES_32</code> (1) + SHA-256 hash (32). P2SH is 23 bytes (<code>OP_HASH160 <20> OP_EQUAL</code>). P2WPKH is 22 bytes (<code>OP_0 <20></code>). P2WSH is the largest because it uses a 32-byte hash for stronger collision resistance.</p>
 <p><strong>L2.</strong> By the witness program length. A 20-byte program is P2WPKH; a 32-byte program is P2WSH. Any other length for version 0 causes the script to fail.</p>
 <p><strong>L3.</strong> SHA-256 (32 bytes), providing 128 bits of collision resistance. HASH160 provides only 80 bits of collision resistance, which is insufficient for scripts with multiple spending paths where an attacker might craft a collision.</p>
@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </ul>
 <p>P2SH 3-of-5 (from Chapter 7): scriptSig \(= 395\) bytes, scriptSig length varint \(= 3\) bytes (since \(395 > 252\)), total input \(= 32 + 4 + 3 + 395 + 4 = 438\) bytes, total tx (1-in-1-out with 23-byte P2SH output) \(= 4 + 1 + 438 + 1 + 32 + 4 = 480\) bytes (all non-witness), weight \(= 480 \times 4 = 1,920\) WU, vsize \(= 480\) vbytes.</p>
 <p>Savings: \(480 - 194 = 286\) vbytes, a <strong>59.6%</strong> reduction.</p>
-<p><strong>P1.</strong> Consider a 2-of-2 multisig P2WSH where Alice and Bob each hold one key. Under HASH160 (80-bit collision resistance), Alice could—in principle—search for a <em>different</em> script that hashes to the same HASH160 as the legitimate 2-of-2 script. After \(2^{80}\) operations, she might find a single-key script (<code>OP_CHECKSIG</code> with only her key) with an identical hash. She could replace the legitimate script with her malicious one, spending the funds unilaterally. With SHA-256 (128-bit collision resistance), this attack requires \(2^{128}\) operations—far beyond any foreseeable computation. For P2WPKH, the "script" is implicit (a single key), so there is no second spending path for the attacker to exploit via collision.</p>
+<p><strong>P1.</strong> Consider a 2-of-2 multisig P2WSH where Alice and Bob each hold one key. Under HASH160 (80-bit collision resistance), Alice could—in principle—run a birthday search <em>at setup time</em>: generate huge families of both innocent-looking 2-of-2 scripts and malicious single-key scripts (<code>OP_CHECKSIG</code> with only her key), hunting for any cross-pair with the same HASH160. After \(2^{80}\) operations she would expect to find such a pair, propose the innocent half to Bob, and later reveal the malicious twin, spending the funds unilaterally. (Against a <em>fixed</em> legitimate script, a second-preimage search would cost \(2^{160}\).) With SHA-256 (128-bit collision resistance), this attack requires \(2^{128}\) operations—far beyond any foreseeable computation. For P2WPKH, the "script" is implicit (a single key), so there is no second spending path for the attacker to exploit via collision.</p>
 <p><strong>P2.</strong> The fee savings come from the witness discount: witness bytes cost 1 WU while non-witness bytes cost 4 WU. The more data that moves to the witness, the greater the absolute and percentage savings. For P2WPKH, 107 bytes move to the witness (38% savings). For 2-of-3 P2WSH, 252 bytes move (49% savings). For 3-of-5 P2WSH, 395 bytes move (60% savings). In general, the savings approach 75% as the ratio of witness to non-witness data grows (the theoretical maximum when all transaction data is witness data, reducing weight by a factor of 4).</p>
 <p><strong>P3.</strong> In P2SH, the redeem script is pushed onto the stack as a single data element using a push opcode. Bitcoin Script limits any single push operation to 520 bytes, so the redeem script cannot exceed this. In P2WSH, the witnessScript is not pushed by a Script opcode—it is delivered as a separate witness stack item and handled by special-case consensus code (<a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>). The consensus code imposes its own limit (10,000 bytes) rather than relying on Script's push-size constraint.</p>
 <p><strong>C1.</strong> The recipient of Output 0 may use a wallet that only supports P2SH addresses (a <code>3</code>-address). The sender creates whatever output type the recipient's address specifies. Output 1 is the change output, sent back to the sender's own P2WSH address. Mixed output types are common during transition periods when not all wallets support the same address formats.</p>
@@ -333,7 +333,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p><strong>B1.</strong> In P2SH-P2WSH, the scriptSig would contain a push of the witness program (35 bytes: 1-byte push opcode + 34-byte witness program). The prevout scriptPubKey would be P2SH (23 bytes) instead of native P2WSH (34 bytes). The witness data would be identical.</p>
 <p>The net non-witness change is \(+35\) bytes (scriptSig) \(-11\) bytes (shorter output) \(= +24\) non-witness bytes, adding \(24 \times 4 = 96\) WU. The weight rises from 758 to 854 WU and the vsize from 190 to \(\lceil 854/4 \rceil = 214\) vbytes.</p>
 <p><strong>B2.</strong> A 2-of-3 Taproot key-path spend using MuSig2 would produce a single 64-byte Schnorr signature in the witness. Witness: \(1 + 1 + 64 = 66\) bytes. Non-witness: \(94\) bytes. Total: \(94 + 2 + 66 = 162\) bytes. Weight: \(94 \times 3 + 162 = 444\) WU. vsize: \(\lceil 444/4 \rceil = 111\) vbytes.</p>
-<p>Compared to our P2WSH specimen (190 vbytes), Taproot saves an additional <strong>42%</strong>—and reveals nothing about the multisig structure.</p>
+<p>That 111-vbyte figure uses a 1-input/1-output template; rebuilt with our specimen's two outputs it is ≈143 vbytes, so compared to the P2WSH specimen (190 vbytes) Taproot saves a further <strong>≈25%</strong>—and reveals nothing about the multisig structure.</p>
  <div class="chapter-nav">
  <a href="ch09.html">← Ch. 9</a>
  <a href="ch11.html">Ch. 11 →</a>

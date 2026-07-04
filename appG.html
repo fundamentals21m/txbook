@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function() {
 }</pre>
 </div>
 
-<p>The critical line is <code>TX_WITH_WITNESS(block)</code>. The block's non-witness data and witness data are interleaved in Bitcoin's serialization format — witness fields appear <em>inside</em> each transaction, between the inputs and outputs. They are not stored as a separate appendix that could be cleanly removed.</p>
+<p>The critical line is <code>TX_WITH_WITNESS(block)</code>. The block's non-witness data and witness data are interleaved in Bitcoin's serialization format — witness fields appear <em>inside</em> each transaction, after the outputs and just before the locktime. They are not stored as a separate appendix that could be cleanly removed.</p>
 
 <h2 id="index"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">G.4</span>The Index: How Core Finds a Block</h2>
 
@@ -183,12 +183,12 @@ document.addEventListener('DOMContentLoaded', function() {
 <span class="type">uint32_t</span> nUndoPos;  <span class="comment">// Byte offset of undo data in rev*.dat</span></pre>
 </div>
 
-<p>There is no per-transaction index. Core knows where block 785,002 <em>starts</em> in the file, but not where its individual transactions or witness fields are. To read a single transaction, Core reads the entire block from its start position and deserializes it in memory.</p>
+<p>There is no per-transaction index by default (<code>-txindex</code> builds one). Core knows where block 785,002 <em>starts</em> in the file, but not where its individual transactions or witness fields are. To read a single transaction, Core reads the entire block from its start position and deserializes it in memory.</p>
 
 <table class="offset-table">
 <tr><th>Block</th><th>File</th><th>Offset</th><th>Size</th></tr>
 <tr><td>785,001</td><td><code>blk00428.dat</code></td><td><code>0x00000000</code></td><td>1.2 MB</td></tr>
-<tr><td>785,002</td><td><code>blk00428.dat</code></td><td><code>0x0012C008</code></td><td>3.95 MB (inscription block)</td></tr>
+<tr><td>785,002</td><td><code>blk00428.dat</code></td><td><code>0x0012C008</code></td><td>3.98 MB (inscription block)</td></tr>
 <tr><td>785,003</td><td><code>blk00428.dat</code></td><td><code>0x004F8410</code></td><td>1.8 MB</td></tr>
 </table>
 
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <div class="problem-box">
   <div class="problem-title">The Fundamental Problem</div>
-  <p style="margin:0">Bitcoin's block serialization format <strong>interleaves</strong> witness data inside each transaction. Witness fields are not a separate appendix — they appear between a transaction's inputs and outputs in the serialized byte stream. You cannot remove witness data without re-serializing the entire transaction, which changes the block's size, which shifts every subsequent byte offset in the file, which invalidates every index entry for every block stored after it.</p>
+  <p style="margin:0">Bitcoin's block serialization format <strong>interleaves</strong> witness data inside each transaction. Witness fields are not a separate appendix — they sit inside each transaction's serialization, after the outputs and before the locktime. You cannot remove witness data without re-serializing the entire transaction, which changes the block's size, which shifts every subsequent byte offset in the file, which invalidates every index entry for every block stored after it.</p>
 </div>
 
 <p>Here is the serialization order for a single SegWit transaction:</p>
@@ -269,7 +269,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="panel" style="margin:0.8rem 0">
 <div class="panel-hdr">Why the Witness Commitment Makes Pruning Safe (When It Happens)</div>
 <div class="panel-body">
-<p>Every post-SegWit block contains a <strong>witness commitment</strong> — a hash of all witness data, stored in an <code>OP_RETURN</code> output of the coinbase transaction. This commitment is part of the non-witness block data, so it survives pruning. A node that has pruned witness data can still verify that the data <em>existed</em> at validation time by checking the commitment. It just can't serve the witness data to peers requesting full blocks.</p>
+<p>Every block containing witness transactions carries a <strong>witness commitment</strong> — a hash of all witness data, stored in an <code>OP_RETURN</code> output of the coinbase transaction. This commitment is part of the non-witness block data, so it survives pruning. A node that has pruned witness data can still verify that the data <em>existed</em> at validation time by checking the commitment. It just can't serve the witness data to peers requesting full blocks.</p>
 </div>
 </div>
 

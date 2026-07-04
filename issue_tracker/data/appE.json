@@ -1,0 +1,109 @@
+{
+  "unit": "appE",
+  "title": "Appendix E: Mining a Block",
+  "kind": "appendix",
+  "html_file": "appE.html",
+  "latex_chapter": "E",
+  "latex_line_range": [
+    14504,
+    14725
+  ],
+  "note": "",
+  "audit_status": "complete",
+  "audit_started": "2026-07-03T12:00:00Z",
+  "audit_completed": "2026-07-03T12:00:00Z",
+  "auditor_agent": "full-book-audit-2026-07-03",
+  "issues": [
+    {
+      "id": "appE-001",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "appE.html L191",
+      "description": "Header timestamp annotation wrong: 0x6626a1f3 = Apr 22, 2024 17:44:19 UTC, not 'Apr 23, 2024 14:19:31 UTC'.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "(= Apr 22, 2024 17:44:19 UTC), or change the hex to 0x6627c373 to match the label.",
+      "fix": "Timestamp annotation corrected to Apr 22, 2024 17:44:19 UTC (recomputed from 0x6626a1f3). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "appE.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "appE-002",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "appE.html L54 vs L176",
+      "description": "'the real network hashes on the order of 10^21 times faster than a laptop' \u2014 conflates absolute hashrate (~6\u00d710^20 H/s) with the ratio; vs a browser's ~10^5 H/s the factor is ~10^15-10^16 (the page's own Scale Reality Check).",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "~10^15-10^16 times faster (or 'hashes ~10^21 times per second').",
+      "fix": "Ratio corrected to 10^15\u201310^16 (was conflating absolute hashrate with the ratio). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "appE.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "appE-003",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "appE.html L172,189",
+      "description": "Specimen header called 'a real 80-byte Bitcoin block header' but prev_block/merkle_root are synthetic patterns; prev_block labeled (LE) with leading zero bytes (real LE hashes have trailing zeros); version 20000000 consumed as raw wire bytes (0x00000020) contradicting the BIP9-style display.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Label the header as a constructed teaching specimen and fix the LE label/byte order.",
+      "fix": "Header now labeled a constructed teaching specimen; misleading (LE) labels removed; tex framing updated. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "appE.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "appE-004",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "status": "fixed",
+      "format": "both",
+      "location": "appE.html L106; tex L14567",
+      "description": "Coinbase diagram label 'mandatory since block 227,835' \u2014 same wrong BIP 34 milestone as ch14 L85 (enforcement began at 227,931).",
+      "evidence": "Found during 2026-07-04 fix pass; verified in raw files before fix.",
+      "expected": "",
+      "fix": "227,835 \u2192 227,931 in both formats. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "appE.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-04T12:30:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    }
+  ],
+  "summary": ""
+}

@@ -85,7 +85,9 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td>4</td><td>1 byte</td><td><code>marker</code></td><td>Always <code>00</code>. Signals SegWit serialization.</td></tr>
 <tr><td>5</td><td>1 byte</td><td><code>flag</code></td><td>Always <code>01</code>.</td></tr>
 <tr><td>6</td><td>varint</td><td><code>vin_count</code></td><td>Number of inputs.</td></tr>
+<tr><td></td><td>—</td><td><em>per-input fields</em></td><td>prevout (36 B), scriptSig, sequence — same as the legacy layout.</td></tr>
 <tr><td></td><td>varint</td><td><code>vout_count</code></td><td>Number of outputs.</td></tr>
+<tr><td></td><td>—</td><td><em>per-output fields</em></td><td>value (8 B), scriptPubKey — same as the legacy layout.</td></tr>
 <tr><td></td><td>varint</td><td><code>item_count</code></td><td>Number of witness items for this input.</td></tr>
 <tr><td></td><td>varint</td><td><code>item_len</code></td><td>Length of witness item.</td></tr>
 <tr><td></td><td>varies</td><td><code>item_data</code></td><td>Witness item (signature, pubkey, script, etc.).</td></tr>
@@ -98,13 +100,13 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>Recognizing the locking script tells you the output type instantly:</p>
 <table>
 <tr><th>Pattern (hex)</th><th>Type</th><th>Chapter</th></tr>
-<tr><td><code>41 <65B pubkey> ac</code></td><td>P2PK (uncompressed)</td><td>Ch. 4</td></tr>
-<tr><td><code>21 <33B pubkey> ac</code></td><td>P2PK (compressed)</td><td>Ch. 4</td></tr>
-<tr><td><code>76 a9 14 <20B hash> 88 ac</code></td><td>P2PKH</td><td>Ch. 5</td></tr>
-<tr><td><code>a9 14 <20B hash> 87</code></td><td>P2SH</td><td>Ch. 6</td></tr>
-<tr><td><code>00 14 <20B hash></code></td><td>P2WPKH (native SegWit v0)</td><td>Ch. 9</td></tr>
-<tr><td><code>00 20 <32B hash></code></td><td>P2WSH (native SegWit v0)</td><td>Ch. 10</td></tr>
-<tr><td><code>51 20 <32B key></code></td><td>P2TR (SegWit v1)</td><td>Ch. 12</td></tr>
+<tr><td><code>41 &lt;65B pubkey&gt; ac</code></td><td>P2PK (uncompressed)</td><td>Ch. 4</td></tr>
+<tr><td><code>21 &lt;33B pubkey&gt; ac</code></td><td>P2PK (compressed)</td><td>Ch. 4</td></tr>
+<tr><td><code>76 a9 14 &lt;20B hash&gt; 88 ac</code></td><td>P2PKH</td><td>Ch. 5</td></tr>
+<tr><td><code>a9 14 &lt;20B hash&gt; 87</code></td><td>P2SH</td><td>Ch. 6</td></tr>
+<tr><td><code>00 14 &lt;20B hash&gt;</code></td><td>P2WPKH (native SegWit v0)</td><td>Ch. 9</td></tr>
+<tr><td><code>00 20 &lt;32B hash&gt;</code></td><td>P2WSH (native SegWit v0)</td><td>Ch. 10</td></tr>
+<tr><td><code>51 20 &lt;32B key&gt;</code></td><td>P2TR (SegWit v1)</td><td>Ch. 12</td></tr>
 <tr><td><code>6a &lt;data&gt;</code></td><td>OP_RETURN (unspendable)</td><td>Ch. 15</td></tr>
 <tr><td><code>51 02 4e73</code></td><td>P2A (Pay-to-Anchor)</td><td>Ch. 17</td></tr>
 </table>
@@ -116,10 +118,10 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td><code>03000000</code></td><td>Version 3 (TRUC)</td><td><a href="https://github.com/bitcoin/bips/blob/master/bip-0431.mediawiki" target="_blank" style="color:var(--bitcoin)" title="BIP 431 on GitHub (no Magic Internet Math page yet)">BIP 431</a> transaction relay policy</td></tr>
 <tr><td><code>0001</code></td><td>SegWit marker+flag</td><td>Immediately after version in SegWit txs</td></tr>
 <tr><td><code>ffffffff</code></td><td><code>nSequence</code> max</td><td>Disables RBF; disables <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a></td></tr>
-<tr><td><code>fdffffff</code></td><td><code>nSequence</code> \(-2\)</td><td>RBF signal; <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> disabled</td></tr>
-<tr><td><code>feffffff</code></td><td><code>nSequence</code> \(-1\)</td><td>RBF signal; <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> disabled</td></tr>
+<tr><td><code>fdffffff</code></td><td><code>nSequence</code> max−2</td><td>RBF signal; <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> disabled</td></tr>
+<tr><td><code>feffffff</code></td><td><code>nSequence</code> max−1</td><td>Locktime enabled, <em>not</em> replaceable (RBF opt-out); <a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> disabled</td></tr>
 <tr><td><code>00000000</code></td><td><code>nLockTime</code> 0</td><td>No absolute timelock</td></tr>
-<tr><td><code>ffffffff…</code> (32 bytes)</td><td>Null prevout hash</td><td>Coinbase transaction input</td></tr>
+<tr><td><code>00000000…</code> (32 bytes)</td><td>Null prevout hash</td><td>Coinbase transaction input</td></tr>
 <tr><td><code>ffffffff</code> (4 bytes)</td><td>Coinbase vout index</td><td>Always <code>0xFFFFFFFF</code> for coinbase</td></tr>
 </table>
 <h2 id="signature-encoding-der"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">C.6</span>Signature Encoding (DER)</h2>
@@ -160,7 +162,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 <p style="text-align:center"><em>Every byte tells a story. Now you know how to read it.</em></p>
  <div class="chapter-nav">
- <a href="appC.html">← Previous</a>
+ <a href="appB.html">← Previous</a>
  <a href="appD.html">Next →</a>
  </div>
 </div>

@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li><strong>Collision resistance</strong>: it is infeasible to find <em>any</em> pair \((m_{1}, m_{2})\) with the same hash.  The birthday bound gives \(O(2^{128})\) operations.</li>
 <li><strong>Avalanche effect</strong>: changing a single bit of input changes approximately 50% of the output bits.</li>
 </ul>
-<p>SHA-256 was designed by the NSA and standardized by NIST in 2002, with the current specification being FIPS 180-4.<sup class="footnote-ref"><a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="NIST, &quot;Secure Hash Standard (SHS),&quot; FIPS PUB 180-4, August 2015.  Full text: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf.  The SHA-256 algorithm is specified in Section 6.2; the initialization vector constants are in Section 5.3.3.  The original publication was FIPS 180-2 (2002); FIPS">†</a></sup>  Despite its provenance, it remains unbroken after nearly a quarter century.  Bitcoin relies on all four properties above.</p>
+<p>SHA-256 was designed by the NSA and standardized by NIST in 2002, with the current specification being FIPS 180-4.<sup class="footnote-ref"><a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="NIST, &quot;Secure Hash Standard (SHS),&quot; FIPS PUB 180-4, August 2015.  Full text: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf.  The SHA-256 algorithm is specified in Section 6.2; the initialization vector constants are in Section 5.3.3.  The original publication was FIPS 180-2 (2002); FIPS 180-4 supersedes it with no changes to SHA-256 itself.">†</a></sup>  Despite its provenance, it remains unbroken after nearly a quarter century.  Bitcoin relies on all four properties above.</p>
 </div>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">3.1.1</span>Why Double Hashing?</h3>
 <p>As mentioned in Chapter 1, SHA-256 (like all Merkle–Damgård hash functions) is vulnerable to <strong>length-extension attacks</strong>: given \(H(m)\) and the length of \(m\), an attacker can compute \(H(m \| pad \| m')\) without knowing \(m\).  Applying SHA-256 twice eliminates this:</p>
@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>The outer hash completely scrambles the intermediate value, breaking the extension chain.  This is the same principle behind HMAC, and it costs only one extra hash computation—a negligible overhead.</p>
 <div class="box insight">
 <div class="box-title">The Algebra of Length Extension</div>
-<p>The length-extension vulnerability has a clean algebraic explanation rooted in <strong>semigroup theory</strong>—a different algebraic structure from the elliptic curve <em>groups</em> we'll meet in Section 3.4, but one worth understanding on its own terms.  The iterated construction exploited by this attack is the <strong>Merkle–Damgård</strong> construction, independently proposed by Ralph Merkle and Ivan Damgård in 1979 and 1989 respectively.<sup class="footnote-ref"><a href="https://link.springer.com/chapter/10.1007/0-387-34805-0_42" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="R. Merkle, &quot;One Way Hash Functions and DES,&quot; in Advances in Cryptology—CRYPTO &#39;89, Lecture Notes in Computer Science, vol. 435, Springer, 1990, pp. 428–446; I. Damgård, &quot;A Design Principle for Hash Functions,&quot; ibid., pp. 416–427.  Merkle&#39;s earlier treatment appeared in his 1979 Stanford PhD thes">†</a></sup></p>
+<p>The length-extension vulnerability has a clean algebraic explanation rooted in <strong>semigroup theory</strong>—a different algebraic structure from the elliptic curve <em>groups</em> we'll meet in Section 3.4, but one worth understanding on its own terms.  The iterated construction exploited by this attack is the <strong>Merkle–Damgård</strong> construction, independently proposed by Ralph Merkle and Ivan Damgård in 1979 and 1989 respectively.<sup class="footnote-ref"><a href="https://link.springer.com/chapter/10.1007/0-387-34805-0_42" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="R. Merkle, &quot;One Way Hash Functions and DES,&quot; in Advances in Cryptology—CRYPTO &#39;89, Lecture Notes in Computer Science, vol. 435, Springer, 1990, pp. 428–446; I. Damgård, &quot;A Design Principle for Hash Functions,&quot; ibid., pp. 416–427.  Merkle&#39;s earlier treatment appeared in his 1979 Stanford PhD thesis, &quot;Secrecy, Authentication, and Public Key Systems.&quot; The construction proves that if the compression function f is collision-resistant, then the iterated hash is also collision-resistant—but it says nothing about length extension, which is a separate structural property.">†</a></sup></p>
 <p>SHA-256 processes a message by breaking it into 512-bit blocks \(m_{1}, m_{2}, \ldots, m_{n}\) and iterating a compression function \(f\): \[h_0 = IV, \quad h_i = f(h_{i-1}, m_i), \quad H(m) = h_n\] Here \(IV\) is the <strong>initialization vector</strong> ("initial hash value" in the standard)—a fixed 256-bit constant built from the fractional parts of the square roots of the first eight primes: \(2, 3, 5, 7, 11, 13, 17, 19\).<sup class="footnote-ref" title="FIPS 180-4, Section 5.3.3 defines the eight 32-bit SHA-256 IV words: 6a09e667, bb67ae85, 3c6ef372, a54ff53a, 510e527f, 9b05688c, 1f83d9ab, 5be0cd19. Each is the fractional part of sqrt(p) times 2^32 for the first 8 primes.">†</sup> Each block \(m_{i}\) induces a <em>state transformation</em> \(f_{m_i} : \{0,1\}^{256} \to \{0,1\}^{256}\).  The hash is a left fold—a composition of these transformations applied to a fixed starting point: \[ H(m)  =  (f_{m_n} \circ \cdots \circ f_{m_1})(IV) \] The set of all such transformations forms a <strong>semigroup</strong> under composition: it is closed and associative, but unlike elliptic curve groups, the transformations are <em>not generally invertible</em>.  There is no "division" that recovers \(h_{i-1}\) from \(h_{i}\).</p>
 <p><strong>The vulnerability.</strong>   The fatal design property is that <em>the hash output is the internal state</em>.  There is no finalization step.  Knowing \(H(m) = h_{n}\) means knowing the exact state the automaton reached after processing \(m\).  An attacker simply continues composing:</p>
 <p>\[f_{m'}(h_n) = H(m \| \text{pad} \| m')\]</p><p> No knowledge of \(m\) is required—only the state it left behind, which <em>is</em> the published hash.</p>
@@ -242,7 +242,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>The sighash cannot include the signature because the signature is what we're trying to verify.  The txid does include the signature—which is why pre-SegWit txids are <em>malleable</em> (Section 3.6).</p>
 </div>
 <h2 id="sighash-flags"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">3.3</span>SIGHASH Flags</h2>
-<p>The last byte of every DER-encoded signature is the <strong>SIGHASH flag</strong>.  Our Block 170 signature uses <code>0x01</code> (SIGHASH_ALL), but five other valid flags exist.  Before we enumerate them, it helps to understand <em>why</em> there are six in the first place.</p>
+<p>The last byte of every signature push—appended after the DER structure—is the <strong>SIGHASH flag</strong>.  Our Block 170 signature uses <code>0x01</code> (SIGHASH_ALL), but five other valid flags exist.  Before we enumerate them, it helps to understand <em>why</em> there are six in the first place.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">3.3.1</span>The Two Questions Every Signature Answers</h3>
 <p>A Bitcoin transaction can have many inputs and many outputs.  When you sign one of those inputs, your signature does not have to cover the entire transaction.  It can be selective—and the SIGHASH flag is how you express that selectivity.  Specifically, every signature answers two independent questions:</p>
 <ol>
@@ -261,7 +261,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="box insight">
 <div class="box-title">SIGHASH_NONE in the Wild</div>
 <p>The earliest confirmed SIGHASH_NONE transaction on mainnet is <code>599e47a8...f9ea</code> in Block 178,581 (May 4, 2012).<sup class="footnote-ref"><a href="https://mempool.space/tx/599e47a8114fe098103663029548811d2651991b62397e057f0c863c2bc9f9ea" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="Txid 599e47a8114fe098103663029548811d2651991b62397e057f0c863c2bc9f9ea, viewable at https://mempool.space/tx/599e47a8114fe098103663029548811d2651991b62397e057f0c863c2bc9f9ea.">†</a></sup>  It is a standard P2PKH transaction with one input (uncompressed key), two outputs, and zero fee.  The signer committed to the input but left the outputs unsigned—anyone who intercepted the partially-signed transaction before confirmation could have redirected the funds.</p>
-<p>Across the first 800,000 blocks, only <strong>11,367</strong> inputs (0.0009% of all P2PKH signatures) used SIGHASH_NONE—making it the rarest base sighash type by a wide margin.</p>
+<p>Across the first 800,000 blocks, only <strong>11,367</strong> inputs (0.0009% of all P2PKH signatures) used SIGHASH_NONE—one of the rarest sighash types (only bare SIGHASH_SINGLE, with 2,385 inputs, is rarer).</p>
 </div>
 <h4>SIGHASH_SINGLE (0x03) — "I lock down one output."</h4>
 <p>Your signature covers only the output <em>at the same index</em> as your input.  If you're signing input 2, the signature covers output 2—and <em>nothing else</em>.  Other outputs can be added, removed, or changed freely.</p>
@@ -269,7 +269,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>The earliest confirmed SIGHASH_SINGLE transaction is <code>e81298f2...0224</code> in Block 233,999 (May 1, 2013).<sup class="footnote-ref"><a href="https://mempool.space/tx/e81298f29c287dca28c8da806b940e7562d15e326ba77110e61d8dd06c0f0224" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="Txid e81298f29c287dca28c8da806b940e7562d15e326ba77110e61d8dd06c0f0224, viewable at https://mempool.space/tx/e81298f29c287dca28c8da806b940e7562d15e326ba77110e61d8dd06c0f0224.">†</a></sup>  It is a P2PKH transaction with one input (16,515,733 sats), one output (25,000 sats), and the remaining 16,490,733 sats (0.165 BTC) lost as fees—likely an accident by someone experimenting with non-standard sighash types.  Across 800,000 blocks, only <strong>2,385</strong> inputs ever used bare SIGHASH_SINGLE, making it the rarest of all six standard types.</p>
 <div class="box warning">
 <div class="box-title">The SIGHASH_SINGLE Bug</div>
-<p>If an input's index exceeds the number of outputs (e.g., input 1 when there is only 1 output at index 0), the sighash computation does not fail.  Instead, Bitcoin Core's <code>SignatureHash()</code> returns the value <code>1</code>—a 256-bit integer whose 32-byte little-endian encoding is <code>01 00 00 00 … 00</code>.  The signature signs this <em>known constant</em>, meaning <em>anyone</em> can forge a valid signature for that input.</p>
+<p>If an input's index exceeds the number of outputs (e.g., input 1 when there is only 1 output at index 0), the sighash computation does not fail.  Instead, Bitcoin Core's <code>SignatureHash()</code> returns the value <code>1</code>—a 256-bit integer whose 32-byte little-endian encoding is <code>01 00 00 00 … 00</code>.  The signature signs this <em>known constant</em>—so once any signature over it has been published, anyone can replay it, making the input effectively anyone-can-spend.</p>
 <p>Peter Todd demonstrated this on mainnet in Block 247,939 (July 22, 2013) with transaction <code>315ac7d4...619f</code>:<sup class="footnote-ref"><a href="https://bitcointalk.org/index.php?topic=260595.0" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="Txid 315ac7d4c26d69668129cc352851d9389b4a6868f1509c6c8b66bead11e2619f.  Peter Todd&#39;s writeup: https://bitcointalk.org/index.php?topic=260595.0.">†</a></sup>  two inputs both using SIGHASH_SINGLE, but only one output.  Input 0 signs output 0 (valid).  Input 1 has no corresponding output and signs the constant hash instead—its signature is forgeable by anyone.  Todd created this transaction to prove that alternative implementations (bitcoin-ruby, libbitcoin) incorrectly <em>rejected</em> it, causing a consensus fork from the reference client.  As he wrote: <em>"I'll bet if you asked Satoshi himself what he thought would happen, he would say the transaction would be rejected.  Sure, it's a bug, yet because Bitcoin relies on 100% consensus, we can't 'fix' that behavior now."</em></p>
 <p>This bug is a consensus rule.  It cannot be removed without a hard fork.  Wallet software must never create SIGHASH_SINGLE transactions where any input lacks a corresponding output.</p>
 </div>
@@ -334,7 +334,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td style="padding:0.4rem 0.6rem;border:1px solid #e0ddd6">SINGLE|ANYONECANPAY</td><td style="padding:0.4rem 0.6rem;border:1px solid #e0ddd6;text-align:center"><code>0x83</code></td><td style="padding:0.4rem 0.6rem;border:1px solid #e0ddd6;text-align:right">3,454</td><td style="padding:0.4rem 0.6rem;border:1px solid #e0ddd6;text-align:right">&lt;0.001%</td></tr>
 <tr><td style="padding:0.4rem 0.6rem;border:1px solid #e0ddd6">SIGHASH_SINGLE</td><td style="padding:0.4rem 0.6rem;border:1px solid #e0ddd6;text-align:center"><code>0x03</code></td><td style="padding:0.4rem 0.6rem;border:1px solid #e0ddd6;text-align:right">2,385</td><td style="padding:0.4rem 0.6rem;border:1px solid #e0ddd6;text-align:right">&lt;0.001%</td></tr>
 </tbody></table>
-<p>Over 1.25 <em>billion</em> inputs used SIGHASH_ALL.  The non-default types combined account for fewer than 1.1 million—less than one in a thousand.  But notice something in the ranking: the three ANYONECANPAY variants (<code>0x81</code>, <code>0x82</code>, <code>0x83</code>) each see <em>more</em> use than their bare counterparts (<code>0x02</code>, <code>0x03</code>).  SIGHASH_NONE has only 11,367 uses, but NONE|ANYONECANPAY has 66,500.  Bare SINGLE has 2,385, but SINGLE|ANYONECANPAY has 3,454.  The pattern: when people deviate from ALL, they usually want collaborative multi-party inputs, not just flexible outputs.</p>
+<p>Over 1.25 <em>billion</em> inputs used SIGHASH_ALL.  The non-default types combined account for fewer than 1.1 million—less than one in a thousand.  But notice something in the ranking: the ANYONECANPAY variants <code>0x82</code> and <code>0x83</code> each see <em>more</em> use than their bare counterparts (<code>0x02</code>, <code>0x03</code>).  SIGHASH_NONE has only 11,367 uses, but NONE|ANYONECANPAY has 66,500.  Bare SINGLE has 2,385, but SINGLE|ANYONECANPAY has 3,454.  The pattern: when people deviate from ALL, they usually want collaborative multi-party inputs, not just flexible outputs.</p>
 </div>
 <div class="box history">
 <div class="box-title">Lighthouse: The Rise and Fall of Bitcoin Crowdfunding</div>
@@ -357,7 +357,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <h4>Specimen: The first 0x81 on mainnet</h4>
 <div class="specimen-hex" data-specimen="anyonecanpay"></div>
 
-<p>Five months after Maxwell's BitcoinTalk post, someone tested the mechanism for real.  Block 207,733 (November 13, 2012) contains the earliest confirmed <code>SIGHASH_ALL|ANYONECANPAY</code> transaction on Bitcoin mainnet:<sup class="footnote-ref"><a href="https://mempool.space/tx/51bf528ecf3c161e7c021224197dbe84f9a8564212f6207baa014c01a1668e1e" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="Txid 51bf528ecf3c161e7c021224197dbe84f9a8564212f6207baa014c01a1668e1e. Viewable at https://mempool.space/tx/51bf528ecf3c161e7c021224197dbe84f9a8564212f6207baa014c01a1668e1e.  Identified via BigQuery analysis of bigquery-public-data.crypto_bitcoin.transactions, scanning the sighash byte (last byte of">†</a></sup></p>
+<p>Five months after Maxwell's BitcoinTalk post, someone tested the mechanism for real.  Block 207,733 (November 13, 2012) contains the earliest confirmed <code>SIGHASH_ALL|ANYONECANPAY</code> transaction on Bitcoin mainnet:<sup class="footnote-ref"><a href="https://mempool.space/tx/51bf528ecf3c161e7c021224197dbe84f9a8564212f6207baa014c01a1668e1e" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="Txid 51bf528ecf3c161e7c021224197dbe84f9a8564212f6207baa014c01a1668e1e. Viewable at https://mempool.space/tx/51bf528ecf3c161e7c021224197dbe84f9a8564212f6207baa014c01a1668e1e.  Identified via BigQuery analysis of bigquery-public-data.crypto_bitcoin.transactions, scanning the sighash byte (last byte of the DER signature push) across all P2PKH inputs in the first 400,000 blocks.">†</a></sup></p>
 <div class="box hexbox">
 <pre>01000000 02 f6044c0a d485f633 b41f97d0
 d793eb28 37ae40f7 38ff6d5f 50fdfd10
@@ -367,8 +367,8 @@ c7f13957 85bfabb0 3c57e962 eb076ff2
 009dc82a e43be9d4 b1fe2847 754e1d36
 dad48ba8 01817d48 5dc529af c516c2dd
 b481 2103 05584980 367b321f ad7f1c1f
-4d5d723d 0ac80c1d 80c8ba12 34396548
-364537a ffffffff 9c6af0df 6669bcde
+4d5d723d 0ac80c1d 80c8ba12 343965b4
+8364537a ffffffff 9c6af0df 6669bcde
 d19e317e 25bebc8c 78e48df8 ae1fe02a
 7f030818 e71ecd40 01000000 6c 493046
 02210082 69c9d7ba 0a7e730d d16f4082
@@ -382,11 +382,13 @@ d29e3684 fb7463ba 064fd093 afc170ad
 927eef77 dc57707a eb853f6d 3894 88ac
 00000000</pre>
 </div>
-<p><strong>Field</strong> | <strong>Value</strong> | <strong>Key Detail</strong></p>
-<p>Input 0 | <code>1D9vyX...W87</code> (200,000 sats) | Sighash: <code class="hex-inline">81</code></p>
-<p>Input 1 | <code>137Co4...wys</code> (200,000 sats) | Sighash: <code class="hex-inline">81</code></p>
-<p>Output 0 | <code>19PphS...r83</code> (300,000 sats) | P2PKH</p>
-<p>Fee | 100,000 sats (293 sat/byte) | </p>
+<table>
+<tr><th>Field</th><th>Value</th><th>Key Detail</th></tr>
+<tr><td>Input 0</td><td><code>1D9vyX...W87</code> (200,000 sats)</td><td>Sighash: <code class="hex-inline">81</code></td></tr>
+<tr><td>Input 1</td><td><code>137Co4...wys</code> (200,000 sats)</td><td>Sighash: <code class="hex-inline">81</code></td></tr>
+<tr><td>Output 0</td><td><code>19PphS...r83</code> (300,000 sats)</td><td>P2PKH</td></tr>
+<tr><td>Fee</td><td>100,000 sats (293 sat/byte)</td><td></td></tr>
+</table>
 <p>This is an assurance contract in the wild.  Two parties each contributed 200,000 satoshis, pooled into a single 300,000-sat output (the remaining 100,000 going to fees—high by modern standards, but this was 2012 and the experimenters likely considered it the cost of testing).  Each signer committed to the same output but only their own input.  The coordinator—whoever assembled and broadcast the final transaction—could not have altered the destination without invalidating both signatures.</p>
 <p>Look at the sighash bytes.  Input 0's signature ends with <code class="hex-inline">...b4 81</code>, and Input 1's ends with <code class="hex-inline">...b2 81</code>.  In both cases, the final byte before the pubkey push is <code>0x81</code>—not <code>0x01</code>.  That single bit flip in the high nibble (<code>0x80 | 0x01 = 0x81</code>) is the entire difference between "I lock down every input" and "anyone can pay."</p>
 <h4>The partially signed state</h4>
@@ -410,6 +412,7 @@ d29e3684 fb7463ba 064fd093 afc170ad
 
 00000000                              Locktime</pre>
 </div>
+<p>This transaction is structurally valid but economically unbalanced: the single input provides only 200,000 sats, but the output demands 300,000. No miner will include it—inputs don't cover outputs. It sits in the coordinator's hands, waiting.</p>
 <p>Now Pledger B signs their own input with <code>0x81</code> and hands it to the coordinator.  The coordinator inserts it:</p>
 <div class="box parsebox">
 <div class="box-title">Coordinator appends Pledger B's signed input</div>
@@ -468,7 +471,7 @@ d29e3684 fb7463ba 064fd093 afc170ad
 <ul>
 <li><strong>Field prime</strong> \(p = 2^{256} - 2^{32} - 977\)</li>
 <li><strong>Curve order</strong> (number of points on the curve):
-<p style="text-align:center"><code>n = FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF EBAAEDCE6AF48A03BBFD25E8CD0364141</code></p>
+<p style="text-align:center"><code>n = FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE BAAEDCE6AF48A03BBFD25E8CD0364141</code></p>
 <p>This is the number of distinct private keys and the modulus for all signature arithmetic.</p></li>
 <li><strong>Generator point</strong> \(G\): a specific point on the curve that generates the entire group.  Its \(x\)-coordinate:
 <p style="text-align:center"><code>79BE667EF9DCBBAC55A06295CE870B07 029BFCDB2DCE28D959F2815B16F81798</code></p></li>
@@ -492,7 +495,7 @@ d29e3684 fb7463ba 064fd093 afc170ad
 <li><strong>Random</strong> (or deterministically derived from the private key and message, as in RFC 6979).</li>
 <li><strong>Never reused</strong> across different messages.</li>
 </ul>
-<p>If the same nonce \(k\) is used to sign two different messages \(z_{1}\) and \(z_{2}\), both signatures will have the same \(r\) value (since \(r = x_{k}G\)).  An attacker can then compute: \[ d = \frac{s_1 z_2 - s_2 z_1}{s_2 r_1 - s_1 r_2} \bmod n \] and recover the <strong>private key</strong>.  This is not a theoretical concern: in 2013, a flaw in Android's <code>SecureRandom</code> caused nonce reuse, and attackers drained Bitcoin wallets by recovering private keys from the blockchain.<sup class="footnote-ref"><a href="https://bitcoin.org/en/alert/2013-08-11-android" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="&quot;Android Security Vulnerability,&quot; bitcoin.org advisory, August 11, 2013, https://bitcoin.org/en/alert/2013-08-11-android.">†</a></sup>  Sony's PlayStation 3 signing key was also compromised by nonce reuse in 2010.</p>
+<p>If the same nonce \(k\) is used to sign two different messages \(z_{1}\) and \(z_{2}\), both signatures will have the same \(r\) value (since \(r = x_{kG}\)).  An attacker can then compute: \[ d = \frac{s_1 z_2 - s_2 z_1}{s_2 r_1 - s_1 r_2} \bmod n \] and recover the <strong>private key</strong>.  This is not a theoretical concern: in 2013, a flaw in Android's <code>SecureRandom</code> caused nonce reuse, and attackers drained Bitcoin wallets by recovering private keys from the blockchain.<sup class="footnote-ref"><a href="https://bitcoin.org/en/alert/2013-08-11-android" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="&quot;Android Security Vulnerability,&quot; bitcoin.org advisory, August 11, 2013, https://bitcoin.org/en/alert/2013-08-11-android.">†</a></sup>  Sony's PlayStation 3 signing key was also compromised by nonce reuse in 2010.</p>
 <p>Bitcoin Core has used deterministic nonces (RFC 6979) since version 0.9.0 (2014), eliminating this risk for compliant wallets.</p>
 </div>
 <div class="box insight">
@@ -527,7 +530,7 @@ R' &= u_1 G + u_2 Q = z s^{-1} G + r s^{-1} (dG) \\
 <div class="box-title">Grounding It: Our Block 170 Verification</div>
 <p>Let's connect this abstract algorithm to our actual specimen.  When a node validates the Block 170 transaction, <code>OP_CHECKSIG</code> receives:</p>
 <ul>
-<li><strong>Public key</strong> \(Q\): Satoshi's 65-byte uncompressed key <code>04 11db93e1… f656b412</code></li>
+<li><strong>Public key</strong> \(Q\): Satoshi's 65-byte uncompressed key <code>04 11db93e1… f656b412a3</code></li>
 <li><strong>Signature</strong> \((r, s)\): the DER-decoded values
 \[\begin{aligned}
 r &= \texttt{4e45e16932b8af51\ldots 5fb8cd41} \\
@@ -610,7 +613,7 @@ s &= \texttt{181522ec8eca07de\ldots 768d1d09}
 <p>A transaction's <strong>txid</strong> is the hash of the entire serialized transaction, including the scriptSig.  But the scriptSig contains the signature, and signatures have inherent flexibility:</p>
 <ol>
 <li><strong>DER encoding flexibility</strong>: before <a href="https://bips.magicinternetmath.com/#/section/12" target="_blank" style="color:var(--bitcoin)" title="Study BIP 66 on Magic Internet Math">BIP 66</a>, signatures could be re-encoded with different padding.</li>
-<li><strong>\(s\) value malleation</strong>: for any valid ECDSA signature \((r, s)\), the pair \((r, n - s)\) is also valid (where \(n\) is the curve order).  Either \(s\) or \(n - s\) produces a valid signature, but they are different byte sequences.  (<a href="https://bips.magicinternetmath.com/#/section/39" target="_blank" style="color:var(--bitcoin)" title="Study BIP 62 on Magic Internet Math">BIP 62</a>/146 requires "low-\(s\)" values to eliminate this.)</li>
+<li><strong>\(s\) value malleation</strong>: for any valid ECDSA signature \((r, s)\), the pair \((r, n - s)\) is also valid (where \(n\) is the curve order).  Either \(s\) or \(n - s\) produces a valid signature, but they are different byte sequences.  (<a href="https://bips.magicinternetmath.com/#/section/39" target="_blank" style="color:var(--bitcoin)" title="Study BIP 62 on Magic Internet Math">BIP 62</a> proposed requiring "low-\(s\)" values to eliminate this; Bitcoin Core enforces it as a standardness rule.)</li>
 <li><strong>ScriptSig padding</strong>: extra push operations (like <code>OP_0 OP_DROP</code>) can be added to the scriptSig without affecting validation.</li>
 </ol>
 <p>Any of these changes alters the scriptSig bytes, which changes the txid—even though the transaction remains valid and spends the same coins to the same outputs.</p>
@@ -620,7 +623,7 @@ s &= \texttt{181522ec8eca07de\ldots 768d1d09}
 <p>This was not a theoretical problem.  In February 2014, the Mt. Gox exchange blamed transaction malleability for the loss of approximately 850,000 BTC (worth $450 million at the time).<sup class="footnote-ref"><a href="https://en.wikipedia.org/wiki/Mt._Gox" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="Mt. Gox filed for bankruptcy protection on February 28, 2014.  For a technical analysis of the malleability attacks, see C. Decker and R. Wattenhofer, &quot;Bitcoin Transaction Malleability and MtGox,&quot; ESORICS, 2014.">†</a></sup>  While the actual causes of Mt. Gox's collapse were more complex, malleability attacks were real and documented.</p>
 <p>The fix came in two stages:</p>
 <ol>
-<li><strong><a href="https://bips.magicinternetmath.com/#/section/39" target="_blank" style="color:var(--bitcoin)" title="Study BIP 62 on Magic Internet Math">BIP 62</a>/66/146</strong><sup class="footnote-ref"><a href="https://github.com/bitcoin/bips/blob/master/bip-0062.mediawiki" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="BIP 62 (withdrawn) collected multiple malleability fixes; its goals were ultimately achieved by BIP 66 (strict DER), BIP 146 (low-s enforcement for SegWit), and BIP 141 (SegWit).">†</a></sup>: tightened DER encoding rules and required low-\(s\) signatures, eliminating the most common malleation vectors.</li>
+<li><strong><a href="https://bips.magicinternetmath.com/#/section/39" target="_blank" style="color:var(--bitcoin)" title="Study BIP 62 on Magic Internet Math">BIP 62</a>/66</strong><sup class="footnote-ref"><a href="https://github.com/bitcoin/bips/blob/master/bip-0062.mediawiki" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="BIP 62 (withdrawn) collected multiple malleability fixes; its goals were ultimately achieved by BIP 66 (strict DER), Bitcoin Core&#39;s low-s standardness policy (BIP 146 was drafted but never activated), and BIP 141 (SegWit).">†</a></sup>: tightened DER encoding rules and required low-\(s\) signatures, eliminating the most common malleation vectors.</li>
 <li><strong>Segregated Witness (<a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a><sup class="footnote-ref"><a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="BIP 141, &quot;Segregated Witness (Consensus layer),&quot; https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki.">†</a></sup>)</strong>: moved the signature data out of the transaction structure that the txid hashes, making txids completely immutable.  This is Part III of this book.</li>
 </ol>
 <h2 id="bip-143-the-segwit-sighash"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">3.7</span><a href="https://bips.magicinternetmath.com/#/section/17" target="_blank" style="color:var(--bitcoin)" title="Study BIP 143 on Magic Internet Math">BIP 143</a>: The SegWit Sighash</h2>
@@ -655,7 +658,7 @@ s &= \texttt{181522ec8eca07de\ldots 768d1d09}
 <h3>Hands-On</h3>
 <ol>
 <li>Take the sighash preimage shown in this chapter (274 bytes) and verify the sighash digest using any SHA-256 tool (Python's <code>hashlib</code>, OpenSSL, or an online calculator).  Confirm you get <code>7a05c614...220bcb19</code>.</li>
-<li>Construct the sighash preimage for a hypothetical transaction with <em>two</em> inputs (both SIGHASH_ALL).  Describe how the preimage differs when signing input 0 vs.input 1.  (Focus on which scriptSig gets replaced and which gets set to empty.)</li>
+<li>Construct the sighash preimage for a hypothetical transaction with <em>two</em> inputs (both SIGHASH_ALL).  Describe how the preimage differs when signing input 0 vs. input 1.  (Focus on which scriptSig gets replaced and which gets set to empty.)</li>
 <li>Look up DER encoding rules (ITU-T X.690).  Given \(r\) = <code>0x00FF...</code> (first byte \(\geq\) <code>0x80</code>), write the complete DER INTEGER encoding.  How many bytes does it use?</li>
 <li>The SIGHASH_SINGLE bug returns a hash of <code>01 00 … 00</code> (32 bytes) when the input index exceeds the output count.  Verify: if you know the "message" is always this constant, what does that imply about the security of the signature?</li>
 </ol>
@@ -667,7 +670,7 @@ s &= \texttt{181522ec8eca07de\ldots 768d1d09}
 </ol>
 <h3>Connections</h3>
 <ol>
-<li><strong>Schnorr vs.ECDSA.</strong>   Taproot (Chapter 12) replaces ECDSA with Schnorr signatures.  Research the key differences: linearity (enabling key and signature aggregation), fixed 64-byte encoding (no DER), and the lack of a malleability vector.  Why is linearity important for multisig?</li>
+<li><strong>Schnorr vs. ECDSA.</strong>   Taproot (Chapter 12) replaces ECDSA with Schnorr signatures.  Research the key differences: linearity (enabling key and signature aggregation), fixed 64-byte encoding (no DER), and the lack of a malleability vector.  Why is linearity important for multisig?</li>
 <li><strong>Mt. Gox and malleability.</strong>   Research the February 2014 Mt. Gox malleability incident.  What specific form of malleability was exploited?  Could SegWit (had it existed in 2014) have prevented the attack?  What other factors contributed to Mt. Gox's collapse?</li>
 </ol>
 <h3>Bridge</h3>
@@ -707,8 +710,8 @@ print(h.hex())
 <p>(Use the full 274-byte preimage from the chapter.)</p>
 <p><strong>H2.</strong>   For a two-input transaction with SIGHASH_ALL:</p>
 <ul>
-<li><strong>Signing input 0</strong>: replace input 0's scriptSig with output 0's subscript (the scriptPubKey of the UTXO it spends).  Set input 1's scriptSig to empty (varint <code>00</code>).  Append <code>01000000</code>.</li>
-<li><strong>Signing input 1</strong>: replace input 1's scriptSig with output 1's subscript.  Set input 0's scriptSig to empty.  Append <code>01000000</code>.</li>
+<li><strong>Signing input 0</strong>: replace input 0's scriptSig with the subscript of the UTXO it spends (that prevout's scriptPubKey).  Set input 1's scriptSig to empty (varint <code>00</code>).  Append <code>01000000</code>.</li>
+<li><strong>Signing input 1</strong>: replace input 1's scriptSig with the subscript of input 1's prevout.  Set input 0's scriptSig to empty.  Append <code>01000000</code>.</li>
 </ul>
 <p>Each input's sighash is computed independently.  The preimage differs in which scriptSig is replaced and which is zeroed.</p>
 <p><strong>H3.</strong>   If \(r\) = <code>00FF...</code> (33 bytes with leading zero):</p>
@@ -737,7 +740,7 @@ print(h.hex())
 <h3>Connections Solutions</h3>
 <p><strong>C1.</strong>   Key differences between Schnorr (<a href="https://bips.magicinternetmath.com/#/section/20" target="_blank" style="color:var(--bitcoin)" title="Study BIP 340 on Magic Internet Math">BIP 340</a><sup class="footnote-ref"><a href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki" target="_blank" style="color:var(--bitcoin);text-decoration:none" title="BIP 340, &quot;Schnorr Signatures for secp256k1,&quot; https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki.">†</a></sup>) and ECDSA:</p>
 <ul>
-<li><strong>Linearity</strong>: Schnorr signatures are linear: \(sig(k_{1} + k_{2}, m) = sig(k_{1}, m) + sig(k_{2}, m)\).  This enables key aggregation (MuSig2): \(n\) signers can combine their public keys into a single key and produce a single signature that verifies against it.  For \(n\)-of-\(n\) multisig, this reduces on-chain cost from \(n\) signatures to 1.</li>
+<li><strong>Linearity</strong>: Schnorr signatures are linear: partial signatures made over a shared nonce and challenge add up to one valid signature for the combined key.  This enables key aggregation (MuSig2): \(n\) signers can combine their public keys into a single key and produce a single signature that verifies against it.  For \(n\)-of-\(n\) multisig, this reduces on-chain cost from \(n\) signatures to 1.</li>
 <li><strong>Fixed encoding</strong>: Schnorr signatures are always exactly 64 bytes (\(R_{x} \| s\), both 32 bytes).  No DER, no variable length, no malleability from encoding flexibility.</li>
 <li><strong>No \(s\) malleability</strong>: the verification equation pins \(s\) uniquely (there is no \(n - s\) variant).</li>
 <li><strong>Batch verification</strong>: multiple Schnorr signatures can be verified together faster than individually, improving block validation speed.</li>

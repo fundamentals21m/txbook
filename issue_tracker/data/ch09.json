@@ -35,6 +35,163 @@
       "verified_at": null,
       "learning": null,
       "learning_promoted": false
+    },
+    {
+      "id": "ch09-002",
+      "category": "deploy",
+      "dimension": "ux-deploy",
+      "severity": "high",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch09.html L7,9,16",
+      "description": "Same meta-attribute anchor injection as ch08 \u2014 head markup broken.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Plain-text descriptions.",
+      "fix": "Stripped injected <a> markup from all three meta description attributes. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch09.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch09-003",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch09.html L158 vs L161",
+      "description": "'71 bytes rather than the maximum 72' \u2014 the 71 includes the SIGHASH byte; the insight box says correctly 70-72 (+1 = 71-73), so the max on that basis is 73.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "'rather than the maximum 73' (or count without the sighash byte consistently).",
+      "fix": "'maximum 72' \u2192 'maximum 73' with '(including the SIGHASH byte)' qualifier. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch09.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch09-004",
+      "category": "content-hex",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch09.html L305",
+      "description": "\\- leaked in hex: '0014\\-6a3511\u20264520'.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Remove \\-.",
+      "fix": "Removed \\- from the hex value. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch09.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch09-005",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch09.html L307-311 (solution H3)",
+      "description": "Broken list: Output 0's address and the 'Output 1 program' label fused into one stray <p> directly inside a <ul>.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Two proper <li> items.",
+      "fix": "Rebuilt solution H3 as two proper <li> items (program \u2192 address pairs, with arrows); escaped '0014<20 bytes>'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch09.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch09-006",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "low",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch09.html L229",
+      "description": "'sends 100,000 sats (the full value of the input) to two outputs' \u2014 outputs receive 89,500; 10,500 is the fee per the table below.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "'spends a 100,000-sat input: 89,500 to two outputs, 10,500 fee'.",
+      "fix": "Now 'spends a 100,000-sat input, sending 89,500 sats to two outputs (10,500 fee)'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch09.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch09-007",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch09.html L190",
+      "description": "Bech32 row says ambiguous-character exclusion 'Not applicable (no mixed case)' \u2014 Bech32's alphabet explicitly excludes 1, b, i, o.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "'Excludes 1, b, i, o'.",
+      "fix": "Bech32 ambiguous-character cell now 'Excludes 1, b, i, o'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch09.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch09-008",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch09.html L253,285",
+      "description": "Exercises/Solutions demoted to bare <p>.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "<h2> headings.",
+      "fix": "Exercises/Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch09.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
     }
   ],
   "summary": {

@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', function() {
  <span class="chapter-number">Appendix E</span>
  <h1>Mining a Block — From Mempool to Chain</h1>
 <div class="epigraph">Proof-of-work is essentially one-CPU-one-vote.<span class="source">—Satoshi Nakamoto, Bitcoin whitepaper (2008)</span></div>
-<p class="lettrine">Chapter 14 dissected a coinbase transaction. This appendix zooms out to the full process: what the miner does <em>before</em> the ASIC starts grinding, what the ASIC actually does, and what happens the instant a valid nonce is found. The interactive grinder in §E.6.1 runs a real Bitcoin-style block-header search in your browser — at a toy difficulty, because the real network hashes on the order of 10<sup>21</sup> times faster than a laptop.</p>
+<p class="lettrine">Chapter 14 dissected a coinbase transaction. This appendix zooms out to the full process: what the miner does <em>before</em> the ASIC starts grinding, what the ASIC actually does, and what happens the instant a valid nonce is found. The interactive grinder in §E.6.1 runs a real Bitcoin-style block-header search in your browser — at a toy difficulty, because the real network hashes on the order of 10<sup>15</sup>–10<sup>16</sup> times faster than a laptop.</p>
 
 <h2 id="pipeline"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.1</span>The Mining Pipeline</h2>
 
@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <p>The scriptSig contains three logical segments:</p>
 <div style="display:flex;gap:1.6em;justify-content:center;align-items:flex-start;margin:1em 0;flex-wrap:wrap">
-  <div style="text-align:center"><code>&lt;BIP&nbsp;34&nbsp;height&gt;</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)">block height,<br>mandatory since block 227,835</div></div>
+  <div style="text-align:center"><code>&lt;BIP&nbsp;34&nbsp;height&gt;</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)">block height,<br>mandatory since block 227,931</div></div>
   <div style="text-align:center"><code>&lt;pool&nbsp;tag&gt;</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)">optional ASCII branding,<br>merge-mining commitments</div></div>
   <div style="text-align:center"><code>&lt;extranonce&gt;</code><div style="border-top:1px solid var(--warm-gray,#807669);margin-top:0.25em;padding-top:0.25em;font-size:0.85em;color:var(--warm-gray,#807669)">4–8 additional bytes<br>the pool rolls when the<br>header nonce is exhausted</div></div>
 </div>
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <h3 id="grinder"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">E.6.1</span>Interactive: Grind a Toy Nonce</h3>
 
-<p>Below is a real 80-byte Bitcoin block header with all fields fixed except the nonce. Set a <strong>toy difficulty</strong> (number of leading zero bits the resulting hash must have when read in Bitcoin-display order) and click <strong>Grind</strong>. Your browser will iterate the 4-byte nonce, computing double-SHA-256 over the 80-byte header for each value, and stop the moment it finds a hash that meets the target.</p>
+<p>Below is a constructed 80-byte teaching header — realistic field layout, synthetic prev-block and Merkle-root values — with all fields fixed except the nonce. Set a <strong>toy difficulty</strong> (number of leading zero bits the resulting hash must have when read in Bitcoin-display order) and click <strong>Grind</strong>. Your browser will iterate the 4-byte nonce, computing double-SHA-256 over the 80-byte header for each value, and stop the moment it finds a hash that meets the target.</p>
 
 <div class="box warning">
 <div class="box-title">Scale Reality Check</div>
@@ -186,9 +186,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
   <div style="display:grid;grid-template-columns:max-content 1fr;gap:0.4em 1em;margin:1em 0;font-family:ui-monospace,Menlo,monospace;font-size:0.82em;line-height:1.35">
     <span>version:</span>         <code id="hdr-version">20000000</code>
-    <span>prev_block (LE):</span> <code id="hdr-prev" style="word-break:break-all">00000000000000000002a9e8f6c13a9f7b5d8e4c1a2b3d4e5f6789abcdef0123</code>
-    <span>merkle_root (LE):</span><code id="hdr-merkle" style="word-break:break-all">6b3e0d125d0a5e72f5b12c4d9e1a2b3c4f5a8b0d3e9c2a1f8b7d4c5e6a0f9d1b</code>
-    <span>timestamp:</span>       <code id="hdr-time">6626a1f3</code> <small>(= Apr 23, 2024 14:19:31 UTC)</small>
+    <span>prev_block:</span> <code id="hdr-prev" style="word-break:break-all">00000000000000000002a9e8f6c13a9f7b5d8e4c1a2b3d4e5f6789abcdef0123</code>
+    <span>merkle_root:</span><code id="hdr-merkle" style="word-break:break-all">6b3e0d125d0a5e72f5b12c4d9e1a2b3c4f5a8b0d3e9c2a1f8b7d4c5e6a0f9d1b</code>
+    <span>timestamp:</span>       <code id="hdr-time">6626a1f3</code> <small>(= Apr 22, 2024 17:44:19 UTC)</small>
     <span>bits:</span>            <code id="hdr-bits">17034219</code> <small>(real mainnet target — ignored here; toy target is from slider)</small>
     <span>nonce:</span>           <code id="hdr-nonce">00000000</code>
   </div>

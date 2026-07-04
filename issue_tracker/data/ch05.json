@@ -35,6 +35,139 @@
       "verified_at": null,
       "learning": "When a LaTeX visualization shows a specific number of pipeline stages (e.g., 3 steps for Hash160), the HTML version must match the same step count. Adding extra stages in HTML drifts from the LaTeX semantics.",
       "learning_promoted": false
+    },
+    {
+      "id": "ch05-002",
+      "category": "content-hex",
+      "dimension": "content",
+      "severity": "high",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch05.html L370,372",
+      "description": "LaTeX discretionary hyphen \\- leaked inside copyable verification values: '1JqDybm2nWTENrHv\\-MyafbSXXtTk5Uv5QAn' and '71d7dd96d9edda09\\-180fe9d57a477b5acc9cad11' \u2014 anyone copying gets corrupted data.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Remove the \\- sequences.",
+      "fix": "Removed \\- discretionary hyphens from the address and hash (copyable values now correct). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch05.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch05-003",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch05.html L359,391",
+      "description": "Literal '*Exercises' / '*Solutions' paragraphs instead of headings (leaked \\section*).",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "<h2>Exercises</h2> / <h2>Solutions</h2> per ch14 pattern.",
+      "fix": "*Exercises/*Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch05.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch05-004",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch05.html L217",
+      "description": "LaTeX non-breaking-space escape leaked: 'K.U.\\ Leuven'.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "K.U. Leuven",
+      "fix": "'K.U.\\ Leuven' \u2192 'K.U. Leuven'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch05.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch05-005",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch05.html L398",
+      "description": "Stray underscore fused to label: '\u2026f7f58b32</code>_20-byte pubkey hash'.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Space or line break instead of underscore.",
+      "fix": "Fused underscore \u2192 em-dash separator. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch05.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch05-006",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "low",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch05.html L130,132",
+      "description": "Opcode-count table counts P2PKH's push opcode (5) but not P2PK's (1); consistent counting is 2 vs 5, so 'four additional opcodes' rests on inconsistent bookkeeping.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Count pushes on both sides (2 vs 5 \u2192 three additional) or neither.",
+      "fix": "Opcode count made consistent: P2PK counted as 2 (push + CHECKSIG) vs P2PKH 5; 'four additional' \u2192 'three additional'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch05.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch05-007",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch05.html L404",
+      "description": "Misnested closing tags: '<strong><code>1JqDybm\u2026</strong></code>'.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Properly nested tags.",
+      "fix": "Fixed tag nesting <strong><code>\u2026</code></strong>. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch05.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
     }
   ],
   "summary": {

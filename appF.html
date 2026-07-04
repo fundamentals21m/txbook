@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td>Coinbase maturity</td><td>100 blocks</td><td><code>COINBASE_MATURITY</code> (see §14.6)</td></tr>
 <tr><td>Subsidy schedule</td><td>halving every 210,000 blocks</td><td><code>GetBlockSubsidy</code> in <code>validation.cpp</code></td></tr>
 <tr><td>P2SH activation</td><td><a href="https://bips.magicinternetmath.com/#/section/9" target="_blank" style="color:var(--bitcoin)" title="Study BIP 16 on Magic Internet Math">BIP 16</a> / block 173,805</td><td><code>CheckInputScripts</code></td></tr>
-<tr><td>Block version ≥ 4 enforcement</td><td><a href="https://bips.magicinternetmath.com/#/section/11" target="_blank" style="color:var(--bitcoin)" title="Study BIP 65 on Magic Internet Math">BIP 65</a> (CLTV)</td><td>Versionbits deployment</td></tr>
+<tr><td>Block version ≥ 4 enforcement</td><td><a href="https://bips.magicinternetmath.com/#/section/11" target="_blank" style="color:var(--bitcoin)" title="Study BIP 65 on Magic Internet Math">BIP 65</a> (CLTV)</td><td>IsSuperMajority (BIP 34-style) deployment</td></tr>
 <tr><td>SegWit</td><td><a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>/<a href="https://bips.magicinternetmath.com/#/section/17" target="_blank" style="color:var(--bitcoin)" title="Study BIP 143 on Magic Internet Math">143</a>/<a href="https://bips.magicinternetmath.com/#/section/18" target="_blank" style="color:var(--bitcoin)" title="Study BIP 144 on Magic Internet Math">144</a></td><td>Activated Aug 2017</td></tr>
 <tr><td>Taproot</td><td><a href="https://bips.magicinternetmath.com/#/section/21" target="_blank" style="color:var(--bitcoin)" title="Study BIP 341 on Magic Internet Math">BIP 341</a>/<a href="https://bips.magicinternetmath.com/#/section/22" target="_blank" style="color:var(--bitcoin)" title="Study BIP 342 on Magic Internet Math">342</a></td><td>Activated Nov 2021</td></tr>
 </table>
@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function() {
                   std::string&amp; reason)
 {
     if (tx.version &gt; TX_MAX_STANDARD_VERSION ||
-        tx.version &lt; TX_MIN_STANDARD_VERSION) {
+        tx.version &lt; 1) {
         reason = "version";
         return false;
     }
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <h3 id="std-version"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.3.1</span>Version (<code>reason = "version"</code>)</h3>
 
-<p>The transaction's version field must be between <code>TX_MIN_STANDARD_VERSION = 1</code> and <code>TX_MAX_STANDARD_VERSION = 3</code>. Versions 1 and 2 are the historical norm; version 3 is the TRUC (Topologically Restricted Until Confirmation) policy introduced to give Lightning-Network fee-bumping tighter guarantees. Consensus itself accepts any version from 1 up to \(2^{31} - 1\); only relay policy narrows the range.</p>
+<p>The transaction's version field must be between 1 and <code>TX_MAX_STANDARD_VERSION = 3</code>. Versions 1 and 2 are the historical norm; version 3 is the TRUC (Topologically Restricted Until Confirmation) policy introduced to give Lightning-Network fee-bumping tighter guarantees. Consensus itself places no constraint on the 4-byte version field — any value is consensus-valid; only relay policy narrows the range.</p>
 
 <h3 id="std-weight"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.3.2</span>Weight (<code>reason = "tx-size"</code>)</h3>
 
@@ -235,16 +235,17 @@ document.addEventListener('DOMContentLoaded', function() {
 <table>
 <tr><th>Output type</th><th>Dust threshold</th></tr>
 <tr><td>P2PKH, P2SH (legacy)</td><td>546 sats</td></tr>
-<tr><td>P2WPKH, P2WSH (SegWit v0)</td><td>294 sats</td></tr>
+<tr><td>P2WPKH (SegWit v0)</td><td>294 sats</td></tr>
+<tr><td>P2WSH (SegWit v0)</td><td>330 sats</td></tr>
 <tr><td>P2TR (SegWit v1)</td><td>330 sats</td></tr>
 <tr><td>OP_RETURN</td><td>0 (always 0-value)</td></tr>
 </table>
 
-<p>Current policy permits <strong>at most one</strong> dust output per transaction (<code>MAX_DUST_OUTPUTS_PER_TX = 1</code>), and only when that dust is ephemeral (spent within the same package). The dust rule is a policy guardrail against UTXO-set bloat — every unspent output sits in node RAM forever, and an output worth fewer sats than it costs to spend is economically a permanent liability for the network.</p>
+<p>Current policy permits <strong>at most one</strong> dust output per transaction (<code>MAX_DUST_OUTPUTS_PER_TX = 1</code>), and only when that dust is ephemeral (spent within the same package). The dust rule is a policy guardrail against UTXO-set bloat — every unspent output lives in every node's chainstate database indefinitely (with a bounded RAM cache), and an output worth fewer sats than it costs to spend is economically a permanent liability for the network.</p>
 
 <h2 id="op-return-policy"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">F.5</span>OP_RETURN: A Policy in Flux</h2>
 
-<p>OP_RETURN outputs have always been consensus-valid (see §15.2) — they simply become prunable from the UTXO set (§15.2 and appendix E). What's changed is the <em>size</em> Bitcoin Core is willing to relay.</p>
+<p>OP_RETURN outputs have always been consensus-valid (see §15.2) — they simply become prunable from the UTXO set. What's changed is the <em>size</em> Bitcoin Core is willing to relay.</p>
 
 <table>
 <tr><th>Version</th><th>Year</th><th>Default datacarrier limit</th></tr>
@@ -508,7 +509,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let spendIn;
     if (outType === TXO.WITNESS_V0_KEYHASH) spendIn = 67;
     else if (outType === TXO.WITNESS_V0_SCRIPTHASH) spendIn = 67;
-    else if (outType === TXO.WITNESS_V1_TAPROOT) spendIn = 57; // simplified
+    else if (outType === TXO.WITNESS_V1_TAPROOT) spendIn = 67; // Core applies the 107/4 witness-spend discount to all witness programs
     else spendIn = 148; // legacy
     // 3000 sat/kvB * (outSize + spendIn) / 1000 = 3 * (outSize + spendIn)
     return 3 * (outSerSize + spendIn);
@@ -666,7 +667,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>A non-standard transaction cannot enter the public mempool, but it can still reach a block. Several pathways exist:</p>
 
 <ul>
-<li><strong>Direct-to-miner submission.</strong> Mining pools run submission APIs (Slush Pool's "custom transactions," ViaBTC's Transaction Accelerator, Marathon's Slipstream, F2Pool's PriorityHash). Transactions submitted this way skip the p2p network entirely — the pool constructs its block template with the transaction directly included, and the block propagates as usual.</li>
+<li><strong>Direct-to-miner submission.</strong> Mining pools run submission APIs (ViaBTC's Transaction Accelerator, Marathon's Slipstream). Transactions submitted this way skip the p2p network entirely — the pool constructs its block template with the transaction directly included, and the block propagates as usual.</li>
 <li><strong>Out-of-band relay via side channels.</strong> Protocols that need non-standard patterns (complex covenants, experimental opcodes, certain Lightning-related constructs) have developed ad-hoc peer-to-peer networks that bypass the main p2p relay and feed transactions directly to cooperating miners.</li>
 <li><strong>Patched node software.</strong> A miner running a Bitcoin Core fork with relaxed standardness (or set <code>-permitbaremultisig=1</code>, <code>-datacarriersize=N</code>, etc.) will accept and mine transactions the default-policy majority rejects. Consensus is not touched; only the miner's own policy is.</li>
 </ul>
@@ -682,7 +683,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td>2014</td><td>OP_RETURN made standard (<a href="https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-0.9.0.md#op_return-and-data-in-the-block-chain" target="_blank" style="color:var(--bitcoin)" title="Bitcoin Core 0.9.0 release notes on GitHub">Core 0.9.0</a>)</td><td>Prunable data channel (40 B)</td></tr>
 <tr><td>2015</td><td>OP_RETURN limit raised to 83 B</td><td>More room for anchor-style protocols</td></tr>
 <tr><td>2016</td><td>SegWit v0 standardness (deployed with <a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>)</td><td>Pre-activation relay for P2WPKH/P2WSH</td></tr>
-<tr><td>2018</td><td>Full RBF signal enforcement</td><td>Fee-bumping clarity</td></tr>
+<tr><td>2022–2024</td><td><code>mempoolfullrbf</code> option (Core 24.0), default from 28.0</td><td>Fee-bumping clarity</td></tr>
 <tr><td>2021</td><td>Taproot v1 standardness (with <a href="https://bips.magicinternetmath.com/#/section/21" target="_blank" style="color:var(--bitcoin)" title="Study BIP 341 on Magic Internet Math">BIP 341</a>/<a href="https://bips.magicinternetmath.com/#/section/22" target="_blank" style="color:var(--bitcoin)" title="Study BIP 342 on Magic Internet Math">342</a>)</td><td>Pre-activation relay for P2TR</td></tr>
 <tr><td>2024</td><td>TRUC (v3) transactions added</td><td>LN fee-bumping safety</td></tr>
 <tr><td>2024–2026</td><td>Package relay + ephemeral dust</td><td>Coordinated multi-tx submission</td></tr>
@@ -707,8 +708,8 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>Bitcoin has <strong>two rule sets</strong>: consensus (block validity) and standardness (mempool relay). They live in <code>src/consensus/</code> and <code>src/policy/</code> respectively.</li>
 <li><strong>Every standard transaction is valid; not every valid transaction is standard.</strong> The gap is where non-standard-but-consensus-valid transactions flow through escape hatches.</li>
 <li>Bitcoin Core's <code>IsStandardTx</code> runs a tight sequence of checks — version, weight, scriptSig constraints, scriptPubKey classification, datacarrier size, bare-multisig limits, and dust.</li>
-<li>Standard <code>TxoutType</code>s are limited to P2PK, P2PKH, P2SH, P2WPKH, P2WSH, P2TR, NULL_DATA, and MULTISIG with n ≤ 3.</li>
-<li>Dust is defined dynamically by <code>dustRelayFee</code>: an output worth less than it costs to spend is rejected by default (546 sats for legacy, 294 sats for SegWit v0, 330 sats for Taproot at 3,000 sat/kvB).</li>
+<li>Standard <code>TxoutType</code>s are limited to P2PK, P2PKH, P2SH, P2WPKH, P2WSH, P2TR, NULL_DATA, MULTISIG with n ≤ 3, and WITNESS_UNKNOWN (future witness versions v1+, 2–40-byte programs — how pre-activation Taproot sends relayed).</li>
+<li>Dust is defined dynamically by <code>dustRelayFee</code>: an output worth less than it costs to spend is rejected by default (546 sats for legacy, 294 sats for P2WPKH, 330 sats for P2WSH and Taproot at 3,000 sat/kvB).</li>
 <li>OP_RETURN datacarrier size started at 40 bytes, grew to 83 bytes, and was most recently relaxed to effectively the full standard-tx size — all at the policy layer, without any consensus change.</li>
 <li>Tightening standardness is <strong>not</strong> a soft fork; loosening standardness is <strong>not</strong> a hard fork. The two questions live on entirely separate layers of the system.</li>
 </ul>

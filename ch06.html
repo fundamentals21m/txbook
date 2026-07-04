@@ -131,20 +131,24 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="demo-container" style="border-color:var(--midnight);margin:1.5rem -1.5rem"><div class="demo-label" style="background:var(--midnight)"><span class="icon">🔧</span> Interactive: P2SH Two-Phase Evaluator</div><iframe src="tools/p2sh-evaluator.html" title="P2SH Two-Phase Evaluator" loading="lazy" style="width:100%;height:580px;border:none"></iframe></div>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">6.5.1</span>Phase 1: Hash Check</h3>
 <p>First, the node evaluates the scriptSig against the scriptPubKey as usual. The scriptPubKey is <code>OP_HASH160 &lt;hash&gt; OP_EQUAL</code>. The last item pushed by the scriptSig—the serialized redeem script—lands on top of the stack. <code>OP_HASH160</code> hashes it, and <code>OP_EQUAL</code> compares the result to the stored hash.</p>
-<p><strong>Step</strong> | <strong>Operation</strong> | <strong>Action</strong> | <strong>Stack</strong></p>
-<p>1–4 | ScriptSig pushes | OP_0, sig1, sig2, redeem | [<code>0</code>, <code>s1</code>, <code>s2</code>, <code>rs</code>]</p>
-<p>5 | <code>OP_HASH160</code> | Hash the redeem script | [<code>0</code>, <code>s1</code>, <code>s2</code>, <code>h</code>]</p>
-<p>6 | Push <code>&lt;hash&gt;</code> | Push expected hash | [<code>0</code>, <code>s1</code>, <code>s2</code>, <code>h</code>, <code>h'</code>]</p>
-<p>7 | <code>OP_EQUAL</code> | Compare hashes | [<code>0</code>, <code>s1</code>, <code>s2</code>, <code>TRUE</code>]</p>
+<table>
+<tr><th>Step</th><th>Operation</th><th>Action</th><th>Stack</th></tr>
+<tr><td>1–4</td><td>ScriptSig pushes</td><td>OP_0, sig1, sig2, redeem</td><td>[<code>0</code>, <code>s1</code>, <code>s2</code>, <code>rs</code>]</td></tr>
+<tr><td>5</td><td><code>OP_HASH160</code></td><td>Hash the redeem script</td><td>[<code>0</code>, <code>s1</code>, <code>s2</code>, <code>h</code>]</td></tr>
+<tr><td>6</td><td>Push <code>&lt;hash&gt;</code></td><td>Push expected hash</td><td>[<code>0</code>, <code>s1</code>, <code>s2</code>, <code>h</code>, <code>h'</code>]</td></tr>
+<tr><td>7</td><td><code>OP_EQUAL</code></td><td>Compare hashes</td><td>[<code>0</code>, <code>s1</code>, <code>s2</code>, <code>TRUE</code>]</td></tr>
+</table>
 <p>If the hashes do not match, validation fails immediately—the redeem script is a forgery.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">6.5.2</span>Phase 2: Script Execution</h3>
 <p>Here is where P2SH departs from normal Script evaluation. After Phase 1 succeeds, the node recognizes this as a P2SH transaction (because the scriptPubKey matched the exact <code>a9 14 … 87</code> pattern). It then <em>deserializes</em> the redeem script and executes it as a new script, using the remaining items on the stack (everything below the redeem script) as its input.</p>
-<p><strong>Step</strong> | <strong>Operation</strong> | <strong>Action</strong> | <strong>Stack</strong></p>
-<p> | <em>Start Phase 2</em> | Stack from Phase 1 (minus hash result) | [<code>0</code>, <code>s1</code>, <code>s2</code>]</p>
-<p>8 | <code>OP_2</code> | Push \(m = 2\) | [<code>0</code>, <code>s1</code>, <code>s2</code>, <code>2</code>]</p>
-<p>9–11 | Push keys | Push three 33-byte pubkeys | [<code>0</code>, <code>s1</code>, <code>s2</code>, <code>2</code>, <code>pk1</code>, <code>pk2</code>, <code>pk3</code>]</p>
-<p>12 | <code>OP_3</code> | Push \(n = 3\) | […, <code>3</code>]</p>
-<p>13 | <code>OP_CHECKMULTISIG</code> | Verify 2-of-3 | [<code>TRUE</code>]</p>
+<table>
+<tr><th>Step</th><th>Operation</th><th>Action</th><th>Stack</th></tr>
+<tr><td></td><td><em>Start Phase 2</em></td><td>Stack from Phase 1 (minus hash result)</td><td>[<code>0</code>, <code>s1</code>, <code>s2</code>]</td></tr>
+<tr><td>8</td><td><code>OP_2</code></td><td>Push \(m = 2\)</td><td>[<code>0</code>, <code>s1</code>, <code>s2</code>, <code>2</code>]</td></tr>
+<tr><td>9–11</td><td>Push keys</td><td>Push three 33-byte pubkeys</td><td>[<code>0</code>, <code>s1</code>, <code>s2</code>, <code>2</code>, <code>pk1</code>, <code>pk2</code>, <code>pk3</code>]</td></tr>
+<tr><td>12</td><td><code>OP_3</code></td><td>Push \(n = 3\)</td><td>[…, <code>3</code>]</td></tr>
+<tr><td>13</td><td><code>OP_CHECKMULTISIG</code></td><td>Verify 2-of-3</td><td>[<code>TRUE</code>]</td></tr>
+</table>
 <p><code>OP_CHECKMULTISIG</code> pops \(n + m + 3\) items from the stack: the dummy <code>OP_0</code>, the two signatures, the number 2, the three public keys, and the number 3. It verifies that at least 2 of the 3 keys have valid corresponding signatures. If so, it pushes <code>TRUE</code>.</p>
 <div class="box warning">
 <div class="box-title">P2SH Is a Special Rule, Not a Script Feature</div>
@@ -167,10 +171,12 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="demo-container" style="border-color:var(--witness-violet);margin:1.5rem -1.5rem"><div class="demo-label" style="background:var(--witness-violet)"><span class="icon">🔧</span> Interactive: P2SH Address Derivation</div><iframe src="tools/p2sh-address.html" title="P2SH Address Derivation" loading="lazy" style="width:100%;min-height:1100px;border:none"></iframe></div>
 <h2 id="p2sh-size-analysis"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">6.7</span>P2SH Size Analysis</h2>
 <p>P2SH shifts the cost of complex scripts from output creation to spending:</p>
-<p><strong>Component</strong> | <strong>Bare 2-of-3</strong> | <strong>P2SH 2-of-3</strong></p>
-<p>scriptPubKey | 105 bytes | 23 bytes</p>
-<p>scriptSig | \(1 + 72 + 73 = 146\) bytes | \(1 + 72 + 73 + 107 = 253\) bytes</p>
-<p><strong>Lifecycle total</strong> | <strong>251 bytes</strong> | <strong>276 bytes</strong></p>
+<table>
+<tr><th>Component</th><th>Bare 2-of-3</th><th>P2SH 2-of-3</th></tr>
+<tr><td>scriptPubKey</td><td>105 bytes</td><td>23 bytes</td></tr>
+<tr><td>scriptSig</td><td>\(1 + 72 + 73 = 146\) bytes</td><td>\(1 + 72 + 73 + 107 = 253\) bytes</td></tr>
+<tr><td><strong>Lifecycle total</strong></td><td><strong>251 bytes</strong></td><td><strong>276 bytes</strong></td></tr>
+</table>
 <p>Like P2PKH, P2SH costs <em>more</em> total bytes. The scriptPubKey shrinks by 82 bytes, but the scriptSig grows by 107 bytes (the redeem script and its push opcode). But the UTXO-set savings are dramatic: 23 bytes vs 105 bytes, a <strong>78% reduction</strong> in the most expensive storage.</p>
 <h2 id="what-we-learned"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">6.8</span>What We Learned</h2>
 <ul>
@@ -183,7 +189,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </ul>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">6.8.1</span>Looking Ahead</h3>
 <p>P2SH gave Bitcoin arbitrarily complex spending conditions behind a uniform 23-byte output. But it also introduced a new cost: the full redeem script must be revealed on-chain when spending, adding significant weight to transactions. In Chapter 7, we examine multisig in detail—both bare and P2SH-wrapped—exploring the <code>OP_CHECKMULTISIG</code> opcode, its famous off-by-one bug, and the \(m\)-of-\(n\) combinations that made P2SH indispensable.</p>
-<p>*Exercises</p>
+<h2>Exercises</h2>
 <h3>Litmus (L)</h3>
 <ol>
 <li>What is the version byte for a mainnet P2SH address?</li>
@@ -194,7 +200,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </ol>
 <h3>Hands-On (H)</h3>
 <ol>
-<li>Compute the Hash160 of the redeem script from our specimen. Verify it matches the prevout's script hash (<code>d0982dd391d674f1\-01898e8500586019e01d9aa7</code>).</li>
+<li>Compute the Hash160 of the redeem script from our specimen. Verify it matches the prevout's script hash (<code>d0982dd391d674f101898e8500586019e01d9aa7</code>).</li>
 <li>Extract the three public keys from the redeem script. How can you tell they are compressed?</li>
 <li>Compute the P2SH address for Output 0's script hash:</li>
 <p><code>3aa40fcb5b0f6b41c7eb67f8c2fc627da9d49b44</code>.</p>
@@ -216,12 +222,12 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>How does P2WSH (Chapter 10) differ from P2SH? What hash function does it use, and why is the hash 32 bytes instead of 20?</li>
 <li>Taproot (Chapter 12) eliminates the need for P2SH in many cases. Explain how a 2-of-3 multisig could be represented as a Taproot output without revealing the multisig structure.</li>
 </ol>
-<p>*Solutions</p>
+<h2>Solutions</h2>
 <p><strong>L1.</strong> <code>0x05</code>.</p>
 <p><strong>L2.</strong> 23 bytes: <code>a9 14</code> (2 bytes) + 20-byte script hash + <code>87</code> (1 byte).</p>
 <p><strong>L3.</strong> <code>OP_HASH160</code> (<code>0xa9</code>), <code>OP_PUSHBYTES_20</code> (<code>0x14</code>), and <code>OP_EQUAL</code> (<code>0x87</code>).</p>
 <p><strong>L4.</strong> The <code>OP_CHECKMULTISIG</code> off-by-one bug causes it to pop one extra item from the stack. The dummy <code>OP_0</code> is consumed by this bug. <a href="https://bips.magicinternetmath.com/#/section/19" target="_blank" style="color:var(--bitcoin)" title="Study BIP 147 on Magic Internet Math">BIP 147</a> requires it to be exactly <code>OP_0</code> (not any other value) as a standardness and consensus rule.</p>
-<p><strong>L5.</strong> \(25,605,948 - 24,500,000 - 1,043,948 = 62,000\) satoshis.</p>
+<p><strong>L5.</strong> The single input spends a prevout worth 25,605,948 sats — a value stored in the referenced transaction (<code>521f7c67…</code>), not in this one, so it must be looked up on a block explorer. Fee = inputs − outputs: \(25,605,948 - 24,500,000 - 1,043,948 = 62,000\) satoshis.</p>
 <p><strong>H1.</strong> The redeem script (105 bytes) starts with <code>52 21 02ca…</code> and ends with <code>… 53 ae</code>.</p>
 <ol>
 <li>SHA-256(105-byte redeem script) \(\to\) 32-byte intermediate hash.</li>
@@ -239,7 +245,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <ol>
 <li>Prepend version <code>05</code>: <code>05 3aa40fcb… d49b44</code> (21 bytes).</li>
 <li>SHA-256d checksum (first 4 bytes): compute and append.</li>
-<li>Base58-encode: <strong><code>3735esnd2JiPEfZzanKeZf7gAH42kMGGir</strong></code> </li>
+<li>Base58-encode: <strong><code>3735esnd2JiPEfZzanKeZf7gAH42kMGGir</code></strong> </li>
 </ol>
 <p><strong>H4.</strong> A 3-of-5 P2SH multisig scriptSig:</p>
 <ul>
@@ -253,7 +259,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p><strong>P2.</strong> P2SH uses <code>OP_EQUAL</code> rather than <code>OP_EQUALVERIFY</code> because the P2SH consensus rule needs to examine the <em>result</em> of the comparison. After Phase 1, the node checks whether the top stack item is TRUE to decide if Phase 2 should proceed. If <code>OP_EQUALVERIFY</code> were used, the result would be consumed (VERIFY pops TRUE on success)—leaving nothing for the P2SH rule to inspect. The two-phase model requires the hash-check result to remain on the stack.</p>
 <p><strong>P3.</strong> A P2SH scriptPubKey contains only <code>OP_HASH160 OP_PUSHBYTES_20 &lt;20-byte hash&gt; OP_EQUAL</code> (23 bytes). The 20-byte hash is the Hash160 of the redeem script, which is a preimage-resistant one-way function. Given only the hash, an observer cannot determine: (a) how many keys are involved, (b) what the threshold is (\(m\)-of-\(n\)), (c) whether timelocks or other conditions exist, or (d) the total size of the script. All P2SH outputs look identical: 23 bytes in the same format. Only when the output is spent does the scriptSig reveal the redeem script. </p>
 <p><strong>C1.</strong> A P2SH-P2WPKH scriptSig contains only the redeem script (no signatures—those move to the witness):</p>
-<p style="text-align:center"><code><push 22 bytes> 00 14 <20-byte witness program></code></p>
+<p style="text-align:center"><code>&lt;push 22 bytes&gt; 00 14 &lt;20-byte witness program&gt;</code></p>
 <p>The redeem script is <code>00 14 <20-byte key hash></code> (22 bytes), which is the P2WPKH witness program. The scriptSig pushes this 22-byte script. Total scriptSig: \(1 + 22 = 23\) bytes. The actual signature and public key appear in the segregated witness field.</p>
 <p><strong>C2.</strong></p>
 <ul>
@@ -262,7 +268,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>Savings: \(82,000,000\) bytes \(\approx 78.2\) MiB, a 78.1% reduction.</li>
 </ul>
 <p><strong>B1.</strong> P2WSH uses SHA-256 (not Hash160) to hash the witness script, producing a 32-byte hash instead of 20. The longer hash provides \(2^{128}\) collision resistance (vs \(2^{80}\) for Hash160's 20-byte output), which matters because P2SH's 20-byte hash is vulnerable to birthday attacks—a 2-of-2 multisig counterparty could theoretically find a colliding script with \(2^{80}\) work. The P2WSH scriptPubKey is <code>OP_0 <32-byte SHA-256 hash></code> (34 bytes).</p>
-<p><strong>B2.</strong> In Taproot, a 2-of-3 multisig can be split into three 2-of-2 key combinations (\(32 = 3\) pairs). Each pair is aggregated into a single Schnorr public key using MuSig2. The three aggregated keys form three script leaves in a Taproot Merkle tree. The output looks like a standard P2TR key-path output (34 bytes)—indistinguishable from a single-signature spend. If two of three participants cooperate, they can spend via the corresponding script leaf, revealing only that leaf (not the others). In the best case (key-path spend via a designated quorum), the multisig is completely invisible on-chain.</p>
+<p><strong>B2.</strong> In Taproot, a 2-of-3 multisig can be split into three 2-of-2 key combinations (\(\binom{3}{2} = 3\) pairs). Each pair is aggregated into a single Schnorr public key using MuSig2. The three aggregated keys form three script leaves in a Taproot Merkle tree. The output looks like a standard P2TR key-path output (34 bytes)—indistinguishable from a single-signature spend. If two of three participants cooperate, they can spend via the corresponding script leaf, revealing only that leaf (not the others). In the best case (key-path spend via a designated quorum), the multisig is completely invisible on-chain.</p>
  <div class="chapter-nav">
  <a href="ch05.html">← Ch. 5</a>
  <a href="ch07.html">Ch. 7 →</a>

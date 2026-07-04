@@ -345,6 +345,141 @@
       "verified_at": null,
       "learning": "Read BIPs precisely for opcode pop order. BIP 342 OP_CHECKSIGADD pops (pubkey TOP, num MIDDLE, sig BOTTOM). Getting this wrong silently produces NaN / always-false outputs in the widget but no JS error. Always test with a known-good fixture before declaring done.",
       "learning_promoted": false
+    },
+    {
+      "id": "ch13-016",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "high",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch13.html L935, L1013-1015",
+      "description": "TapBranch stated as tagged_hash('TapBranch', sort(a,b) || sort(a,b)) \u2014 pair concatenated twice (128 bytes); the real construction hashes the sorted pair once (64 bytes), as the chapter's own widget does. P1's 'proof' is built on the doubled formula.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "H_TapBranch(sort(a,b)) with the pair hashed once; rewrite P1 accordingly.",
+      "fix": "TapBranch formula and P1 proof corrected to H(min(a,b) \u2225 max(a,b)) \u2014 pair hashed once (matches tex, which was already correct, and the chapter's own widget). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch13.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch13-017",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch13.html L140,738,793",
+      "description": "OP_CHECKSIGADD semantics wrong three ways: only an EMPTY signature adds 0; a non-empty invalid signature aborts the script (BIP 342). The stepper (L793) teaches continuation-with-0 for an invalid sig; the OP_FALSE parenthetical is incoherent (OP_FALSE pushes an empty array).",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Empty sig \u2192 +0 and continue; non-empty invalid sig \u2192 immediate failure; fix prose and widget narration.",
+      "fix": "CHECKSIGADD semantics fixed in all three places: empty sig \u2192 push 0 and continue; non-empty invalid sig \u2192 immediate failure; widget narration updated. tex counterpart (L738's) fixed too. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch13.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch13-018",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch13.html L724 vs L798",
+      "description": "Pop-order enumeration ('a public key, a signature, and a running counter') contradicts the file's own JS comment (pubkey, counter, signature \u2014 pubkey on top).",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Pops pubkey, then counter, then signature.",
+      "fix": "Pop-order enumeration corrected: pubkey, then counter, then signature. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch13.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch13-019",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch13.html L89,92",
+      "description": "Key-path discriminator stated as bare element count, ignoring the BIP 341 annex (2 elements when the last begins 0x50, removed before counting).",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Mention the annex exception.",
+      "fix": "Key-path discriminator now notes the BIP 341 annex (0x50) removal before counting. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch13.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch13-020",
+      "category": "content-code",
+      "dimension": "content",
+      "severity": "low",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch13.html L563",
+      "description": "Dead ternary in shipped widget: c.s ? \"c0\" : \"c0\".",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Single value \"c0\" (or intended alternative).",
+      "fix": "Dead ternary 'c.s ? \"c0\" : \"c0\"' \u2192 '\"c0\"'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch13.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch13-021",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch13.html L943,975",
+      "description": "Exercises/Solutions demoted to bare <p> (ch14 uses <h2>).",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "<h2> headings.",
+      "fix": "Exercises/Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch13.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
     }
   ],
   "summary": {

@@ -74,12 +74,13 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>The key path is the default. The script path is the fallback. On-chain, both look like <code>OP_1 <32-byte key></code>. The complexity is hidden until it's needed — and if it's never needed, it's never revealed.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">12.1.1</span>Why Schnorr?</h3>
 <p>Taproot's key path requires a signature scheme with a property that ECDSA lacks: <strong>linearity</strong>. Schnorr signatures are linear — you can add public keys together and the resulting aggregate key has a valid aggregate signature:</p>
-<p style="text-align:center">\(\text{sig}(k_1 + k_2, m) = \text{sig}(k_1, m) + \text{sig}(k_2, m)\)</p>
+<p style="text-align:center">\(s_1 + s_2 = (k_1 + k_2) + e\,(d_1 + d_2) \bmod n\)</p>
+<p style="text-align:center;font-size:0.85em;color:var(--warm-gray,#807669)">Partial signatures over a <em>shared</em> nonce and challenge sum to a valid signature for the combined key — coordinating that shared nonce safely is exactly what MuSig2's two rounds provide.</p>
 <p>This means a 2-of-2 multisig can be collapsed into a single key and a single signature (via MuSig2). A 3-of-3 can too. Any <em>n</em>-of-<em>n</em> arrangement produces one 64-byte signature on-chain, indistinguishable from a single signer. ECDSA cannot do this — its verification equation is nonlinear, so key aggregation doesn't work.</p>
 <p>Schnorr also eliminates DER encoding (the source of malleability in Chapter 3), produces fixed-size 64-byte signatures (instead of ECDSA's variable 71–73 bytes), and enables batch verification (validating many signatures faster than checking them individually).</p>
 <div class="box history">
 <div class="box-title">From Patent to Protocol</div>
-<p>Schnorr signatures were patented by Claus-Peter Schnorr in 1989. When Satoshi designed Bitcoin in 2008, the patent was still in force, so Bitcoin used ECDSA — an unpatented alternative. The Schnorr patent expired in 2008, but by then ECDSA was deeply embedded in Bitcoin's consensus rules. It took over a decade of research — Pieter Wuille, Jonas Nick, and Anthony Towns began formal work in 2018 — to design a Schnorr-based upgrade that was backward-compatible, safe against known attacks (like key cancellation in naïve aggregation), and achievable via soft fork. Taproot activated in November 2021, thirteen years after the patent expired.</p>
+<p>Schnorr signatures were patented by Claus-Peter Schnorr in 1989. The patent expired in February 2008 — months before the Bitcoin whitepaper — but Satoshi chose ECDSA, the standardized and widely implemented option. Once live, ECDSA became deeply embedded in Bitcoin's consensus rules. It took over a decade of research — Pieter Wuille, Jonas Nick, and Anthony Towns began formal work in 2018 — to design a Schnorr-based upgrade that was backward-compatible, safe against known attacks (like key cancellation in naïve aggregation), and achievable via soft fork. Taproot activated in November 2021, thirteen years after the patent expired.</p>
 </div>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">12.1.2</span>How the Three BIPs Fit Together</h3>
 <p>The three BIPs are layered, each building on the one below:</p>
@@ -469,7 +470,7 @@ document.addEventListener('DOMContentLoaded', function() {
  <div style="font-size:0.75rem;color:#807669">Signature valid?</div>
  </div>
 </div>
-<p>This is <em>even simpler</em> than P2PK (Chapter 4), where the witness needed both a signature and a public key. In P2TR key path, the public key is already committed in the output; only the signature is needed.</p>
+<p>This is <em>even simpler</em> than P2PKH or P2WPKH (Chapters 5, 9), where the spender must provide both a signature and a public key. In P2TR key path, the public key is already committed in the output; only the signature is needed.</p>
 <div class="box insight">
 <div class="box-title">Where Is the Public Key?</div>
 <p>In P2WPKH (Chapter 9), the witness contains both <code>[sig, pubkey]</code>—the node hashes the pubkey and checks it against the 20-byte witness program. In P2TR key path, the public key is <em>the witness program itself</em>. The 32-byte value after <code>OP_1</code> is not a hash; it is the actual key. No hashing step is needed. The node verifies the Schnorr signature directly against this key.</p>
@@ -546,9 +547,9 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td><strong>scriptPubKey</strong></td><td>22 B</td><td>34 B</td></tr>
 <tr><td><strong>Witness:</strong></td><td></td><td></td></tr>
 <tr><td>Item count</td><td>1 B (<code>02</code>)</td><td>1 B (<code>01</code>)</td></tr>
-<tr><td>Signature</td><td>1 + 72 B</td><td>1 + 64 B</td></tr>
+<tr><td>Signature</td><td>1 + 71 B</td><td>1 + 64 B</td></tr>
 <tr><td>Public key</td><td>1 + 33 B</td><td>—</td></tr>
-<tr><td>Total witness</td><td>108 B</td><td>66 B</td></tr>
+<tr><td>Total witness</td><td>107 B</td><td>66 B</td></tr>
 <tr><td><strong>1-in-2-out transaction:</strong></td><td></td><td></td></tr>
 <tr><td>Total size</td><td>222 B</td><td>205 B</td></tr>
 <tr><td>Weight</td><td>561 WU</td><td>616 WU</td></tr>
@@ -557,7 +558,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>P2WPKH: 71-byte typical sig, 33-byte compressed key, both outputs P2WPKH (22 B). P2TR: 64-byte sig, both outputs P2TR (34 B). P2TR outputs are 12 B larger per output.</p>
 <div class="box insight">
 <div class="box-title">The Size Trade-Off</div>
-<p>P2TR key path spending produces <em>larger</em> vsize than P2WPKH for simple single-key transactions (154 vs 141 vbytes for 1-in-2-out). The witness is 42 bytes smaller (no public key, shorter signature), but each P2TR output is 12 bytes larger. Since output bytes are non-witness—weighted at \(4\times\) in the weight formula—the output overhead (\(+96\) WU for two outputs) outweighs the witness savings (\(-41\) WU), yielding a net increase of 55 WU.</p>
+<p>P2TR key path spending produces <em>larger</em> vsize than P2WPKH for simple single-key transactions (154 vs 141 vbytes for 1-in-2-out). The witness is 41 bytes smaller (no public key, shorter signature), but each P2TR output is 12 bytes larger. Since output bytes are non-witness—weighted at \(4\times\) in the weight formula—the output overhead (\(+96\) WU for two outputs) outweighs the witness savings (\(-41\) WU), yielding a net increase of 55 WU.</p>
 <p>The real savings come with <strong>complex scripts</strong>. A 2-of-3 multisig that would require 3 public keys and 2 signatures in P2WSH can, with MuSig2 key aggregation, be reduced to a single key path spend—indistinguishable from a single-signer transaction. The savings are not in bytes per se, but in <em>hiding complexity behind simplicity</em>.</p>
 </div>
 <h2 id="the-sighash-bip-341-s-tagged-digest"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">12.11</span>The Sighash: <a href="https://bips.magicinternetmath.com/#/section/21" target="_blank" style="color:var(--bitcoin)" title="Study BIP 341 on Magic Internet Math">BIP 341</a>'s Tagged Digest</h2>
@@ -581,7 +582,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </ul>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">12.12.1</span>Looking Ahead</h3>
 <p>Key path spending is the common case—fast, simple, and private. But what happens when the key path is not available? What if one party loses their key, or a timelock expires, or a hash preimage is revealed? Chapter 13 explores the <strong>script path</strong>: the hidden tree of alternative spending conditions that Taproot can encode behind a single 32-byte output key, revealed only when needed.</p>
-<p>Exercises</p>
+<h2>Exercises</h2>
 <h3>Litmus (L)</h3>
 <ol>
 <li>How many bytes is a P2TR scriptPubKey? What does it contain?</li>
@@ -613,7 +614,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>Chapter 13 covers script path spending. Without reading ahead: what additional data must the witness contain for a script path spend? (Hint: the spender must prove that the script was committed to in the output key.)</li>
 <li>How does the Ordinals protocol (Chapter 19) exploit Taproot's script path mechanism to embed arbitrary data on-chain?</li>
 </ol>
-<p>Solutions</p>
+<h2>Solutions</h2>
 <p><strong>L1.</strong> 34 bytes. It contains <code>OP_1</code> (1 byte, witness version 1), <code>OP_PUSHBYTES_32</code> (1 byte), and the 32-byte x-only output key \(Q\).</p>
 <p><strong>L2.</strong> 64 bytes (or 65 with an explicit SIGHASH type). The two components are \(R_x\) (32 bytes, the \(x\)-coordinate of the nonce point \(R\)) and \(s\) (32 bytes, the scalar).</p>
 <p><strong>L3.</strong> Taproot defines SIGHASH_DEFAULT (hash type <code>0x00</code>), which is functionally identical to SIGHASH_ALL. When the signer uses SIGHASH_DEFAULT, no suffix byte is appended—the signature is exactly 64 bytes. An explicit SIGHASH type (e.g., SIGHASH_ALL = <code>0x01</code>) would add a 65th byte. SIGHASH_DEFAULT saves 1 byte per signature in the common case.</p>
@@ -638,12 +639,12 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>There is no public key in the witness because in P2TR key path spending, the output key \(Q\) is already in the scriptPubKey. The node verifies the signature directly against \(Q\)—no hash check, no key transmission needed.</p>
 <p><strong>H4.</strong> The P2TR scriptPubKey would be: <code>51 20 a5b3c1…</code> (34 bytes: <code>OP_1</code> + <code>OP_PUSHBYTES_32</code> + the 32-byte key). The bech32m address would start with <code>bc1p</code> followed by the base-32 encoding of the 32-byte key and a 6-character checksum. Use a bech32m library (e.g., Python's <code>bech32</code> module) to compute the exact address.</p>
 <p><strong>P1.</strong> The signer computes \(s = k + e \cdot d \pmod{n}\), where \(R = kG\), \(Q = dG\), and \(e = H(R_x \| Q_x \| m)\).</p>
-<p>sG = (k + ed)G = kG + e dG = R + eQ</p>
+<p>\[ sG = (k + ed)G = kG + edG = R + eQ \]</p>
 <p>The verifier computes \(e\) from the public data (\(R_x\), \(Q_x\), \(m\)), then checks \(sG ?= R + eQ\). Since \(sG = R + eQ\) by construction, the equation holds. </p>
 <p><strong>P2.</strong> For any compressed key \((\texttt{02/03}, x)\), the x-only representation is simply \(x\). The parity prefix (<code>02</code> or <code>03</code>) is discarded. To recover the full point from \(x\): compute \(y^2 = x^3 + 7 \pmod{p}\), take the square root, and select the even root. If the original key had odd \(y\), the signer negates their private key (\(d \to n - d\)), which maps \(Q = dG\) to \((n-d)G = -dG\), negating \(y\) and making it even.</p>
 <p>Security is preserved because: (a) the mapping from \((d, Q)\) to \((n-d, -Q)\) is a bijection; (b) negating \(d\) does not change the difficulty of the ECDLP; (c) the signer knows which case applies and adjusts accordingly. An attacker gains no advantage from the convention. </p>
 <p><strong>P3.</strong> Suppose an adversary knows \(Q\) and wants to find \(P'\) and \(t'\) such that \(Q = P' + t'G\) where \(t' = H(P'_x \| c')\). This requires:</p>
-<p>P + tG = P' + t'G P - P' = (t' - t)G \] The adversary must find \(P'\) such that the discrete logarithm of \(P - P'\) equals \(t' - t = H(P'_x \| c') - H(P_x \| c)\). Since \(H\) is modeled as a random oracle, \(H(P'_x \| c')\) is unpredictable for any \(P' \neq P\). The adversary would need to solve a discrete logarithm to find a \(P'\) satisfying this equation. Without breaking ECDLP, finding such a collision is infeasible. </p>
+<p>\[ P + tG = P' + t'G \quad\Longrightarrow\quad P - P' = (t' - t)G \] The adversary must find \(P'\) such that the discrete logarithm of \(P - P'\) equals \(t' - t = H(P'_x \| c') - H(P_x \| c)\). Since \(H\) is modeled as a random oracle, \(H(P'_x \| c')\) is unpredictable for any \(P' \neq P\). The adversary would need to solve a discrete logarithm to find a \(P'\) satisfying this equation. Without breaking ECDLP, finding such a collision is infeasible. </p>
 <p><strong>C1.</strong> MuSig2 (a two-round multi-signature protocol) works by:</p>
 <ol>
 <li><strong>Key aggregation</strong>: each signer \(i\) has public key \(P_i\). The aggregate key is \(\tilde{P} = \sum a_i P_i\), where \(a_i = H(\{P_1, \ldots, P_n\}, P_i)\) are "key aggregation coefficients" that prevent rogue-key attacks.</li>
@@ -668,7 +669,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>The node uses the control block to verify that the script was committed to in the output key \(Q\): it hashes the script into a leaf hash, combines it with the Merkle proof to reconstruct the Merkle root \(c\), computes \(Q' = P + H(P_x \| c) \cdot G\), and checks \(Q' = Q\).</p>
 <p><strong>B2.</strong> The Ordinals protocol embeds data (images, text, HTML) in Taproot script path witnesses. It constructs a TapScript that contains the data in a "do-nothing" envelope:</p>
 <p style="text-align:center"><code>OP_FALSE OP_IF <data push> <data push> … OP_ENDIF <actual script></code></p>
-<p>The <code>OP_FALSE OP_IF … OP_ENDIF</code> block is never executed (it's a dead branch), but the data inside it is committed to by the Taproot Merkle tree and stored in the witness. Since witness data is discounted (1 WU per byte vs 4 WU for non-witness), this is cheaper than OP_RETURN for large payloads. <a href="https://bips.magicinternetmath.com/#/section/22" target="_blank" style="color:var(--bitcoin)" title="Study BIP 342 on Magic Internet Math">BIP 342</a> removed the legacy 10,000-byte script size limit, so TapScripts can be much larger—bounded only by the 4,000,000 WU block weight. Since inscription data uses push opcodes (exempt from the 10,000 non-push opcode limit), a single inscription can approach 400 KB.</p>
+<p>The <code>OP_FALSE OP_IF … OP_ENDIF</code> block is never executed (it's a dead branch), but the data inside it is committed to by the Taproot Merkle tree and stored in the witness. Since witness data is discounted (1 WU per byte vs 4 WU for non-witness), this is cheaper than OP_RETURN for large payloads. <a href="https://bips.magicinternetmath.com/#/section/22" target="_blank" style="color:var(--bitcoin)" title="Study BIP 342 on Magic Internet Math">BIP 342</a> removed the legacy 10,000-byte script size limit, so TapScripts can be much larger—bounded only by the 4,000,000 WU block weight. Since inscription data uses push opcodes (which don't count toward the legacy 201 non-push-opcode limit — removed in tapscript anyway), a single inscription can approach 400 KB.</p>
  <div class="chapter-nav">
  <a href="ch11.html">← Ch. 11</a>
  <a href="ch13.html">Ch. 13 →</a>

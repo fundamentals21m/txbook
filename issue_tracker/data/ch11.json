@@ -50,6 +50,139 @@
       "verified_at": null,
       "learning": "Same root cause as ch11-001 \u2014 flawed grep pattern. Audit findings must be verified against the actual document structure, not just grep output, before being logged as parity issues.",
       "learning_promoted": false
+    },
+    {
+      "id": "ch11-003",
+      "category": "tool",
+      "dimension": "links-tools",
+      "severity": "high",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch11.html L134 (rendered via L148)",
+      "description": "Widget step string contains raw HTML anchor markup but is rendered with textContent \u2014 step 8 displays literal '<a href=\u2026>BIP 143</a>' text in the widget.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Plain text 'OP_CHECKSIG (BIP 143 digest) \u2192 TRUE' in the step string.",
+      "fix": "Removed raw HTML anchor from the widget step string (textContent-rendered); now plain 'OP_CHECKSIG (BIP 143 digest) \u2192 TRUE'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch11.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch11-004",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch11.html L206,214",
+      "description": "Legacy P2SH 2-of-3 row: 370 B unreachable (105-byte redeem script needs OP_PUSHDATA1 \u2192 371 B; 3-byte varint); derived '156 vbytes' gap inherits the error. Also L214's '23 or 35 vbytes' wrapped-vs-native gap contradicts the tables it cites (25/13 with type-matched outputs).",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "371 B / 157 vB gap; reconcile the gap sentence with the tables' output assumptions.",
+      "fix": "Legacy 2-of-3 row corrected to 371 B / 1,484 WU / 371 vB (OP_PUSHDATA1 for the 105-byte redeem script); gap sentence now cites the tables' real gaps (25/13 wrapped-vs-native, 60/157 legacy-vs-wrapped). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch11.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch11-005",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch11.html L239",
+      "description": "Dropped arrows: 'P2SH hash check witness program detected SegWit rules apply' \u2014 three stages run together.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "P2SH hash check \u2192 witness program detected \u2192 SegWit rules apply.",
+      "fix": "Restored '\u2192' between the three validation stages. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch11.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch11-006",
+      "category": "ux-katex",
+      "dimension": "ux-deploy",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch11.html L200-201,207-208,241",
+      "description": "Unescaped % inside KaTeX inline math: \\(-27%\\) etc. \u2014 % starts a TeX comment, the sign is swallowed (renders '\u221227'). Six instances.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "\\(-27\\%\\) or plain text \u221227%.",
+      "fix": "Escaped % inside KaTeX math (\\%) \u2014 6 instances; percent signs render again. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch11.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch11-007",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch11.html L299",
+      "description": "Dropped connective between payload and address: two code spans butted together.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "'\u2026a68f4</code> \u2192 <code>3JvL\u2026' (arrow/yields restored).",
+      "fix": "Restored \u2192 between payload and address. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch11.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch11-008",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "low",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch11.html L247,277",
+      "description": "Exercises/Solutions demoted to bare <p>.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "<h2> headings.",
+      "fix": "Exercises/Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch11.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
     }
   ],
   "summary": {

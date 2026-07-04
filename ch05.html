@@ -127,9 +127,9 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td>Template</td><td><code>&lt;push&gt; &lt;pubkey&gt; OP_CHECKSIG</code></td><td><code>OP_DUP OP_HASH160 &lt;push&gt; &lt;hash&gt; OP_EQUALVERIFY OP_CHECKSIG</code></td></tr>
 <tr><td>Size</td><td>67 bytes (uncompressed)</td><td>25 bytes</td></tr>
 <tr><td>Key material</td><td>Full public key</td><td>20-byte hash</td></tr>
-<tr><td>Opcodes</td><td>1</td><td>5</td></tr>
+<tr><td>Opcodes</td><td>2</td><td>5</td></tr>
 </table>
-<p>The P2PKH scriptPubKey has four additional opcodes but is 42 fewer bytes. The savings come entirely from replacing the 65-byte public key with its 20-byte hash.</p>
+<p>The P2PKH scriptPubKey has three additional opcodes but is 42 fewer bytes. The savings come entirely from replacing the 65-byte public key with its 20-byte hash.</p>
 <h2 id="the-p2pkh-scriptsig"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">5.4</span>The P2PKH ScriptSig</h2>
 <p>Where P2PK's scriptSig contained only a signature, P2PKH's scriptSig must include <em>both</em> the signature and the public key:</p>
 <div class="box parsebox">
@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>These 20 bytes are the <strong>pubkey hash</strong> that appears inside the scriptPubKey of the <em>previous</em> transaction's output. When the network receives our specimen, it hashes the public key from the scriptSig and checks that the result matches these stored bytes.</p>
 <div class="box insight">
 <div class="box-title">Why Two Different Hash Functions?</div>
-<p>Hash160 chains SHA-256 and RIPEMD-160 for defense in depth. SHA-256 was designed by the NSA and standardized by NIST. RIPEMD-160 was designed by European academics (Hans Dobbertin, Antoon Bosselaers, and Bart Preneel at K.U.\ Leuven).<sup class="footnote-ref" title="H. Dobbertin, A. Bosselaers, and B. Preneel, &quot;RIPEMD-160: A Strengthened Version of RIPEMD,&quot; Fast Software Encryption, LNCS 1039, 1996.">†</sup> If either algorithm is compromised, the other still provides protection. By chaining hash functions from independent design traditions—American government and European academia—the system avoids a single point of cryptographic failure.</p>
+<p>Hash160 chains SHA-256 and RIPEMD-160 for defense in depth. SHA-256 was designed by the NSA and standardized by NIST. RIPEMD-160 was designed by European academics (Hans Dobbertin, Antoon Bosselaers, and Bart Preneel at K.U. Leuven).<sup class="footnote-ref" title="H. Dobbertin, A. Bosselaers, and B. Preneel, &quot;RIPEMD-160: A Strengthened Version of RIPEMD,&quot; Fast Software Encryption, LNCS 1039, 1996.">†</sup> If either algorithm is compromised, the other still provides protection. By chaining hash functions from independent design traditions—American government and European academia—the system avoids a single point of cryptographic failure.</p>
 </div>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">5.5.2</span>The Base58Check Encoding</h3>
 <p>With the 20-byte hash in hand, we build the address in four steps:</p>
@@ -356,7 +356,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </ul>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">5.10.1</span>Looking Ahead</h3>
 <p>P2PKH solved the address problem and added a hash-based security layer. But it introduced a new limitation: every output can contain only one spending condition—one key, one signature. What if you want to require multiple signatures? What if you want the spending rules to be chosen freely by the <em>recipient</em>—multisig, timelocks, arbitrary conditions—rather than limited to a single key? In Chapter 6, we examine P2SH—Pay to Script Hash—which answers these questions by hashing the <em>entire script</em> rather than just the public key, opening the door to arbitrarily complex spending conditions behind a simple 20-byte hash.</p>
-<p>*Exercises</p>
+<h2>Exercises</h2>
 <h3>Litmus (L)</h3>
 <ol>
 <li>What is the version byte for a mainnet P2PKH address?</li>
@@ -367,9 +367,9 @@ document.addEventListener('DOMContentLoaded', function() {
 </ol>
 <h3>Hands-On (H)</h3>
 <ol>
-<li>Extract the 20-byte pubkey hash from Output 0's scriptPubKey and compute the Base58Check address. Verify it matches <code>1JqDybm2nWTENrHv\-MyafbSXXtTk5Uv5QAn</code>.</li>
+<li>Extract the 20-byte pubkey hash from Output 0's scriptPubKey and compute the Base58Check address. Verify it matches <code>1JqDybm2nWTENrHvMyafbSXXtTk5Uv5QAn</code>.</li>
 <li>Parse the DER signature from Input 0. Identify the lengths of \(r\) and \(s\). Why do both require a leading <code>00</code> padding byte?</li>
-<li>Compute the Hash160 of the public key in Input 0's scriptSig. Verify it matches the prevout's pubkey hash (<code>71d7dd96d9edda09\-180fe9d57a477b5acc9cad11</code>).</li>
+<li>Compute the Hash160 of the public key in Input 0's scriptSig. Verify it matches the prevout's pubkey hash (<code>71d7dd96d9edda09180fe9d57a477b5acc9cad11</code>).</li>
 <li>Our specimen uses an uncompressed public key (65 bytes). What would the scriptSig size be if a compressed key were used instead?</li>
 </ol>
 <h3>Proofs and Reasoning (P)</h3>
@@ -388,20 +388,20 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>P2SH (Chapter 6) hashes the <em>entire</em> spending script, not just the public key. Write the P2SH scriptPubKey for a 2-of-3 multisig, and compare its size with a bare multisig scriptPubKey.</li>
 <li>Bech32 (Chapter 9) replaces Base58Check for SegWit addresses. List three problems with Base58Check that Bech32 was designed to solve.</li>
 </ol>
-<p>*Solutions</p>
+<h2>Solutions</h2>
 <p><strong>L1.</strong> <code>0x00</code>.</p>
 <p><strong>L2.</strong> 25 bytes: <code>76 a9 14</code> (3 bytes prefix) + 20-byte hash + <code>88 ac</code> (2 bytes suffix).</p>
 <p><strong>L3.</strong> <code>OP_HASH160</code> (<code>0xa9</code>). Despite its name, this single opcode performs <em>both</em> SHA-256 and RIPEMD-160 in sequence.</p>
 <p><strong>L4.</strong> \(5,000,000,000 - 556,000,000 - 4,444,000,000 = 0\) satoshis. The fee is zero.</p>
 <p><strong>L5.</strong> <code>1</code>. This results from the <code>0x00</code> version byte: Base58 maps leading zero bytes to the character <code>1</code>.</p>
 <p><strong>H1.</strong> Output 0's scriptPubKey is <code>76a914c398efa9c392ba6013c5e04ee729755ef7f58b3288ac</code>. Stripping the <code>76 a9 14 … 88 ac</code> template:</p>
-<p><code>c398efa9 c392ba60 13c5e04e e729755e f7f58b32</code>_20-byte pubkey hash</p>
+<p><code>c398efa9 c392ba60 13c5e04e e729755e f7f58b32</code> — 20-byte pubkey hash</p>
 <p>Building the address:</p>
 <ol>
 <li>Prepend version <code>00</code>: <code>00 c398efa9c392ba6013c5e04ee729755ef7f58b32</code> (21 bytes).</li>
 <li>SHA-256d checksum (first 4 bytes): <code>3b e5 31 c3</code>.</li>
 <li>Full payload: 21 bytes + 4-byte checksum = 25 bytes.</li>
-<li>Base58-encode: <strong><code>1JqDybm2nWTENrHvMyafbSXXtTk5Uv5QAn</strong></code> </li>
+<li>Base58-encode: <strong><code>1JqDybm2nWTENrHvMyafbSXXtTk5Uv5QAn</code></strong> </li>
 </ol>
 <p><strong>H2.</strong> The DER signature (72 bytes before SIGHASH):</p>
 <p style="text-align:center"><code>30 46 02 21 00 c3 52 d3 dd 99…5d ce 82 02 21 00 84 07 92 bc 1f… af 77 48</code></p>

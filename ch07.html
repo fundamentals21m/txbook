@@ -215,7 +215,7 @@ popstack(stack);           <span style="background:#f7931a;color:#fff;font-size:
 </div>
 <div class="demo-container" style="border-color:var(--bitcoin);margin:1.5rem -1.5rem"><div class="demo-label" style="background:var(--bitcoin)"><span class="icon">🔧</span> Interactive: Linear Scan Visualizer</div><iframe src="tools/linear-scan.html" title="Linear Scan Visualizer" loading="lazy" style="width:100%;min-height:520px;border:none"></iframe></div>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">7.5.1</span>Why Not Check All Permutations?</h3>
-<p>A brute-force approach would try every possible pairing of \(m\) signatures to \(n\) keys. For a 2-of-3, that is only \(\binom{3}{2} = 3\) combinations—trivial. But for a 15-of-15, checking all orderings would require \(15!\) comparisons (over \(1.3 \times 10^{12}\)), creating a denial-of-service vulnerability. The linear scan keeps the algorithm \(O(n)\), ensuring that even the maximum-size multisig validates in constant time relative to \(n\).</p>
+<p>A brute-force approach would try every possible pairing of \(m\) signatures to \(n\) keys. For a 2-of-3, that is only \(\binom{3}{2} = 3\) combinations—trivial. But for a 15-of-15, checking all orderings would require \(15!\) comparisons (over \(1.3 \times 10^{12}\)), creating a denial-of-service vulnerability. The linear scan keeps the algorithm \(O(n)\)—a single pass over the keys—so even the maximum-size multisig validates quickly.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">7.5.2</span>Wallet Implementation</h3>
 <p>Wallets that construct multisig transactions must sort signatures to match the key order in the redeem script. The standard approach:</p>
 <ol>
@@ -253,7 +253,7 @@ popstack(stack);           <span style="background:#f7931a;color:#fff;font-size:
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">7.7.1</span>Size Formulas</h3>
 <p>For \(n\) compressed keys (33 bytes each):</p>
 <p>Redeem script = 1 + n × (1 + 33) + 1 + 1 = 3 + 34n bytes <br></p>
-<p>scriptSig (P2SH) = 1 + m × (1 + 72) + push(redeem) + redeem eq:ssig-size</p>
+<p>scriptSig (P2SH) = 1 + m × (1 + 72) + push(redeem) + redeem</p>
 <p>The push opcode for the redeem script depends on its size: 1 byte for scripts \(\leq 75\) bytes (<code>OP_PUSHBYTES</code>), 2 bytes for scripts \(76\)–\(255\) bytes (<code>OP_PUSHDATA1</code>), or 3 bytes for scripts \(256\)–\(520\) bytes (<code>OP_PUSHDATA2</code>).</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">7.7.2</span>Common Configurations</h3>
 <table>
@@ -272,7 +272,7 @@ popstack(stack);           <span style="background:#f7931a;color:#fff;font-size:
 <p>P2SH imposes a maximum redeem script size of 520 bytes—a consensus rule, not merely a standardness limit. With compressed keys (\(34n + 3\) bytes per the formula above), the maximum \(n\) is: \[ 34n + 3 \leq 520 \Rightarrow n \leq 15.2 \Rightarrow n_{\max} = 15 \] This is why P2SH multisig caps at 15 keys. For higher \(n\), SegWit's P2WSH (Chapter 10) raises the script size limit to 10,000 bytes.</p>
 </div>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">7.7.3</span>Signing Combinations</h3>
-<p>A \(m\)-of-\(n\) multisig has \(nm\) valid signing combinations:</p>
+<p>An \(m\)-of-\(n\) multisig has \(\binom{n}{m}\) valid signing combinations:</p>
 <table>
 <tr><th>Configuration</th><th>Valid Combinations</th></tr>
 <tr><td>2-of-3</td><td>\(\binom{3}{2} = 3\)</td></tr>
@@ -316,7 +316,7 @@ popstack(stack);           <span style="background:#f7931a;color:#fff;font-size:
 </ul>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">7.9.1</span>Looking Ahead</h3>
 <p>Multisig gave Bitcoin distributed custody, but at a cost: the full redeem script—all \(n\) public keys and the threshold—is revealed on-chain when the output is spent. In Part III, Segregated Witness reduces this cost through the witness discount (Chapter 8) and P2WSH extends the script size limit far beyond P2SH's 520 bytes (Chapter 10). And in Part IV, Taproot's MuSig2 protocol (Chapter 12) achieves a remarkable feat: \(n\)-of-\(n\) multisig that looks, on-chain, exactly like a single-signature spend—32 bytes, one Schnorr signature, no keys enumerated, no threshold revealed.</p>
-<p>*Exercises</p>
+<h2>Exercises</h2>
 <h3>Litmus (L)</h3>
 <ol>
 <li>What opcode is <code>0xae</code>?</li>
@@ -348,7 +348,7 @@ popstack(stack);           <span style="background:#f7931a;color:#fff;font-size:
 <li>P2WSH (Chapter 10) raises the script size limit from 520 to 10,000 bytes. What is the maximum \(n\) for an \(n\)-of-\(n\) P2WSH multisig with compressed keys?</li>
 <li>Schnorr-based MuSig2 (Chapter 12) aggregates \(n\) public keys into a single key. Explain why this eliminates the on-chain cost of enumerating all \(n\) keys.</li>
 </ol>
-<p>*Solutions</p>
+<h2>Solutions</h2>
 <p><strong>L1.</strong> <code>OP_CHECKMULTISIG</code>.</p>
 <p><strong>L2.</strong> \(n + m + 3 = 3 + 2 + 3 = 8\) items: three public keys, two signatures, two count values (\(m\) and \(n\)), and the dummy byte.</p>
 <p><strong>L3.</strong> Because of Satoshi's off-by-one bug. <code>OP_CHECKMULTISIG</code> pops one extra item from the stack beyond what is logically needed. The <code>OP_0</code> dummy byte is consumed by this bug. <a href="https://bips.magicinternetmath.com/#/section/19" target="_blank" style="color:var(--bitcoin)" title="Study BIP 147 on Magic Internet Math">BIP 147</a> requires the dummy to be exactly <code>OP_0</code> (empty byte array); any other value is now invalid.</p>
@@ -376,13 +376,13 @@ popstack(stack);           <span style="background:#f7931a;color:#fff;font-size:
 <li>Redeem script: 377 bytes</li>
 </ul>
 <p>Total: \(1 + 511 + 3 + 377 = 892\) bytes.</p>
-<p><strong>P1.</strong> Let keys be \(K_1, \ldots , K_n\) and signatures \(S_1, \ldots , S_m\) where \(S_j\) is valid for \(K_f(j)\) and \(f(1) < f(2) < \cdot s < f(m)\) (signatures are in key order).</p>
+<p><strong>P1.</strong> Let keys be \(K_1, \ldots , K_n\) and signatures \(S_1, \ldots , S_m\) where \(S_j\) is valid for \(K_{f(j)}\) and \(f(1) < f(2) < \cdots < f(m)\) (signatures are in key order).</p>
 <p>The algorithm maintains a key pointer \(k\) (initially 1) and a sig pointer \(s\) (initially 1). At each step:</p>
 <ul>
 <li>If \(S_s\) matches \(K_k\): both pointers advance (\(k \leftarrow k+1\), \(s \leftarrow s+1\)).</li>
 <li>If \(S_s\) does not match \(K_k\): only the key pointer advances (\(k \leftarrow k+1\)).</li>
 </ul>
-<p>Since signatures are ordered, when the algorithm reaches \(S_s\), we know \(f(s) \geq k\) (because all earlier signatures matched at positions \(< f(s)\)). The key pointer will advance through \(K_k, K_k+1, \ldots\) until it reaches \(K_f(s)\), at which point \(S_s\) matches. This happens for each \(s \in \{1, \ldots, m\}\), so all \(m\) signatures match. The algorithm never runs out of keys because \(f(m) \leq n\), so there are always enough keys remaining for the remaining signatures. </p>
+<p>Since signatures are ordered, when the algorithm reaches \(S_s\), we know \(f(s) \geq k\) (because all earlier signatures matched at positions \(< f(s)\)). The key pointer will advance through \(K_k, K_{k+1}, \ldots\) until it reaches \(K_{f(s)}\), at which point \(S_s\) matches. This happens for each \(s \in \{1, \ldots, m\}\), so all \(m\) signatures match. The algorithm never runs out of keys because \(f(m) \leq n\), so there are always enough keys remaining for the remaining signatures. </p>
 <p><strong>P2.</strong> The off-by-one bug is in <em>consensus code</em>—the rules that determine whether a transaction is valid. If a new node enforced the "correct" behavior (not popping the dummy), it would reject transactions that include the dummy byte (standard multisig transactions that the rest of the network considers valid). This new node would fork off the network, rejecting blocks that contain valid-by-old-rules multisig transactions. Conversely, transactions without the dummy byte would fail on old nodes. Either way, the network splits. This is a hard fork by definition: a change that makes previously valid transactions invalid (or vice versa).</p>
 <p><strong>P3.</strong> Bare multisig places the full script in the <em>scriptPubKey</em>, which is part of the transaction output and stored in the UTXO set. Bitcoin Core's relay policy (not consensus, but standardness) limits bare multisig to \(n \leq 3\) to prevent UTXO bloat. P2SH multisig places only a 23-byte hash in the scriptPubKey; the full script appears in the scriptSig (input data, not stored in the UTXO set). The <em>consensus</em> limit for P2SH is the 520-byte redeem script cap (\(n \leq 15\)). The difference is not about the opcode but about where the data lives and which policy governs it.</p>
 <p><strong>C1.</strong> In a Lightning payment channel, both parties must cooperate to update the channel state (signing new commitment transactions). If either party becomes unresponsive, the channel can still be force-closed by broadcasting the latest commitment transaction—this is handled by the commitment/HTLC mechanism, not by multisig fault tolerance. The \(m = n = 2\) ensures that <em>neither</em> party can unilaterally spend the funding output without the other's consent, which is the fundamental security property of a payment channel. Fault tolerance (\(n - m = 0\)) is intentional: losing one key should <em>not</em> allow spending—it should trigger the on-chain dispute mechanism.</p>
@@ -398,7 +398,7 @@ popstack(stack);           <span style="background:#f7931a;color:#fff;font-size:
 <li>Witness: 64 bytes (single Schnorr signature, no script reveal)</li>
 <li>scriptSig: 0 bytes (witness-only)</li>
 </ul>
-<p>Savings: the P2TR spend reveals 64 witness bytes (discounted at \(14\) weight) vs. 395 non-witness bytes in P2SH. In weight units: P2TR key-path \(\approx 64\) WU for the signature; P2SH multisig \(\approx 395 \times 4 = 1,580\) WU for the scriptSig. Taproot saves over <strong>95%</strong> of the signature weight.</p>
+<p>Savings: the P2TR spend reveals 64 witness bytes (discounted at \(\frac{1}{4}\) weight) vs. 395 non-witness bytes in P2SH. In weight units: P2TR key-path \(\approx 64\) WU for the signature; P2SH multisig \(\approx 395 \times 4 = 1,580\) WU for the scriptSig. Taproot saves over <strong>95%</strong> of the signature weight.</p>
 <p><strong>B1.</strong> P2WSH maximum: \(34n + 3 \leq 10,000 \Rightarrow 34n \leq 9,997 \Rightarrow n \leq 294\). In consensus, the maximum \(n\) value <code>OP_CHECKMULTISIG</code> accepts is 20 (a separate consensus rule). So the practical maximum under P2WSH is \(n = 20\), limited by the opcode, not the script size.</p>
 <p><strong>B2.</strong> MuSig2 aggregates \(n\) public keys into a single 32-byte aggregate key \(X\) using a non-interactive key aggregation protocol. All \(n\) participants contribute partial signatures, which are summed into a single 64-byte Schnorr signature that is valid for \(X\). On-chain, the output contains only \(X\) (32 bytes), and the spend reveals only the aggregate signature (64 bytes). No individual public keys are enumerated, no threshold is revealed, and the transaction is indistinguishable from a single-signer spend. This eliminates the \(O(n)\) on-chain cost of traditional multisig.</p>
  <div class="chapter-nav">

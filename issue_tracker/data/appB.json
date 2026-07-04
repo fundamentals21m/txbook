@@ -13,7 +13,50 @@
   "audit_started": "2026-04-17T20:51:50Z",
   "audit_completed": "2026-04-17T20:52:38Z",
   "auditor_agent": "agent-2",
-  "issues": [],
+  "issues": [
+    {
+      "id": "appB-001",
+      "category": "link-internal",
+      "dimension": "links-tools",
+      "severity": "high",
+      "status": "fixed",
+      "format": "html",
+      "location": "appB.html L139",
+      "description": "'\u2190 Previous' links to appB.html itself.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "appA.html.",
+      "fix": "Previous link \u2192 appA.html. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "appB.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "appB-002",
+      "category": "tool",
+      "dimension": "links-tools",
+      "severity": "medium",
+      "status": "open",
+      "format": "html",
+      "location": "appB.html (whole file)",
+      "description": "Titled 'Transaction Size Calculator' but contains no calculator \u2014 zero form controls, static tables only (tables verified correct). DECISION NEEDED: build the interactive calculator or accept static.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Brian to decide; if accepted, no change (PDF is identical by design).",
+      "fix": "",
+      "fix_files": [],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-03T12:00:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    }
+  ],
   "summary": {
     "open": 0,
     "in_progress": 0,

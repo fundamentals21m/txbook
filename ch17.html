@@ -119,20 +119,20 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td>Feerate</td><td>500 ÷ 141 ≈ <strong>3.55 sat/vB</strong> (rounded to 3.5 in prose)</td></tr>
 </table>
 
-<p style="margin-top:0.8em">Where 141 vB comes from — the per-component weight breakdown (recall §8.5):</p>
+<p style="margin-top:0.8em">Where 141 vB comes from — the per-component weight breakdown (recall §8.6):</p>
 
 <table style="font-size:0.88em">
 <tr><th>Component</th><th>Bytes</th><th>Weight (×4 non-witness, ×1 witness)</th></tr>
-<tr><td>Version (4) + counts (3) + locktime (4)</td><td>10</td><td>40 WU</td></tr>
+<tr><td>Version (4) + counts (2) + locktime (4)</td><td>10</td><td>40 WU</td></tr>
 <tr><td>1 input: 32 prev txid + 4 vout + 1 scriptSig length (=0) + 4 sequence</td><td>41</td><td>164 WU</td></tr>
 <tr><td>2 outputs: each 8 value + 1 length + 22-byte P2WPKH spk</td><td>62</td><td>248 WU</td></tr>
 <tr><td>SegWit marker + flag</td><td>2</td><td>2 WU</td></tr>
-<tr><td>Witness: 1 stack count + (1+72) sig + (1+33) pubkey</td><td>107</td><td>107 WU</td></tr>
+<tr><td>Witness: 1 stack count + (1+71) sig + (1+33) pubkey</td><td>107</td><td>107 WU</td></tr>
 <tr><td><strong>Total</strong></td><td>222 raw</td><td><strong>561 WU</strong></td></tr>
 <tr><td><strong>vsize</strong> = ⌈weight ÷ 4⌉</td><td></td><td><strong>141 vB</strong></td></tr>
 </table>
 
-<p style="margin-top:0.8em;font-size:0.92em">The RBF replacement (§17.2.1 below) is the same shape — same inputs, same outputs (possibly different addresses), so it lands at ~141 vB as well, only with a higher fee. The CPFP child (§17.3.1) is a new transaction spending Bob's 50,000-sat P2WPKH output to a single output, also ~141 vB by the same accounting.</p>
+<p style="margin-top:0.8em;font-size:0.92em">The RBF replacement (§17.2.1 below) is the same shape — same inputs, same outputs (possibly different addresses), so it lands at ~141 vB as well, only with a higher fee. The CPFP child (§17.3.1) is a new transaction spending Bob's 50,000-sat P2WPKH output to a payment output plus change (two outputs), also ~141 vB by the same accounting.</p>
 </div>
 
 <p>Now Alice's transaction is in the mempool, but the mempool is congested, and at 3.55 sat/vB it is not confirming.</p>
@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>RBF requires the <em>sender</em> to act: only someone who controls the inputs can create a replacement. But what if the <em>recipient</em> needs to accelerate the transaction? The sender may be unavailable, uncooperative, or the transaction may not signal RBF.</p>
 <p>CPFP solves this from the recipient's side.</p>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">17.3.1</span>How CPFP Works</h3>
-<p>If Alice's transaction to Bob is stuck at 3 sat/vB, Bob can spend his unconfirmed output in a new "child" transaction with a very high fee. A rational miner evaluating the child transaction realizes it cannot be mined without its parent (since it spends an unconfirmed output). The miner therefore evaluates the <strong>package feerate</strong>:</p>
+<p>If Alice's transaction to Bob is stuck at 3 sat/vB (the specimen's 3.55, rounded down), Bob can spend his unconfirmed output in a new "child" transaction with a very high fee. A rational miner evaluating the child transaction realizes it cannot be mined without its parent (since it spends an unconfirmed output). The miner therefore evaluates the <strong>package feerate</strong>:</p>
 <p>\[ \text{Package feerate} = \dfrac{\text{parent fee} + \text{child fee}}{\text{parent vsize} + \text{child vsize}} \]</p>
 <p>\[ \dfrac{500 + 5{,}000}{141 + 141} = \dfrac{5{,}500}{282} \approx 19.5 \text{ sat/vB} \]</p>
 <p>If 19.5 sat/vB clears the current block, both transactions confirm together.</p>
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <ul>
 <li>A TRUC transaction can have at most <strong>one unconfirmed parent</strong>.</li>
 <li>A TRUC transaction can have at most <strong>one unconfirmed child</strong>.</li>
-<li>The child is limited to <strong>10,000 vB</strong>.</li>
+<li>The TRUC transaction itself is limited to 10,000 vB; an unconfirmed child is limited to <strong>1,000 vB</strong>.</li>
 <li>If a more incentive-compatible child is submitted, it can <strong>evict</strong> the existing child.</li>
 </ul>
 <p>These restrictions make fee-bumping via CPFP simple and predictable: there is always room for exactly one child, and that child can always be replaced with a higher-fee version. TRUC transactions are designed for protocols like Lightning, where reliable fee-bumping is critical for security.</p>
@@ -229,7 +229,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </ul>
 <h3><span style="color:var(--warm-gray,#807669);margin-right:0.4em">17.6.1</span>Looking Ahead</h3>
 <p>RBF and CPFP ensure transactions can navigate the fee market. Chapter 18 puts these tools to work in the Lightning Network, where reliable fee-bumping is not just a convenience but a <strong>security requirement</strong>—the ability to get a transaction confirmed within a timelock window can mean the difference between keeping and losing channel funds.</p>
-<p>*Exercises</p>
+<h2>Exercises</h2>
 <h3>Litmus (L)</h3>
 <ol>
 <li>What nSequence value signals RBF replaceability? What is the threshold?</li>
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>A parent transaction is 200 vB with a fee of 400 sats. You create a 150-vB child with a fee of 3,000 sats. What is the package feerate?</li>
 <li>An original transaction pays 1,000 sats in fees and is 250 vB. You want to replace it. Your replacement is 300 vB and the node's minimum relay fee is 1 sat/vB. What is the minimum fee your replacement must pay?</li>
 <li>You want to "cancel" a pending transaction via RBF. Describe how you would construct the replacement.</li>
-<li>A TRUC (v3) transaction has an unconfirmed child of 8,000 vB. Can you submit a second child of 5,000 vB? Under what condition?</li>
+<li>A TRUC (v3) transaction has an unconfirmed child of 800 vB. Can you submit a second child of 500 vB? Under what condition?</li>
 </ol>
 <h3>Proofs and Reasoning (P)</h3>
 <ol>
@@ -261,7 +261,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>Chapter 18 covers Lightning commitment transactions. Explain why every commitment transaction must be fee-bumpable, and why this requirement drove the development of anchor outputs, TRUC transactions, and package relay.</li>
 <li>Chapter 19 covers Ordinals. Some Ordinals transactions are very large (up to 4 MB). How does RBF Rule 5 (eviction limit of 100) interact with large Ordinals transactions? Could a large inscription transaction be replaced?</li>
 </ol>
-<p>*Solutions</p>
+<h2>Solutions</h2>
 <p><strong>L1.</strong> Any \(\texttt{nSequence} < \texttt{0xFFFFFFFE}\) signals RBF replaceability. The cutoff is <code>0xFFFFFFFE</code>: values \(\geq\) this are final (not replaceable), values \(<\) this signal RBF.</p>
 <p><strong>L2.</strong> The five <a href="https://bips.magicinternetmath.com/#/section/41" target="_blank" style="color:var(--bitcoin)" title="Study BIP 125 on Magic Internet Math">BIP 125</a> rules: (1) The original signals replaceability. (2) No new unconfirmed inputs in the replacement. (3) Higher absolute fee. (4) Replacement pays for its own bandwidth at the minimum relay feerate. (5) No more than 100 transactions evicted.</p>
 <p><strong>L3.</strong> RBF is a <strong>relay policy</strong>, not a consensus rule. Individual nodes decide whether to accept replacements into their mempools. Miners can include any valid transaction in a block regardless of RBF rules.</p>
@@ -270,17 +270,17 @@ document.addEventListener('DOMContentLoaded', function() {
 <p><strong>H1.</strong> Package feerate \(= (400 + 3,000) / (200 + 150) = 3,400 / 350 \approx 9.7\) sat/vB.</p>
 <p><strong>H2.</strong> The replacement must pay at least: (a) the original fee: 1,000 sats (Rule 3), plus (b) its own bandwidth: \(300 \times 1 = 300\) sats (Rule 4). Minimum replacement fee = \(1,000 + 300 = 1,300\) sats.</p>
 <p><strong>H3.</strong> Create a replacement transaction that spends the same input(s) but sends <strong>all funds back to your own address</strong> (minus the fee). The replacement must pay a higher fee than the original. Since the replacement has no outputs going to the original recipient, the "payment" is effectively cancelled. The original transaction is evicted from the mempool.</p>
-<p><strong>H4.</strong> Yes, but only if the new child is <strong>more incentive-compatible</strong> (pays a higher feerate) than the existing child. Under TRUC rules, the existing child is evicted and replaced by the new one. This is one of TRUC's key features: the child slot can always be contested with a better offer. Both children must be \(\leq 10,000\) vB, and the new child's 5,000 vB satisfies this.</p>
+<p><strong>H4.</strong> Yes, but only if the new child is <strong>more incentive-compatible</strong> (pays a higher feerate) than the existing child. Under TRUC rules, the existing child is evicted and replaced by the new one. This is one of TRUC's key features: the child slot can always be contested with a better offer. Both children must respect the 1,000-vB TRUC child cap, and the new child's 500 vB satisfies this.</p>
 <p><strong>P1.</strong> Original: 141 vB at 3 sat/vB = 423 sats fee. Target: 20 sat/vB.</p>
 <p><strong>RBF:</strong> Replace the 141-vB transaction with \(141 \times 20 = 2,820\) sats fee. Total block space consumed: 141 vB. Total fee paid: 2,820 sats.</p>
 <p><strong>CPFP:</strong> Keep the original (141 vB, 423 sats). Add a child of 141 vB. The child must bring the package feerate to 20 sat/vB: \((423 + f) / (141 + 141) = 20\), so \(f = 20 \times 282 - 423 = 5,217\) sats. Total block space: 282 vB. Total fee: \(423 + 5,217 = 5,640\) sats.</p>
 <p>RBF uses <strong>141 vB less block space</strong> and pays <strong>2,820 sats less</strong> in total fees. CPFP costs \(5,640 / 2,820 = 2\times\) as much because it pays for two transactions instead of one.</p>
 <p><strong>P2.</strong> Without Rule 2, an attacker could: (1) Create a low-fee transaction \(A\) spending their own input. (2) Wait for an unrelated unconfirmed transaction \(B\) from another user. (3) Create a "replacement" for \(A\) that also spends an output of \(B\) as a new unconfirmed input. Now \(B\) is entangled with the attacker's replacement—if the replacement is evicted or further replaced, \(B\) may also be affected. This is a form of <strong>transaction pinning</strong>: the attacker can manipulate another user's transaction's confirmation by tying it to their own replacement chain. Rule 2 prevents this by forbidding new unconfirmed inputs.</p>
 <p><strong>P3.</strong> Opt-in RBF relied on a gentleman's agreement: non-signaling transactions were treated as "final" by some services (e.g., accepting zero-confirmation payments). But this was never guaranteed by Bitcoin's protocol—miners could always include conflicting transactions. Full RBF acknowledges this reality: <strong>no unconfirmed transaction is final</strong>. The security assumption that full RBF invalidates is that non-signaling, unconfirmed transactions are safe to treat as irreversible. This assumption was always fragile; full RBF makes the policy match the security model.</p>
-<p><strong>C1.</strong> We need: bit 31 = 0 (<a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> enabled), bit 22 = 0 (block-based), bits 0–15 = 144 (= <code>0x0090</code>). The result is \(\texttt{nSequence} = \texttt{0x00000090}\). Check: \(\texttt{0x00000090} < \texttt{0xFFFFFFFE}\) (RBF ), bit 31 = 0 (<a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> , 144-block relative lock), and \(\texttt{0x00000090} < \texttt{0xFFFFFFFF}\) (nLockTime enabled ).</p>
+<p><strong>C1.</strong> We need: bit 31 = 0 (<a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> enabled), bit 22 = 0 (block-based), bits 0–15 = 144 (= <code>0x0090</code>). The result is \(\texttt{nSequence} = \texttt{0x00000090}\). Check: \(\texttt{0x00000090} < \texttt{0xFFFFFFFE}\) (RBF ✓), bit 31 = 0 (<a href="https://bips.magicinternetmath.com/#/section/13" target="_blank" style="color:var(--bitcoin)" title="Study BIP 68 on Magic Internet Math">BIP 68</a> ✓, 144-block relative lock), and \(\texttt{0x00000090} < \texttt{0xFFFFFFFF}\) (nLockTime enabled ✓).</p>
 <p><strong>C2.</strong> The problem: a Lightning commitment transaction created days ago may have a fee too low for current mempool conditions. It cannot be modified (both parties signed it). The old solution (CPFP carve-out with anchor outputs) was limited: the carve-out only allowed one extra child beyond descendant limits, and an attacker could "pin" the anchor by attaching a large, low-fee child that filled the descendant limit. TRUC transactions solve this: the commitment uses \(\texttt{nVersion}=3\), allowing at most one child. If the counterparty attaches a low-fee child, you can <strong>evict it</strong> by submitting a higher-fee child. Package relay ensures the commitment-plus-child pair can enter the mempool even if the commitment alone is below the minimum feerate. Together, they guarantee reliable fee-bumping under adversarial conditions.</p>
 <p><strong>B1.</strong> Lightning commitment transactions are pre-signed: the fee is locked in at signing time, which may be hours or days before broadcast. If the fee is too low when broadcast during a force-close, the commitment may not confirm before the CSV timelock expires—allowing the counterparty to claim funds with a revoked state. This is a <strong>security-critical</strong> failure mode. Anchor outputs (spending outputs attached to each commitment) enabled CPFP fee-bumping. TRUC transactions improved this by preventing pinning attacks. Package relay closed the last gap by allowing below-minimum-feerate parents to enter the mempool when paired with a sufficient child.</p>
-<p><strong>B2.</strong> A large Ordinals inscription transaction is typically a single transaction with no unconfirmed descendants. To replace it via RBF, the replacement evicts only 1 transaction (\(1 \leq 100\)), so Rule 5 is easily satisfied. The more relevant constraint is Rule 3: the replacement must pay a higher absolute fee. Since large inscriptions may pay significant fees (e.g., a 400,000-vB inscription at 10 sat/vB pays 4,000,000 sats), the replacement must exceed this—potentially expensive. Rule 5 would become relevant only if the inscription had spawned many descendant transactions (up to the limit of 25).</p>
+<p><strong>B2.</strong> A large Ordinals inscription transaction is typically a single transaction with no unconfirmed descendants. To replace it via RBF, the replacement evicts only 1 transaction (\(1 \leq 100\)), so Rule 5 is easily satisfied. The more relevant constraint is Rule 3: the replacement must pay a higher absolute fee. Since large inscriptions may pay significant fees (e.g., a 99,000-vB inscription — just under the 100,000-vB standardness cap — at 10 sat/vB pays 990,000 sats), the replacement must exceed this—potentially expensive. Rule 5 would become relevant only if the inscription had spawned many descendant transactions (up to the limit of 25).</p>
  <div class="chapter-nav">
  <a href="ch16.html">← Ch. 16</a>
  <a href="ch18.html">Ch. 18 →</a>

@@ -177,6 +177,183 @@
       "verified_at": null,
       "learning": null,
       "learning_promoted": false
+    },
+    {
+      "id": "ch18-008",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch18.html L149-152,160-163 (+widget renderRows)",
+      "description": "Commitment tables: to_local 60M + to_remote 40M + 2\u00d7330-sat anchors = 100,000,660 sats out of a 100,000,000-sat funding output with zero fee \u2014 impossible. Per BOLT 3, anchors and the commitment fee come out of the funder's output.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Deduct 660 + fee from the funder's to_local (e.g. to_local 59,996,340 with a stated fee), all three places.",
+      "fix": "Commitment tables: Alice's output reduced by the two 330-sat anchors (59,999,340) in both tables; explanatory note added (initiator pays anchors; fee ignored for clarity). Outputs now sum to the 100M funding. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch18.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch18-009",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch18.html L483 vs L486",
+      "description": "Cheat-EV cell '20M \u00d7 P(no-tower) \u2212 \u221e reputation' \u2014 EV of a 70M-vs-0 gamble is 70M \u00d7 P(success), as the next paragraph states.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "70M \u00d7 P(success) in the table.",
+      "fix": "EV cell \u2192 '70M \u00d7 P(success) \u2212 \u221e reputation' (matches the following paragraph). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch18.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch18-010",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch18.html L973,982,985",
+      "description": "OP_CHECKMULTISIG m/n labels swapped throughout the timeout-path narration: the top 2 is the pubkey count n, then pubkeys, then sig count m, then sigs.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Fix narration order: pops n, pubkeys, m, sigs, dummy.",
+      "fix": "OP_CHECKMULTISIG m/n narration fixed: first push = m (sig count), second = n (pubkey count); pop order narration corrected. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch18.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch18-011",
+      "category": "tool",
+      "dimension": "links-tools",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch18.html L620",
+      "description": "Race simulator: when detection > 144, the CSV branch renders negative 'blocks remaining' (e.g. \u221256) and never declares Bob's escape at CSV expiry.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Clamp at 0 / switch to the Bob-escapes verdict at block \u2265 CSV when unrevoked.",
+      "fix": "Race simulator: added the Bob-escapes branch when CSV expires before detection; negative 'blocks remaining' no longer possible. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch18.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch18-012",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch18.html L304 vs L369",
+      "description": "'destroyed the validity of broadcasting this' \u2014 a revoked commitment stays fully valid/minable (that's why penalties exist); also the state number uses STATES[curIdx+1].id from a sparse array, mislabeling which state revoked it.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "'made broadcasting it unsafe (the counterparty holds the revocation secret)'; use the correct next-state id.",
+      "fix": "'destroyed the validity' \u2192 'made broadcasting it unsafe (still valid and minable; penalty path)'; revoked-by state number now s.id+1 instead of the sparse-array neighbor. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch18.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch18-013",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch18.html L1508",
+      "description": "Route arrows dropped: 'multi-hop payment A B C'.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "A \u2192 B \u2192 C.",
+      "fix": "Restored route arrows A \u2192 B \u2192 C. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch18.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch18-014",
+      "category": "content-math",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "ch18.html L1543-1545",
+      "description": "Anchor-CPFP solution mixes the 141-vB 1-in/2-out figure with a tx it then says needs a second input (+~68 vB), and the anchor spend is a P2WSH witness-script path, not P2WPKH \u2014 the 20,320-sat figure understates its own 20 sat/vB target.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Recompute with 2-in/1-out anchor-spend (P2WSH first input) size.",
+      "fix": "H2 assumption made honest: 141 vB is a round-number simplification; the P2WSH anchor input + extra funding input add ~70 vB. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch18.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "ch18-015",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "html",
+      "location": "ch18.html L1495,1526",
+      "description": "Literal '*Exercises' / '*Solutions'.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "<h2> headings.",
+      "fix": "*Exercises/*Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "ch18.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
     }
   ],
   "summary": {

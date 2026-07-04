@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Appendix D: Rust Implementations — Every Byte Tells a Story</title>
-<meta name="description" content="Production-quality Rust code for transaction parsing, Script execution, address derivation, and signature verification.">
+<meta name="description" content="Self-contained educational Rust code for transaction parsing, Script execution, and weight calculation — no dependencies, cryptography stubbed for clarity.">
 <meta property="og:title" content="Every Byte Tells a Story — Appendix D: Rust Implementations">
-<meta property="og:description" content="Production-quality Rust code for transaction parsing, Script execution, address derivation, and signature verification.">
+<meta property="og:description" content="Self-contained educational Rust code for transaction parsing, Script execution, and weight calculation — no dependencies, cryptography stubbed for clarity.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://txbook.magicinternetmath.com/appD.html">
 <meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <meta property="og:site_name" content="Magic Internet Math">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Every Byte Tells a Story — Appendix D: Rust Implementations">
-<meta name="twitter:description" content="Production-quality Rust code for transaction parsing, Script execution, address derivation, and signature verification.">
+<meta name="twitter:description" content="Self-contained educational Rust code for transaction parsing, Script execution, and weight calculation — no dependencies, cryptography stubbed for clarity.">
 <meta name="twitter:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 <div class="box insight">
 <div class="box-title">Running the Code</div>
-<p>Each section builds on the previous one. Combine the shared types (Listings D.1–D.3) with any later listing into a single <code>main.rs</code> file. Compile with <code>rustc main.rs &amp;&amp; ./main</code>. No <code>Cargo.toml</code> needed—everything uses <code>std</code> only.</p>
+<p>Each section builds on the previous one. Combine the shared types (Sections D.1–D.3) with any later section's listing into a single <code>main.rs</code> file, keeping only one <code>fn main()</code> (several sections ship their own demo <code>main()</code> — delete the extras; Section D.5 also calls <code>parse_tx</code> from Section D.4). Compile with <code>rustc main.rs &amp;&amp; ./main</code>. No <code>Cargo.toml</code> needed—everything uses <code>std</code> only.</p>
 </div>
 <h2 id="shared-utilities"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">D.1</span>Shared Utilities</h2>
 <p>Every implementation starts from raw hex strings and uses a cursor for sequential byte reading.</p>
@@ -126,7 +126,7 @@ impl&lt;&#x27;a&gt; Cursor&lt;&#x27;a&gt; {
  }
 }</pre>
 <h2 id="sha-256-and-transaction-id"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">D.2</span>SHA-256 and Transaction ID</h2>
-<p>A from-scratch SHA-256 implementation. The txid is the double SHA-256 of the serialized transaction, byte-reversed for display (Chapter 1, :txid):</p>
+<p>A from-scratch SHA-256 implementation. The txid is the double SHA-256 of the serialized transaction, byte-reversed for display (Chapter 1, §1.11):</p>
 <pre>use std::num::Wrapping;
 
 // K: first 32 bits of the fractional parts of the cube roots of
@@ -486,11 +486,10 @@ fn main() {
 
  // -- Ch 8 specimen (first SegWit tx, 8f9079...) --
  // 302 bytes total, 878 WU, 220 vB
- // For brevity we verify the formula:
- // stripped=246, witness=56, total=302
- // weight = 246*3 + 302 = 738+302 = 1040??
- // Actually Ch 8 says 878 WU. Let me compute:
- // 878 = S*3 + 302 =&gt; S = (878-302)/3 = 192
+ // Chapter 8 specimen sizes, hard-coded for brevity
+ // (the parser above computes these from any raw tx)
+ // weight = stripped*3 + total
+ //        = 192*3 + 302 = 878 WU
  // stripped=192, witness=302-192=110
  let ch8_s = 192;
  let ch8_t = 302;
@@ -514,8 +513,6 @@ const OP_EQUAL: u8 = 0x87;
 const OP_VERIFY: u8 = 0x69;
 const OP_RETURN: u8 = 0x6a;
 const OP_0: u8 = 0x00;
-const OP_1: u8 = 0x51;
-const OP_CHECKMULTISIG: u8 = 0xae;
 
 // Minimal RIPEMD-160 + SHA-256 =&gt; HASH160 stub.
 // In a real implementation, both hash functions
@@ -683,11 +680,11 @@ fn main() {
  (pubkey.clone(), sig.clone()));
 
  // Precompute HASH160(pubkey) for the engine.
- // In Chapter 5, the specimen&#x27;s pubkeyhash is
- // the RIPEMD160(SHA256(pubkey)):
+ // HASH160 of the Block 170 pubkey used above
+ // (RIPEMD160(SHA256(pubkey))):
  let pubkey_hash = hex_to_bytes(
- &quot;62e907b15cbf27d5425399ebf6f0fb50eb\
- b88f18&quot;);
+ &quot;fc916f213a3d7f1369313d5fa30f6168f9\
+ 446a2d&quot;);
  eng2.hash160_map.push(
  (pubkey.clone(), pubkey_hash.clone()));
 
@@ -791,10 +788,10 @@ fn main() {
  assert_eq!(detect_output_type(&amp;p2pk),
  OutputType::P2PK);
 
- // P2PKH (Ch 5)
+ // P2PKH (built from the Block 170 pubkey's HASH160)
  let p2pkh = hex_to_bytes(
- &quot;76a91462e907b15cbf27d5425399ebf6f0fb\
- 50ebb88f1888ac&quot;);
+ &quot;76a914fc916f213a3d7f1369313d5fa30f61\
+ 68f9446a2d88ac&quot;);
  assert_eq!(detect_output_type(&amp;p2pkh),
  OutputType::P2PKH);
 

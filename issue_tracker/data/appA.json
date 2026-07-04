@@ -13,7 +13,121 @@
   "audit_started": null,
   "audit_completed": "2026-04-17T20:54:42Z",
   "auditor_agent": "agent-1",
-  "issues": [],
+  "issues": [
+    {
+      "id": "appA-001",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "high",
+      "status": "fixed",
+      "format": "html",
+      "location": "appA.html L175",
+      "description": "Comparison operator dropped in conversion: 'Fail unless nLockTime top' \u2014 PDF reads 'Fail unless nLockTime \u2265 top (BIP 65)'.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Fail unless nLockTime \u2265 top.",
+      "fix": "Restored \u2265 ('Fail unless nLockTime \u2265 top'). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "appA.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "appA-002",
+      "category": "parity",
+      "dimension": "parity",
+      "severity": "high",
+      "status": "fixed",
+      "format": "html",
+      "location": "appA.html L192",
+      "description": "Raw unresolved cross-reference label in visible text: '(Chapter 13, :checksigadd)' \u2014 PDF resolves to \u00a713.9.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "(Chapter 13, \u00a713.9).",
+      "fix": "':checksigadd' \u2192 '\u00a713.9'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "appA.html"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "appA-003",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "appA.html L126",
+      "description": "'Results that overflow this range cause the script to fail' \u2014 oversized arithmetic RESULTS are pushed fine; failure occurs only when consumed as numeric inputs.",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Operands are limited to 4 bytes; oversized results only fail when later used as numbers.",
+      "fix": "Overflow claim corrected: oversized results push fine; failure only on numeric re-consumption. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "appA.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "appA-004",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "medium",
+      "status": "fixed",
+      "format": "both",
+      "location": "appA.html L53",
+      "description": "Epigraph attributed to Satoshi Nakamoto appears in no known Satoshi writing (paraphrases the Bitcoin Wiki Script page).",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "Remove or reattribute (e.g. Bitcoin Wiki).",
+      "fix": "Epigraph reattributed to Bitcoin Wiki, 'Script' (no Satoshi source exists). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "appA.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    },
+    {
+      "id": "appA-005",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "status": "fixed",
+      "format": "both",
+      "location": "appA.html L188",
+      "description": "OP_SUCCESS listed as OP_SUCCESS187\u2013254 only; BIP 342 also designates 80, 98, 126-129, 131-134, 137-138, 141-142, 149-153 (the formerly disabled opcodes become OP_SUCCESS in Tapscript).",
+      "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
+      "expected": "List all ranges / note the disabled\u2192OP_SUCCESS mapping.",
+      "fix": "OP_SUCCESS description now lists the additional BIP 342 ranges (80, 98, 126-129, \u2026). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix_files": [
+        "appA.html",
+        "bitcoin-transactions.tex"
+      ],
+      "created": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-04T16:15:00Z",
+      "learning": "",
+      "learning_promoted": false,
+      "verified": false,
+      "verified_at": null
+    }
+  ],
   "summary": {
     "open": 0,
     "in_progress": 0,
