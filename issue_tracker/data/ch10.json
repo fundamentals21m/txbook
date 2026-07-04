@@ -30,9 +30,9 @@
         "tools/specimen-hex.js"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
-      "learning": "",
-      "learning_promoted": false,
+      "updated": "2026-07-04T19:00:00Z",
+      "learning": "Every hex specimen (and every interactive viewer/widget default) must round-trip against the on-chain tx via mempool.space; an odd hex-digit count is an instant corruption tell. Promoted to SKILL.md audit checklist.",
+      "learning_promoted": true,
       "verified": false,
       "verified_at": null
     },

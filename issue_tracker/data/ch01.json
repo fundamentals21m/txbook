@@ -185,9 +185,9 @@
         "ch01.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
-      "learning": "",
-      "learning_promoted": false,
+      "updated": "2026-07-04T19:00:00Z",
+      "learning": "Bulk fixes via count-checked exact-string replacement scripts (assert every count, write nothing on any mismatch) caught pattern-count surprises a blind sed would have mangled; match strings, never line numbers (they shift as edits land). Promoted to SKILL.md.",
+      "learning_promoted": true,
       "verified": false,
       "verified_at": null
     },

@@ -390,9 +390,9 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-04T17:30:00Z",
-      "updated": "2026-07-04T18:05:00Z",
-      "learning": "",
-      "learning_promoted": false,
+      "updated": "2026-07-04T19:00:00Z",
+      "learning": "A wrong figure is never alone \u2014 grep for every value derived from it before closing (36\u219235 cascaded through 84/184/269/515). Promoted to SKILL.md as 'fix the derivation chain'.",
+      "learning_promoted": true,
       "verified": false,
       "verified_at": null
     },

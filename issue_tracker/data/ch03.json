@@ -54,9 +54,9 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
-      "learning": "",
-      "learning_promoted": false,
+      "updated": "2026-07-04T19:00:00Z",
+      "learning": "Odd hex-digit count = corrupt specimen, always. Verified fix by exact substring match of the stripped hexbox against the fetched raw tx, in both formats. Promoted to SKILL.md.",
+      "learning_promoted": true,
       "verified": false,
       "verified_at": null
     },

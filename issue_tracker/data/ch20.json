@@ -97,9 +97,9 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-04T17:30:00Z",
-      "updated": "2026-07-04T18:00:00Z",
-      "learning": "",
-      "learning_promoted": false,
+      "updated": "2026-07-04T19:00:00Z",
+      "learning": "Same derivation-chain rule: the 603\u2192521 WU formula fix changed a comparison two paragraphs later (151\u2192131 vB and its qualitative framing). Promoted to SKILL.md.",
+      "learning_promoted": true,
       "verified": false,
       "verified_at": null
     },

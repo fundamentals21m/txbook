@@ -123,9 +123,9 @@
         "ch16.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
-      "learning": "",
-      "learning_promoted": false,
+      "updated": "2026-07-04T19:00:00Z",
+      "learning": "Angle-bracket placeholders vanish in visible HTML AND in widget strings rendered via innerHTML; strings rendered via textContent must contain no markup. Always check the render method before deciding between escaping and stripping. Promoted to SKILL.md.",
+      "learning_promoted": true,
       "verified": false,
       "verified_at": null
     },

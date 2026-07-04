@@ -299,9 +299,9 @@
         "frontmatter.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
-      "learning": "",
-      "learning_promoted": false,
+      "updated": "2026-07-04T19:00:00Z",
+      "learning": "LaTeX\u2192HTML converter failures come in CLASSES, not one-offs: finding one leaked \\section*/pipe-table/\\- artifact means the whole class exists sitewide. Promoted a 10-grep artifact sweep to the dual-format SKILL.md audit checklist.",
+      "learning_promoted": true,
       "verified": false,
       "verified_at": null
     },
