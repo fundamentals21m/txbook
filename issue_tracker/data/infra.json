@@ -425,18 +425,18 @@
       "dimension": "content",
       "severity": "med",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Tool card for The First P2PKH dates Block 728 as August 19 2009. The real first P2PKH transaction (txid 6f7cf958...68516) is in block 728, mined January 16, 2009. ch04.html, ch05.html and tools/first-p2pkh.html all state January 16, 2009, so the card contradicts the book itself.",
       "evidence": "index.html:333 'Block 728, August 19 2009'; mempool.space block 728 block_time 1232133515 = 2009-01-16; tools/first-p2pkh.html:66 'January 16, 2009'",
       "expected": "January 16, 2009",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Corrected the tool card date: 'Block 728, August 19 2009' -> 'Block 728, January 16, 2009', matching ch04/ch05, the tool itself, and the chain record (block 728 block_time 1232133515).",
       "fix_files": [
         "index.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     },
@@ -447,18 +447,18 @@
       "dimension": "content",
       "severity": "high",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Preface claims 'Every chapter is built around a real Bitcoin transaction' and 'We never fabricate transactions. Every hex dump in this book corresponds to real bytes stored permanently on the blockchain.' Both false: 6 of 20 chapters (ch02, ch07, ch11, ch16, ch17, ch18) have no specimen, and ch18 contains synthetic (honestly labeled) keys and hashes. A universal honesty claim at the front door that the book itself violates.",
       "evidence": "frontmatter.html:99; data-specimen widgets absent from ch02/ch07/ch11/ch16/ch17/ch18; ch18 synthetic key 0359a4d6... and payment_hash 124deba6...",
       "expected": "Claim scoped to truth: specimens are real; constructed examples exist and are labeled synthetic where they appear.",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Rewrote the Specimens paragraph to be true: 'The book is built around real Bitcoin transactions' (dropped the false 'Every chapter'), and 'We never fabricate a specimen and pass it off as real' with an explicit honest-labeling clause naming Chapter 18's Lightning channel and Appendix E's block header as labeled-synthetic constructed examples.",
       "fix_files": [
         "frontmatter.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     },
@@ -469,18 +469,18 @@
       "dimension": "ux-deploy",
       "severity": "low",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "frontmatter.html is the only page in the book with no h1 (first heading is an h2; 8 h2s total). Heading-hierarchy and landmark consistency defect.",
       "evidence": "frontmatter.html:32 '<h2>Preface</h2>'; every other content page has exactly one h1",
       "expected": "Preface heading promoted to h1.",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Promoted the Preface heading from h2 to h1; frontmatter.html now has exactly one h1 like every other page in the book.",
       "fix_files": [
         "frontmatter.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     },
@@ -491,18 +491,18 @@
       "dimension": "links-tools",
       "severity": "med",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Tool back-link points to ../ch18.html labeled 'Back to Chapter 18', but Chapter 18 (Lightning) contains zero pruning content (grep -ci prun = 0). The tool's topic lives in ch19 §19.6 The Storage Debate and Appendix G; appG's own forward nav already points to ch19.html#the-storage-debate.",
       "evidence": "tools/pruning-explained.html:84; ch19.html:619 h2 id=\"the-storage-debate\"; appG.html:296",
       "expected": "Back-link targets ../ch19.html#the-storage-debate labeled Back to Chapter 19.",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Retargeted the tool back-link from ../ch18.html to ../ch19.html#the-storage-debate (anchor verified at ch19.html:619) and relabeled it 'Back to Chapter 19'.",
       "fix_files": [
         "tools/pruning-explained.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     },
@@ -513,19 +513,19 @@
       "dimension": "content",
       "severity": "med",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Stat strip and three meta tags claim 23 tools while the same landing page displays 24 tool cards and the tools intro says 'Twenty-four browser-native demos'. Actual count: 23 tools/*.html + anyonecanpay-demo/index.html = 24. Labels-as-claims defect; the same claim corrected in all five locations.",
       "evidence": "index.html:189 '<strong>23</strong> tools' vs index.html:267 'Twenty-four'; 23 files in tools/ + anyonecanpay-demo",
       "expected": "24 tools everywhere.",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Corrected the tool count from 23 to 24 in all five locations: index.html stat strip, index.html meta description, og:description, twitter:description, and frontmatter.html og:description. Actual count: 23 tools/*.html + anyonecanpay-demo/index.html = 24, matching the 24 displayed tool cards and the 'Twenty-four' intro.",
       "fix_files": [
         "index.html",
         "frontmatter.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     },
@@ -536,18 +536,18 @@
       "dimension": "ux-deploy",
       "severity": "low",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Only one of the 54 served HTML pages is missing the Vercel Web Analytics tag from commit 155076d: anyonecanpay-demo/index.html has no /_vercel/insights/script.js script (verified in the repo and in the live page source).",
       "evidence": "grep -c insights anyonecanpay-demo/index.html = 0; the other 53 pages = 1",
       "expected": "Same '<script defer src=\"/_vercel/insights/script.js\"></script>' snippet as every other page.",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Added the standard Vercel Web Analytics snippet '<script defer src=\"/_vercel/insights/script.js\"></script>' before </head>, byte-identical to the other 53 pages.",
       "fix_files": [
         "anyonecanpay-demo/index.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     },
@@ -558,19 +558,19 @@
       "dimension": "ux-deploy",
       "severity": "low",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "twitter-thread-pruning.html is deployed at the site root but orphaned: zero inbound links from any of the 52 site pages (verified by repo-wide grep), no og/meta tags, and it duplicates the pruning content covered by tools/pruning-explained.html, ch19 §19.6 and appG. Brian approved deletion (same call as home.html / infra-015).",
       "evidence": "repo-wide grep 'twitter-thread-pruning' -> zero references outside the two files themselves",
       "expected": "Both files removed.",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Deleted twitter-thread-pruning.html and twitter-thread-pruning.md after re-verifying zero inbound references repo-wide (grep exit 1). Approved by Brian, same call as home.html / infra-015.",
       "fix_files": [
         "twitter-thread-pruning.html",
         "twitter-thread-pruning.md"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -578,7 +578,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 19,
-    "verified": 5
+    "fixed": 12,
+    "verified": 12
   }
 }

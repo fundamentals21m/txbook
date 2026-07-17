@@ -352,18 +352,18 @@
       "dimension": "ux-deploy",
       "severity": "low",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "DAO footnote title attribute contains mangled TeX: (\\(sim\\)$50M at the time) — a broken \\sim inside an attribute that KaTeX never renders anyway. Hover shows literal (\\(sim\\)$50M.",
       "evidence": "ch02.html:575 title=\"The DAO was exploited on June 17, 2016...\"",
       "expected": "Plain text: (about $50M at the time).",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Replaced the mangled '(\\(sim\\)$50M at the time)' tooltip text with '(about $50M at the time)'.",
       "fix_files": [
         "ch02.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -371,7 +371,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 16,
-    "verified": 0
+    "fixed": 15,
+    "verified": 1
   }
 }

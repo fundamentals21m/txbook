@@ -179,18 +179,18 @@
       "dimension": "content",
       "severity": "med",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Same defect class as ch09-009: exercise says compute stripped size, weight, and vsize and verify they match 380, 758, and 190. 380 is the TOTAL size; the stripped size is 126 per the chapter's own solution (L289).",
       "evidence": "ch10.html:258 '380, 758, and 190'; solution ch10.html:289 stripped 126",
       "expected": "126, 758, and 190",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Corrected the exercise tuple from '380, 758, and 190' to '126, 758, and 190': 380 is the total size, 126 is the stripped size per the chapter's own solution (L289).",
       "fix_files": [
         "ch10.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     },
@@ -201,18 +201,18 @@
       "dimension": "content",
       "severity": "high",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Warning box 'Individual Witness Items: 520 Bytes' claims each witness stack item is limited to 520 bytes. False: the 520-byte consensus limit (MAX_SCRIPT_ELEMENT_SIZE) constrains only data pushes executed by Script opcodes; witness stack items are placed on the stack directly by the validation logic and are never pushed. Verified against Bitcoin Core master src/policy/policy.h: the only per-item size limit is standardness policy (MAX_STANDARD_P2WSH_STACK_ITEM_SIZE = 80), not consensus. The box also contradicts the chapter's own §10.7, which correctly says the 520-byte push limit does not apply to the witness.",
       "evidence": "ch10.html:234-235; bitcoin/bitcoin master policy.h MAX_STANDARD_P2WSH_STACK_ITEM_SIZE{80} (fetched live); ch10.html:227",
       "expected": "Box rewritten to state that no witness item is subject to the 520-byte consensus push limit, without restating policy byte numbers as consensus.",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Replaced the false warning box. New box 'No 520-Byte Limit in the Witness' explains that the 520-byte consensus limit constrains only opcode-executed data pushes, that P2WSH witness items (signatures, pubkeys, witnessScript) are placed on the stack directly by the validation logic and are never pushed, and that practical size limits come from Core standardness (relay) policy, not consensus. Verified against live Bitcoin Core master src/policy/policy.h (MAX_STANDARD_P2WSH_STACK_ITEM_SIZE{80}). Deliberately avoids restating any policy byte number as consensus (see the 10,000-vs-3,600 policy-drift finding reported separately).",
       "fix_files": [
         "ch10.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -220,7 +220,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 9,
-    "verified": 0
+    "fixed": 7,
+    "verified": 2
   }
 }

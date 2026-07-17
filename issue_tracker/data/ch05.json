@@ -176,18 +176,18 @@
       "dimension": "links-tools",
       "severity": "med",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Panel header labels the embedded raw transaction as 258 bytes. The tool's own embedded hex is 274 bytes and SHA-256d-recomputes to the displayed txid 6f7cf958...68516; mempool.space also reports 274 bytes. Label is wrong by 16 bytes.",
       "evidence": "'258 bytes · txid: 6f7cf958…68516' vs len(embedded hex)//2 == 274 (recomputed); API size 274",
       "expected": "274 bytes",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Corrected the panel header label from 258 bytes to 274 bytes. Verified independently: the tool's embedded hex is 548 hex chars = 274 bytes and SHA-256d-recomputes to the displayed txid 6f7cf958...68516; mempool.space also reports 274 bytes.",
       "fix_files": [
         "tools/first-p2pkh.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -195,7 +195,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 8,
-    "verified": 0
+    "fixed": 7,
+    "verified": 1
   }
 }

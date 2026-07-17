@@ -381,18 +381,18 @@
       "dimension": "links-tools",
       "severity": "low",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Scenes 4 and 5 appear twice: duplicate id=\"s4\" (L172/L217) and id=\"s5\" (L200/L240), and the displayed scene numbers 4 and 5 are also duplicated. The second pair carries distinct content (Bob's dependent transaction; the exploit-as-theft narrative) that follows the first five scenes. Invalid HTML plus duplicate visible numbering.",
       "evidence": "grep id=\"s[45]\" shows 4 hits; scene-num spans 4 and 5 each appear twice",
       "expected": "Second pair renumbered to scenes 6 and 7 (ids s6/s7, HTML comments, scene-num spans).",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Renumbered the duplicated second scene pair to scenes 6 and 7: id=\"s4\"->\"s6\" (L217), id=\"s5\"->\"s7\" (L240), plus the HTML comments and the displayed scene-num spans. Scene ids s1-s7 are now unique (valid HTML) and the visible numbering is sequential 1-7. No JS or anchors referenced the old ids.",
       "fix_files": [
         "tools/malleability.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -400,7 +400,7 @@
   "summary": {
     "open": 1,
     "in_progress": 0,
-    "fixed": 16,
-    "verified": 0
+    "fixed": 15,
+    "verified": 1
   }
 }

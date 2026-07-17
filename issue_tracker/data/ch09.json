@@ -200,18 +200,18 @@
       "dimension": "content",
       "severity": "med",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Exercise asks the reader to compute stripped size, weight, and vsize and verify they match the stated values (222, 561, 141). 222 is the specimen's TOTAL size; the stripped size is 113 (the chapter's own specimen table at L203-206 and the solution at L292-299 confirm). As written the exercise cannot be verified by the reader.",
       "evidence": "ch09.html:265 tuple (222, 561, 141); specimen table ch09.html:203-206 total 222 / stripped 113; solution ch09.html:292-299",
       "expected": "(113, 561, 141)",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Corrected the exercise tuple from (222, 561, 141) to (113, 561, 141): 222 is the specimen's total size, 113 is its stripped size (specimen table L203-206 and solution L292-299 both confirm).",
       "fix_files": [
         "ch09.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -219,7 +219,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 9,
-    "verified": 0
+    "fixed": 8,
+    "verified": 1
   }
 }

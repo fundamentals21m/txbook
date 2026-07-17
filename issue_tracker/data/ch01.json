@@ -287,18 +287,18 @@
       "dimension": "ux-deploy",
       "severity": "low",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Footnote title attribute contains raw KaTeX source (\\(r\\), \\(R = kG\\), etc.). KaTeX never processes HTML attributes, so the hover tooltip shows literal backslash-paren source to the reader.",
       "evidence": "ch01.html:182 title=\"Mathematically, \\(r\\) is the \\(x\\)-coordinate...\"",
       "expected": "Plain-text tooltip.",
       "created": "2026-07-17T13:28:29Z",
-      "updated": "2026-07-17T13:32:27Z",
+      "updated": "2026-07-17T19:27:32Z",
       "fix": "Replaced the raw KaTeX in the footnote title attribute with plain text (r, x-coordinate, R = kG, k). KaTeX never renders HTML attributes.",
       "fix_files": [
         "ch01.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-17T19:27:22Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -306,7 +306,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 13,
-    "verified": 0
+    "fixed": 12,
+    "verified": 1
   }
 }
