@@ -231,8 +231,8 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>More sophisticated smart contracts that were impossible under P2SH's size constraint</li>
 </ul>
 <div class="box warning">
-<div class="box-title">Individual Witness Items: 520 Bytes</div>
-<p>While the witnessScript itself can be up to 10,000 bytes, each individual <em>witness stack item</em> (signature, public key, or other data) is still limited to 520 bytes. The witnessScript gets its own limit because it is handled specially by the validation logic, not pushed onto the stack as a single data element.</p>
+<div class="box-title">No 520-Byte Limit in the Witness</div>
+<p>The 520-byte consensus limit constrains only data <em>pushes</em> — elements placed on the stack by push opcodes during script execution. In P2WSH, nothing is pushed: the signatures, public keys, and the witnessScript itself are delivered as witness stack items and placed on the stack directly by the validation logic. None of them is subject to the 520-byte consensus rule. The practical size limits on witness items and the witnessScript come from Bitcoin Core's standardness (relay) policy rather than from Script's push-size rule — the same consensus/policy split mapped in Appendix F.</p>
 </div>
 <h2 id="what-we-learned"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">10.8</span>What We Learned</h2>
 <ul>
@@ -255,7 +255,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </ol>
 <h3>Hands-On (H)</h3>
 <ol>
-<li>From the specimen's hex, identify all witness items and compute the stripped size, weight, and vsize. Verify they match 380, 758, and 190.</li>
+<li>From the specimen's hex, identify all witness items and compute the stripped size, weight, and vsize. Verify they match 126, 758, and 190.</li>
 <li>Verify the SHA-256 relationship: compute SHA-256 of the witnessScript <code>5221…53ae</code> and confirm it matches the witness program <code>701a… c58d</code>.</li>
 <li>Decode the witnessScript. How many public keys are present? What is the \(m\)-of-\(n\) configuration?</li>
 <li>Compute the weight and vsize of a 3-of-5 P2WSH multisig spend. Use 72-byte signatures and 33-byte compressed public keys. Compare to the P2SH equivalent from Chapter 7 (395-byte scriptSig).</li>

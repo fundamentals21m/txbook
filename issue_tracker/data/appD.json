@@ -48,8 +48,8 @@
       "location": "appD.html L491-494",
       "description": "Author's unresolved scratch work shipped in code comments: '// weight = 246*3 + 302 = 738+302 = 1040??' / '// Actually Ch 8 says 878 WU. Let me compute:' with contradictory stripped sizes two lines apart. Present in PDF too.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Clean comment stating stripped=192, witness=110, weight=192\u00d73+302=878.",
-      "fix": "Scratch '1040??/Let me compute' comments replaced with clean derivation (192\u00d73+302=878) and an explicit hard-coded-for-brevity note (also resolves the tautological-test framing). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "Clean comment stating stripped=192, witness=110, weight=192×3+302=878.",
+      "fix": "Scratch '1040??/Let me compute' comments replaced with clean derivation (192×3+302=878) and an explicit hard-coded-for-brevity note (also resolves the tautological-test framing). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appD.html",
         "bitcoin-transactions.tex"
@@ -69,10 +69,10 @@
       "status": "fixed",
       "format": "html",
       "location": "appD.html L129",
-      "description": "Raw unresolved reference label ':txid' in visible text \u2014 PDF resolves to \u00a71.11.",
+      "description": "Raw unresolved reference label ':txid' in visible text — PDF resolves to §1.11.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "(Chapter 1, \u00a71.11).",
-      "fix": "':txid' \u2192 '\u00a71.11'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "(Chapter 1, §1.11).",
+      "fix": "':txid' → '§1.11'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appD.html"
       ],
@@ -91,10 +91,10 @@
       "status": "fixed",
       "format": "both",
       "location": "appD.html L686-690, 794-797",
-      "description": "Comment claims 62e907b1\u2026 is the HASH160 of the ch05 specimen pubkey \u2014 the real HASH160 of the Block-170 pubkey is fc916f21\u2026; 62e907b1\u2026 is the genesis address hash and appears nowhere in ch05. Demo 'validates' only via its fake lookup map.",
+      "description": "Comment claims 62e907b1… is the HASH160 of the ch05 specimen pubkey — the real HASH160 of the Block-170 pubkey is fc916f21…; 62e907b1… is the genesis address hash and appears nowhere in ch05. Demo 'validates' only via its fake lookup map.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Use a pubkey/hash pair that actually corresponds (e.g. fc916f21\u2026 for the Block 170 key) and fix the provenance comments.",
-      "fix": "HASH160 corrected to fc916f21\u2026 (computed and assert-verified from the Block 170 pubkey); provenance comments fixed; detect_output_type P2PKH script rebuilt from the same hash. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "Use a pubkey/hash pair that actually corresponds (e.g. fc916f21… for the Block 170 key) and fix the provenance comments.",
+      "fix": "HASH160 corrected to fc916f21… (computed and assert-verified from the Block 170 pubkey); provenance comments fixed; detect_output_type P2PKH script rebuilt from the same hash. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appD.html",
         "bitcoin-transactions.tex"
@@ -114,7 +114,7 @@
       "status": "fixed",
       "format": "both",
       "location": "appD.html L61",
-      "description": "'Combine the shared types (Listings D.1\u2013D.3) with any later listing' \u2014 HTML has no listing captions (dropped in conversion; PDF numbers D.1\u2013D.9), and following the instruction yields duplicate fn main() (D.3's DER parser has its own) that won't compile; D.5 also needs D.4's parse_tx.",
+      "description": "'Combine the shared types (Listings D.1–D.3) with any later listing' — HTML has no listing captions (dropped in conversion; PDF numbers D.1–D.9), and following the instruction yields duplicate fn main() (D.3's DER parser has its own) that won't compile; D.5 also needs D.4's parse_tx.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Restore listing captions in HTML and correct the combining instructions (strip extra main()s; include D.4 for D.5).",
       "fix": "Combining instructions fixed: keep one fn main(), Section D.5 needs D.4's parse_tx; HTML references sections (captions were dropped in conversion). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -137,7 +137,7 @@
       "status": "fixed",
       "format": "both",
       "location": "appD.html L495-503",
-      "description": "'Ch 8 specimen' test hardcodes stripped=192/total=302 and asserts the tautology 192\u00b73+302=878, contradicting L392's 'not from hardcoded estimates'.",
+      "description": "'Ch 8 specimen' test hardcodes stripped=192/total=302 and asserts the tautology 192·3+302=878, contradicting L392's 'not from hardcoded estimates'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Parse the specimen hex and compute sizes from it, or drop the 'not hardcoded' claim.",
       "fix": "Covered by the same comment rewrite: the block now states the sizes are hard-coded for brevity, no longer contradicting the 'not hardcoded' claim. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -196,12 +196,34 @@
       "learning_promoted": false,
       "verified": false,
       "verified_at": null
+    },
+    {
+      "id": "appD-009",
+      "location": "appD.html L55",
+      "category": "content-code",
+      "dimension": "content",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "Lede claims 'Every listing includes a main() function'. rustc verification shows listings D.1 (both), D.2, and D.4 have no fn main(); only D.5 through D.8 compile and run standalone. Labels-as-claims defect.",
+      "evidence": "appD.html:55; rustc E0601 on extracted listings 0,1,2; no fn main in listing 4 (D.4)",
+      "expected": "Claim scoped to the listings that actually ship main() (D.5-D.8).",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Scoped the lede claim: 'Every listing includes a main()' -> 'Sections D.5 through D.8 each include a main()', matching the rustc verification (D.1 both listings, D.2, D.4 have no fn main; D.5-D.8 compile and run).",
+      "fix_files": [
+        "appD.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 1,
+    "fixed": 9,
     "verified": 0
   }
 }

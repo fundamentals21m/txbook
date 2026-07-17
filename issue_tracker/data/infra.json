@@ -132,14 +132,14 @@
       "expected": "Run vercel --prod --yes from /Users/brianhirschfield/Claude/txbook after any batch of HTML edits. Verify with curl against custom domain. Only then mark fixed.",
       "created": "2026-04-18T12:08:03Z",
       "updated": "2026-04-25T11:53:05Z",
-      "fix": "Deployed twice today (once after the Schnorr widget was added; once after the \u00a712.7 diagram unification). Live site now reflects all today's HTML edits. Added a Deploy step as item #5 in the study-guide-dual-format skill so this invariant is enforced going forward.",
+      "fix": "Deployed twice today (once after the Schnorr widget was added; once after the §12.7 diagram unification). Live site now reflects all today's HTML edits. Added a Deploy step as item #5 in the study-guide-dual-format skill so this invariant is enforced going forward.",
       "fix_files": [
         "SKILL.md",
         "ch*.html"
       ],
       "verified": false,
       "verified_at": null,
-      "learning": "Local-only edits = the user sees zero change. Every edit-cycle must end with a deploy verified via curl. 'I made the edit' is not the same as 'the user can see the edit.' Logged after the user hard-refreshed and saw none of the day's work \u2014 the cycle must be edit \u2192 deploy \u2192 curl-verify before reporting done.",
+      "learning": "Local-only edits = the user sees zero change. Every edit-cycle must end with a deploy verified via curl. 'I made the edit' is not the same as 'the user can see the edit.' Logged after the user hard-refreshed and saw none of the day's work — the cycle must be edit → deploy → curl-verify before reporting done.",
       "learning_promoted": false
     },
     {
@@ -155,7 +155,7 @@
       "expected": "",
       "created": "2026-04-25T11:34:00Z",
       "updated": "2026-04-25T11:35:30Z",
-      "fix": "Created Appendix E 'Mining a Block \u2014 From Mempool to Chain' with 10 sections covering: pipeline overview, block template selection, coinbase construction (incl. witness commitment circular dependency), Merkle root algorithm (incl. CVE-2012-2459 mention), 80-byte header layout, ASIC nonce search + extranonce rolling, INTERACTIVE in-browser grinder using inline pure-JS SHA-256 (~350 kH/s, validated via node -c against known SHA-256 test vectors), p2p block propagation, full-node validation checklist, confirmation/finality/maturity. Updated appD nav 'Next \u2192' to point to appE. Pair-edited LaTeX (with sample grinder output as static block since interactive widget can't render in PDF), rebuilt PDF (3-pass), deployed.",
+      "fix": "Created Appendix E 'Mining a Block — From Mempool to Chain' with 10 sections covering: pipeline overview, block template selection, coinbase construction (incl. witness commitment circular dependency), Merkle root algorithm (incl. CVE-2012-2459 mention), 80-byte header layout, ASIC nonce search + extranonce rolling, INTERACTIVE in-browser grinder using inline pure-JS SHA-256 (~350 kH/s, validated via node -c against known SHA-256 test vectors), p2p block propagation, full-node validation checklist, confirmation/finality/maturity. Updated appD nav 'Next →' to point to appE. Pair-edited LaTeX (with sample grinder output as static block since interactive widget can't render in PDF), rebuilt PDF (3-pass), deployed.",
       "fix_files": [
         "txbook/appE.html",
         "txbook/appD.html",
@@ -168,7 +168,7 @@
     },
     {
       "id": "infra-008",
-      "location": "txbook/index.html (homepage) \u2014 full overhaul",
+      "location": "txbook/index.html (homepage) — full overhaul",
       "category": "ux-a11y",
       "dimension": "ux-deploy",
       "severity": "high",
@@ -179,7 +179,7 @@
       "expected": "",
       "created": "2026-04-25T11:34:00Z",
       "updated": "2026-04-25T11:35:30Z",
-      "fix": "Full overhaul: added 120px circular MIM logo to hero, stats strip (20 ch \u00b7 5 app \u00b7 23 tools \u00b7 13 specimens), Appendices section in TOC with all five entries (A\u2013E), 24 interactive tool cards organized into 6 groups (Parsing & Analysis \u00b7 Script Execution \u00b7 Addresses & Hashing \u00b7 Signatures & SIGHASH \u00b7 Taproot & Schnorr \u00b7 Timelocks & Data Protocols). Fixed broken relative path for ANYONECANPAY demo. Updated meta description from '10 tools' to accurate counts. Added favicon. Verified live site has 24 tool cards and all five appendices.",
+      "fix": "Full overhaul: added 120px circular MIM logo to hero, stats strip (20 ch · 5 app · 23 tools · 13 specimens), Appendices section in TOC with all five entries (A–E), 24 interactive tool cards organized into 6 groups (Parsing & Analysis · Script Execution · Addresses & Hashing · Signatures & SIGHASH · Taproot & Schnorr · Timelocks & Data Protocols). Fixed broken relative path for ANYONECANPAY demo. Updated meta description from '10 tools' to accurate counts. Added favicon. Verified live site has 24 tool cards and all five appendices.",
       "fix_files": [
         "txbook/index.html"
       ],
@@ -201,7 +201,7 @@
       "expected": "",
       "created": "2026-04-25T11:34:00Z",
       "updated": "2026-04-25T11:35:30Z",
-      "fix": "Domain swap: added binohash-course.magicinternetmath.com to existing binohash-deploy project (non-destructive). Created binohash-summary Vercel project from /Users/brianhirschfield/Claude/binohash with vercel.json rewriting / \u2192 /binohash_summary.html. Detached binohash.magicinternetmath.com from binohash-deploy via Vercel REST API (CLI 'domains rm' is account-level only \u2014 would have deleted the subdomain). Re-attached to binohash-summary. Sub-second swap. Then added three inline widgets to summary: (1) sighash-mode pinning matrix showing which of 4 modes detects each field-modification attack; (2) 120-choose-8 subset grinder using inline pure-JS SHA-256; (3) DER signature byte-layout demo with r/s sliders + 4 presets. Then added 12 txbook cross-reference links inline + 'See Also' block (Ch 2/3/7/AppA, DER Autopsy + Sighash Surgeon tools). Verified all 6 distinct target URLs return 200.",
+      "fix": "Domain swap: added binohash-course.magicinternetmath.com to existing binohash-deploy project (non-destructive). Created binohash-summary Vercel project from /Users/brianhirschfield/Claude/binohash with vercel.json rewriting / → /binohash_summary.html. Detached binohash.magicinternetmath.com from binohash-deploy via Vercel REST API (CLI 'domains rm' is account-level only — would have deleted the subdomain). Re-attached to binohash-summary. Sub-second swap. Then added three inline widgets to summary: (1) sighash-mode pinning matrix showing which of 4 modes detects each field-modification attack; (2) 120-choose-8 subset grinder using inline pure-JS SHA-256; (3) DER signature byte-layout demo with r/s sliders + 4 presets. Then added 12 txbook cross-reference links inline + 'See Also' block (Ch 2/3/7/AppA, DER Autopsy + Sighash Surgeon tools). Verified all 6 distinct target URLs return 200.",
       "fix_files": [
         "binohash/binohash_summary.html",
         "binohash/vercel.json",
@@ -209,7 +209,7 @@
       ],
       "verified": true,
       "verified_at": "2026-04-25T11:34:00Z",
-      "learning": "Vercel CLI 'domains rm' = account-level delete (destructive \u2014 removes the subdomain entirely). For project-level domain detach use REST API: DELETE /v10/projects/{id}/domains/{domain}?teamId={team}. Token at ~/Library/Application Support/com.vercel.cli/auth.json.",
+      "learning": "Vercel CLI 'domains rm' = account-level delete (destructive — removes the subdomain entirely). For project-level domain detach use REST API: DELETE /v10/projects/{id}/domains/{domain}?teamId={team}. Token at ~/Library/Application Support/com.vercel.cli/auth.json.",
       "learning_promoted": false
     },
     {
@@ -291,7 +291,7 @@
       "status": "fixed",
       "format": "html",
       "location": "frontmatter.html L31,40,41,50,93,97,99,109",
-      "description": "All 8 preface headings render as literal '*Preface'-style paragraphs (<p>*Preface</p> etc.) \u2014 leaked LaTeX \\chapter*/\\section* markers; the whole preface has no headings on production.",
+      "description": "All 8 preface headings render as literal '*Preface'-style paragraphs (<p>*Preface</p> etc.) — leaked LaTeX \\chapter*/\\section* markers; the whole preface has no headings on production.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Proper <h2>/<h3> headings: Preface, How to Use This Guide, Prerequisites, How This Book Is Organized, Reading Paths, The Specimens, Exercises, Notation.",
       "fix": "Converted all 8 leaked '*Heading' paragraphs to <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -300,7 +300,7 @@
       ],
       "created": "2026-07-03T12:00:00Z",
       "updated": "2026-07-04T19:00:00Z",
-      "learning": "LaTeX\u2192HTML converter failures come in CLASSES, not one-offs: finding one leaked \\section*/pipe-table/\\- artifact means the whole class exists sitewide. Promoted a 10-grep artifact sweep to the dual-format SKILL.md audit checklist.",
+      "learning": "LaTeX→HTML converter failures come in CLASSES, not one-offs: finding one leaked \\section*/pipe-table/\\- artifact means the whole class exists sitewide. Promoted a 10-grep artifact sweep to the dual-format SKILL.md audit checklist.",
       "learning_promoted": true,
       "verified": false,
       "verified_at": null
@@ -313,10 +313,10 @@
       "status": "fixed",
       "format": "html",
       "location": "frontmatter.html L9; home.html L7,9",
-      "description": "Stale metadata: og/meta descriptions say '10 interactive tools' \u2014 23 tool pages exist (24 demos counting anyonecanpay-demo). index.html was updated; these two were not.",
+      "description": "Stale metadata: og/meta descriptions say '10 interactive tools' — 23 tool pages exist (24 demos counting anyonecanpay-demo). index.html was updated; these two were not.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'23 interactive tools' to match index.html.",
-      "fix": "Updated '10 interactive tools' \u2192 '23 interactive tools' in frontmatter.html and home.html metas. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Updated '10 interactive tools' → '23 interactive tools' in frontmatter.html and home.html metas. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "frontmatter.html",
         "home.html"
@@ -339,7 +339,7 @@
       "description": "index.html hero stats and three meta descriptions say '5 appendices' while the TOC on the same page lists 7 (A-G). Also L266 says 'Twenty-three browser-native demos' while the page shows 24 cards (23 tools/ + ANYONECANPAY demo).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'7 appendices'; 'Twenty-four browser-native demos' (or reconcile counting).",
-      "fix": "'5 appendices' \u2192 '7 appendices' (3 metas + hero stat); 'Twenty-three' \u2192 'Twenty-four browser-native demos'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'5 appendices' → '7 appendices' (3 metas + hero stat); 'Twenty-three' → 'Twenty-four browser-native demos'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "index.html"
       ],
@@ -380,10 +380,10 @@
       "status": "fixed",
       "format": "html",
       "location": "home.html L211",
-      "description": "Tool card links to ../anyonecanpay-demo/index.html \u2014 the ../ escapes the deploy root; works live only because browsers clamp at the domain root. Would 404 under any subpath deploy.",
+      "description": "Tool card links to ../anyonecanpay-demo/index.html — the ../ escapes the deploy root; works live only because browsers clamp at the domain root. Would 404 under any subpath deploy.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "href=\"anyonecanpay-demo/index.html\"",
-      "fix": "href '../anyonecanpay-demo/index.html' \u2192 'anyonecanpay-demo/index.html'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "href '../anyonecanpay-demo/index.html' → 'anyonecanpay-demo/index.html'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "home.html"
       ],
@@ -417,12 +417,168 @@
       "learning_promoted": false,
       "verified": false,
       "verified_at": null
+    },
+    {
+      "id": "infra-018",
+      "location": "index.html L333 (First P2PKH tool card)",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "html",
+      "status": "fixed",
+      "description": "Tool card for The First P2PKH dates Block 728 as August 19 2009. The real first P2PKH transaction (txid 6f7cf958...68516) is in block 728, mined January 16, 2009. ch04.html, ch05.html and tools/first-p2pkh.html all state January 16, 2009, so the card contradicts the book itself.",
+      "evidence": "index.html:333 'Block 728, August 19 2009'; mempool.space block 728 block_time 1232133515 = 2009-01-16; tools/first-p2pkh.html:66 'January 16, 2009'",
+      "expected": "January 16, 2009",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Corrected the tool card date: 'Block 728, August 19 2009' -> 'Block 728, January 16, 2009', matching ch04/ch05, the tool itself, and the chain record (block 728 block_time 1232133515).",
+      "fix_files": [
+        "index.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    },
+    {
+      "id": "infra-019",
+      "location": "frontmatter.html L99",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "high",
+      "format": "html",
+      "status": "fixed",
+      "description": "Preface claims 'Every chapter is built around a real Bitcoin transaction' and 'We never fabricate transactions. Every hex dump in this book corresponds to real bytes stored permanently on the blockchain.' Both false: 6 of 20 chapters (ch02, ch07, ch11, ch16, ch17, ch18) have no specimen, and ch18 contains synthetic (honestly labeled) keys and hashes. A universal honesty claim at the front door that the book itself violates.",
+      "evidence": "frontmatter.html:99; data-specimen widgets absent from ch02/ch07/ch11/ch16/ch17/ch18; ch18 synthetic key 0359a4d6... and payment_hash 124deba6...",
+      "expected": "Claim scoped to truth: specimens are real; constructed examples exist and are labeled synthetic where they appear.",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Rewrote the Specimens paragraph to be true: 'The book is built around real Bitcoin transactions' (dropped the false 'Every chapter'), and 'We never fabricate a specimen and pass it off as real' with an explicit honest-labeling clause naming Chapter 18's Lightning channel and Appendix E's block header as labeled-synthetic constructed examples.",
+      "fix_files": [
+        "frontmatter.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    },
+    {
+      "id": "infra-020",
+      "location": "frontmatter.html L31-32",
+      "category": "ux-a11y",
+      "dimension": "ux-deploy",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "frontmatter.html is the only page in the book with no h1 (first heading is an h2; 8 h2s total). Heading-hierarchy and landmark consistency defect.",
+      "evidence": "frontmatter.html:32 '<h2>Preface</h2>'; every other content page has exactly one h1",
+      "expected": "Preface heading promoted to h1.",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Promoted the Preface heading from h2 to h1; frontmatter.html now has exactly one h1 like every other page in the book.",
+      "fix_files": [
+        "frontmatter.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    },
+    {
+      "id": "infra-021",
+      "location": "tools/pruning-explained.html L84",
+      "category": "link-internal",
+      "dimension": "links-tools",
+      "severity": "med",
+      "format": "html",
+      "status": "fixed",
+      "description": "Tool back-link points to ../ch18.html labeled 'Back to Chapter 18', but Chapter 18 (Lightning) contains zero pruning content (grep -ci prun = 0). The tool's topic lives in ch19 §19.6 The Storage Debate and Appendix G; appG's own forward nav already points to ch19.html#the-storage-debate.",
+      "evidence": "tools/pruning-explained.html:84; ch19.html:619 h2 id=\"the-storage-debate\"; appG.html:296",
+      "expected": "Back-link targets ../ch19.html#the-storage-debate labeled Back to Chapter 19.",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Retargeted the tool back-link from ../ch18.html to ../ch19.html#the-storage-debate (anchor verified at ch19.html:619) and relabeled it 'Back to Chapter 19'.",
+      "fix_files": [
+        "tools/pruning-explained.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    },
+    {
+      "id": "infra-022",
+      "location": "index.html L7, L9, L15, L189 + frontmatter.html L9",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "html",
+      "status": "fixed",
+      "description": "Stat strip and three meta tags claim 23 tools while the same landing page displays 24 tool cards and the tools intro says 'Twenty-four browser-native demos'. Actual count: 23 tools/*.html + anyonecanpay-demo/index.html = 24. Labels-as-claims defect; the same claim corrected in all five locations.",
+      "evidence": "index.html:189 '<strong>23</strong> tools' vs index.html:267 'Twenty-four'; 23 files in tools/ + anyonecanpay-demo",
+      "expected": "24 tools everywhere.",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Corrected the tool count from 23 to 24 in all five locations: index.html stat strip, index.html meta description, og:description, twitter:description, and frontmatter.html og:description. Actual count: 23 tools/*.html + anyonecanpay-demo/index.html = 24, matching the 24 displayed tool cards and the 'Twenty-four' intro.",
+      "fix_files": [
+        "index.html",
+        "frontmatter.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    },
+    {
+      "id": "infra-023",
+      "location": "anyonecanpay-demo/index.html head",
+      "category": "deploy",
+      "dimension": "ux-deploy",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "Only one of the 54 served HTML pages is missing the Vercel Web Analytics tag from commit 155076d: anyonecanpay-demo/index.html has no /_vercel/insights/script.js script (verified in the repo and in the live page source).",
+      "evidence": "grep -c insights anyonecanpay-demo/index.html = 0; the other 53 pages = 1",
+      "expected": "Same '<script defer src=\"/_vercel/insights/script.js\"></script>' snippet as every other page.",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Added the standard Vercel Web Analytics snippet '<script defer src=\"/_vercel/insights/script.js\"></script>' before </head>, byte-identical to the other 53 pages.",
+      "fix_files": [
+        "anyonecanpay-demo/index.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    },
+    {
+      "id": "infra-024",
+      "location": "twitter-thread-pruning.html + twitter-thread-pruning.md",
+      "category": "deploy",
+      "dimension": "ux-deploy",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "twitter-thread-pruning.html is deployed at the site root but orphaned: zero inbound links from any of the 52 site pages (verified by repo-wide grep), no og/meta tags, and it duplicates the pruning content covered by tools/pruning-explained.html, ch19 §19.6 and appG. Brian approved deletion (same call as home.html / infra-015).",
+      "evidence": "repo-wide grep 'twitter-thread-pruning' -> zero references outside the two files themselves",
+      "expected": "Both files removed.",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Deleted twitter-thread-pruning.html and twitter-thread-pruning.md after re-verifying zero inbound references repo-wide (grep exit 1). Approved by Brian, same call as home.html / infra-015.",
+      "fix_files": [
+        "twitter-thread-pruning.html",
+        "twitter-thread-pruning.md"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 6,
+    "fixed": 19,
     "verified": 5
   }
 }

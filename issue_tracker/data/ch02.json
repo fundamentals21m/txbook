@@ -16,18 +16,18 @@
   "issues": [
     {
       "id": "ch02-001",
-      "location": "ch02.html \u00a72.1 The Evaluation Model / LaTeX L1276-1304",
+      "location": "ch02.html §2.1 The Evaluation Model / LaTeX L1276-1304",
       "category": "parity",
       "dimension": "parity",
       "severity": "low",
       "format": "html",
       "status": "fixed",
-      "description": "LaTeX shows scriptSig \u2192 Stack [sig] \u2192 scriptPubKey \u2192 TRUE? flow. HTML shows Phase 1 / \ud83d\udcda / Phase 2 with emoji \u2014 different labels, different conceptual emphasis. LaTeX emphasizes stack state; HTML emphasizes phase ordering.",
-      "evidence": "LaTeX: 5 nodes (ss, stack1, stack2, spk, result). HTML flex #1: Phase 1, \ud83d\udcda, Phase 2.",
-      "expected": "Unify \u2014 canonical LaTeX structure with the scriptSig\u2192Stack\u2192scriptPubKey\u2192TRUE? nodes, not the Phase 1/\ud83d\udcda/Phase 2 emoji labels.",
+      "description": "LaTeX shows scriptSig → Stack [sig] → scriptPubKey → TRUE? flow. HTML shows Phase 1 / 📚 / Phase 2 with emoji — different labels, different conceptual emphasis. LaTeX emphasizes stack state; HTML emphasizes phase ordering.",
+      "evidence": "LaTeX: 5 nodes (ss, stack1, stack2, spk, result). HTML flex #1: Phase 1, 📚, Phase 2.",
+      "expected": "Unify — canonical LaTeX structure with the scriptSig→Stack→scriptPubKey→TRUE? nodes, not the Phase 1/📚/Phase 2 emoji labels.",
       "created": "2026-04-18T12:17:35Z",
       "updated": "2026-04-18T12:24:40Z",
-      "fix": "[Re-triaged \u2014 not a real divergence] On re-inspection HTML and LaTeX show structurally equivalent flows (same node count, same concept sequence, same arrow directions). HTML uses emoji-forward style (\ud83d\udd11\ud83d\udd12\u2713, Phase 1/Phase 2) while LaTeX uses code-forward style (literal script bytes, Validation Result prose). Both are legitimate pedagogical renderings of the same underlying structure. Closing as acceptable style difference rather than parity violation.",
+      "fix": "[Re-triaged — not a real divergence] On re-inspection HTML and LaTeX show structurally equivalent flows (same node count, same concept sequence, same arrow directions). HTML uses emoji-forward style (🔑🔒✓, Phase 1/Phase 2) while LaTeX uses code-forward style (literal script bytes, Validation Result prose). Both are legitimate pedagogical renderings of the same underlying structure. Closing as acceptable style difference rather than parity violation.",
       "fix_files": [],
       "verified": false,
       "verified_at": null,
@@ -36,18 +36,18 @@
     },
     {
       "id": "ch02-002",
-      "location": "ch02.html \u00a72 / LaTeX L1858-1882",
+      "location": "ch02.html §2 / LaTeX L1858-1882",
       "category": "parity",
       "dimension": "parity",
       "severity": "low",
       "format": "html",
       "status": "fixed",
-      "description": "LaTeX shows 3 boxes: scriptSig (the key) / scriptPubKey (the lock) / Validation Result. HTML has 3 emoji boxes \ud83d\udd11 / \ud83d\udd12 / \u2713 with similar intent but bare emoji labels, losing the explicit scriptSig/scriptPubKey/Validation Result naming.",
+      "description": "LaTeX shows 3 boxes: scriptSig (the key) / scriptPubKey (the lock) / Validation Result. HTML has 3 emoji boxes 🔑 / 🔒 / ✓ with similar intent but bare emoji labels, losing the explicit scriptSig/scriptPubKey/Validation Result naming.",
       "evidence": "LaTeX: 3 labelled boxes with script-code content. HTML: 3 bare-emoji boxes.",
       "expected": "Add the scriptSig/scriptPubKey/Validation Result labels to the HTML emoji boxes to match LaTeX nomenclature.",
       "created": "2026-04-18T12:17:35Z",
       "updated": "2026-04-18T12:24:40Z",
-      "fix": "[Re-triaged \u2014 not a real divergence] On re-inspection HTML and LaTeX show structurally equivalent flows (same node count, same concept sequence, same arrow directions). HTML uses emoji-forward style (\ud83d\udd11\ud83d\udd12\u2713, Phase 1/Phase 2) while LaTeX uses code-forward style (literal script bytes, Validation Result prose). Both are legitimate pedagogical renderings of the same underlying structure. Closing as acceptable style difference rather than parity violation.",
+      "fix": "[Re-triaged — not a real divergence] On re-inspection HTML and LaTeX show structurally equivalent flows (same node count, same concept sequence, same arrow directions). HTML uses emoji-forward style (🔑🔒✓, Phase 1/Phase 2) while LaTeX uses code-forward style (literal script bytes, Validation Result prose). Both are legitimate pedagogical renderings of the same underlying structure. Closing as acceptable style difference rather than parity violation.",
       "fix_files": [],
       "verified": false,
       "verified_at": null,
@@ -64,8 +64,8 @@
       "location": "ch02.html L131-132",
       "description": "Raw Python from the conversion pipeline printed in visible text inside the BIP 62 Rule 4 discussion: 'text = text.replace(\"'\", Negative zero' is not allowed\")'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "The Rule 4 quotation reads normally: minimal encoding \u2026; 'Negative zero is not allowed' \u2026",
-      "fix": "Removed leaked Python and restored BIP 62 Rule 4 quotation per the LaTeX source ('\u2026shortest possible form. 'Negative zero' is not allowed'). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "The Rule 4 quotation reads normally: minimal encoding …; 'Negative zero is not allowed' …",
+      "fix": "Removed leaked Python and restored BIP 62 Rule 4 quotation per the LaTeX source ('…shortest possible form. 'Negative zero' is not allowed'). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch02.html"
       ],
@@ -84,7 +84,7 @@
       "status": "fixed",
       "format": "both",
       "location": "ch02.html L196",
-      "description": "Block height 500,000 given as 0x000750a0 (= 479,392) stored as 'a0 07 20 00' \u2014 both wrong, and the 4-byte non-minimal push violates the minimal-encoding rule stated in the same sentence. Correct: 0x07A120, minimal LE push '20 a1 07'.",
+      "description": "Block height 500,000 given as 0x000750a0 (= 479,392) stored as 'a0 07 20 00' — both wrong, and the 4-byte non-minimal push violates the minimal-encoding rule stated in the same sentence. Correct: 0x07A120, minimal LE push '20 a1 07'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "500,000 = 0x07A120, stack encoding 20 a1 07 (3 bytes).",
       "fix": "500,000 = 0x07a120, stack encoding '20 a1 07' (was 0x000750a0 / 'a0 07 20 00'). Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -109,7 +109,7 @@
       "location": "ch02.html L174,178,180,195,552,560",
       "description": "Unescaped <pubkey2>, <pk2>, <pk3>, <sig2>, <serialized_redeem_script>, <pubkeyhash>, <expected_hash>, <wrong_preimage>, <garbage> parse as unknown HTML tags and vanish; L195's P2PKH template renders with the hash invisible; <code> nesting broken ('<pubkey1</code>>').",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "All placeholders escaped as &lt;\u2026&gt;; code spans balanced.",
+      "expected": "All placeholders escaped as &lt;…&gt;; code spans balanced.",
       "fix": "Escaped all placeholder tokens (&lt;pubkey1&gt; etc.), repaired the broken <code> spans on all three script templates, plus L195/552/560 tokens. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch02.html"
@@ -151,9 +151,9 @@
       "status": "fixed",
       "format": "both",
       "location": "ch02.html Sec 2.5.2 (L330-350)",
-      "description": "'Step-by-Step Execution' contains no execution steps \u2014 only a key+lock diagram and 'That's it. Three steps.' ch01 L410 promises 'we will watch the Script VM execute this exact transaction step by step.'",
+      "description": "'Step-by-Step Execution' contains no execution steps — only a key+lock diagram and 'That's it. Three steps.' ch01 L410 promises 'we will watch the Script VM execute this exact transaction step by step.'",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Add the 3-step stack trace for the Block 170 P2PK spend (push sig, push pubkey, OP_CHECKSIG \u2192 TRUE) as a table, both formats.",
+      "expected": "Add the 3-step stack trace for the Block 170 P2PK spend (push sig, push pubkey, OP_CHECKSIG → TRUE) as a table, both formats.",
       "fix": "Added the promised 3-step Block 170 execution trace as a table, both formats. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch02.html",
@@ -174,7 +174,7 @@
       "status": "fixed",
       "format": "html",
       "location": "ch02.html L301-303",
-      "description": "OpenSSL calls mangled: 'BN_mul(\\ | bn, \\ | bn1, \\ | bn2, pctx)' \u2014 the & characters became '\\ |' in all three rows (OP_MUL/OP_DIV/OP_MOD).",
+      "description": "OpenSSL calls mangled: 'BN_mul(\\ | bn, \\ | bn1, \\ | bn2, pctx)' — the & characters became '\\ |' in all three rows (OP_MUL/OP_DIV/OP_MOD).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "BN_mul(&bn, &bn1, &bn2, pctx) etc.",
       "fix": "BN_mul/BN_div/BN_mod arguments restored to &bn form (mangled '\\ |' sequences removed). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -218,10 +218,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch02.html L209,232",
-      "description": "'Satoshi disabled 16 opcodes' (and 'the 16 disabled opcodes') \u2014 the canonical count and appA's own Disabled list is 15 (CAT SUBSTR LEFT RIGHT INVERT AND OR XOR 2MUL 2DIV MUL DIV MOD LSHIFT RSHIFT).",
+      "description": "'Satoshi disabled 16 opcodes' (and 'the 16 disabled opcodes') — the canonical count and appA's own Disabled list is 15 (CAT SUBSTR LEFT RIGHT INVERT AND OR XOR 2MUL 2DIV MUL DIV MOD LSHIFT RSHIFT).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "15, matching appA.",
-      "fix": "16 \u2192 15 disabled opcodes (matches appA's list), both mentions, both formats. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "16 → 15 disabled opcodes (matches appA's list), both mentions, both formats. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch02.html",
         "bitcoin-transactions.tex"
@@ -241,10 +241,10 @@
       "status": "fixed",
       "format": "html",
       "location": "ch02.html L377-407 vs L442-472",
-      "description": "The five-box P2PK\u2192P2PKH\u2192P2SH\u2192SegWit\u2192Taproot evolution diagram appears twice verbatim (Sec 2.6 and Sec 2.8).",
+      "description": "The five-box P2PK→P2PKH→P2SH→SegWit→Taproot evolution diagram appears twice verbatim (Sec 2.6 and Sec 2.8).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Keep one occurrence (Sec 2.8 'Looking Ahead' seems the intended home); remove the duplicate.",
-      "fix": "Duplicate five-box evolution diagram removed from \u00a72.6 (kept the \u00a72.8 Looking Ahead copy). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Duplicate five-box evolution diagram removed from §2.6 (kept the §2.8 Looking Ahead copy). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch02.html"
       ],
@@ -288,8 +288,8 @@
       "location": "ch02.html L159-160, 562-565",
       "description": "Dropped transformation arrows leave unconnected values ('\\(256 = 0x0100\\) <code>00 01</code>'; '<code>01</code> <code>81</code>'; solution-trace 'Push X stack: [wrong]').",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Restore \u2192 between value and encoding / between step and stack state.",
-      "fix": "Restored \u2192 arrows in the encoding table rows and the four P3 trace steps (L562-565). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "Restore → between value and encoding / between step and stack state.",
+      "fix": "Restored → arrows in the encoding table rows and the four P3 trace steps (L562-565). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch02.html"
       ],
@@ -308,10 +308,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch02.html L236 vs L244-245",
-      "description": "Heading 'Data Push Opcodes (0x00\u20130x4e)' but the rows include OP_1\u2013OP_16 (0x51\u20130x60) and OP_1NEGATE (0x4f), outside the stated range. (Rows are also flattened pipe-paragraphs.)",
+      "description": "Heading 'Data Push Opcodes (0x00–0x4e)' but the rows include OP_1–OP_16 (0x51–0x60) and OP_1NEGATE (0x4f), outside the stated range. (Rows are also flattened pipe-paragraphs.)",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Retitle (0x00\u20130x60 constants/pushes) or split the table; convert pipe rows to a real table.",
-      "fix": "Heading range corrected to (0x00\u20130x60), both formats. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "Retitle (0x00–0x60 constants/pushes) or split the table; convert pipe rows to a real table.",
+      "fix": "Heading range corrected to (0x00–0x60), both formats. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch02.html",
         "bitcoin-transactions.tex"
@@ -344,12 +344,34 @@
       "learning_promoted": false,
       "verified": false,
       "verified_at": null
+    },
+    {
+      "id": "ch02-016",
+      "location": "ch02.html L575 (footnote tooltip)",
+      "category": "ux-katex",
+      "dimension": "ux-deploy",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "DAO footnote title attribute contains mangled TeX: (\\(sim\\)$50M at the time) — a broken \\sim inside an attribute that KaTeX never renders anyway. Hover shows literal (\\(sim\\)$50M.",
+      "evidence": "ch02.html:575 title=\"The DAO was exploited on June 17, 2016...\"",
+      "expected": "Plain text: (about $50M at the time).",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Replaced the mangled '(\\(sim\\)$50M at the time)' tooltip text with '(about $50M at the time)'.",
+      "fix_files": [
+        "ch02.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 2,
+    "fixed": 16,
     "verified": 0
   }
 }

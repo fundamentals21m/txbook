@@ -213,9 +213,9 @@ html, body { height: auto; overflow: auto; }
   <p class="step-explain" style="margin-top:0.8rem">According to Decker &amp; Wattenhofer (ETH Zurich, 2014), <strong>35,202 malleability conflict sets</strong> were detected between January 2013 and February 2014, involving <strong>302,700 BTC</strong>. Of 28,595 attacks using the OP_PUSHDATA2 technique, <strong>5,670 (19.46%)</strong> successfully confirmed the malleated version. The researchers concluded that while malleability attacks were real, they could not account for Mt. Gox's claimed loss of 850,000 BTC.<sup style="color:var(--bitcoin)"><a href="https://arxiv.org/abs/1403.6676" target="_blank" style="color:var(--bitcoin)">†</a></sup></p>
 </div>
 
-<!-- Scene 4: Bob's Dependent Transaction Breaks -->
-<div class="scene" id="s4">
-  <div class="scene-title"><span class="scene-num">4</span> Bob's dependent transaction breaks</div>
+<!-- Scene 6: Bob's Dependent Transaction Breaks -->
+<div class="scene" id="s6">
+  <div class="scene-title"><span class="scene-num">6</span> Bob's dependent transaction breaks</div>
   <p class="step-explain">Bob, trusting the original txid, had already created transaction <strong>TX_B</strong> that spends his newly received coins. TX_B references TX_A's original txid as its input — but that txid doesn't exist anymore.</p>
 
   <div class="tx-box tx-broken">
@@ -236,9 +236,9 @@ html, body { height: auto; overflow: auto; }
   <p class="step-explain">Bob's coins exist — they're in the output of TX_A' (txid <span class="txid txid-malleated">f9e8d7c6...5432</span>) — but TX_B points to the wrong txid. Bob must create a new transaction TX_B' that references the correct (malleated) txid.</p>
 </div>
 
-<!-- Scene 5: The Mt. Gox Exploit -->
-<div class="scene" id="s5">
-  <div class="scene-title"><span class="scene-num">5</span> The Mt. Gox exploit: how this becomes theft</div>
+<!-- Scene 7: The Mt. Gox Exploit -->
+<div class="scene" id="s7">
+  <div class="scene-title"><span class="scene-num">7</span> The Mt. Gox exploit: how this becomes theft</div>
   <p class="step-explain">Now imagine Bob is an exchange. Alice requests a withdrawal. The exchange sends TX_A, records txid <code>a1b2c3d4...7890</code> in its database, and waits for confirmation. Alice (the attacker) malleates TX_A before it confirms.</p>
 
   <div class="compare-row">

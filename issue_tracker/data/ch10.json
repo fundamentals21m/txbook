@@ -22,10 +22,10 @@
       "status": "fixed",
       "format": "html",
       "location": "ch10.html L58 + tools/specimen-hex.js",
-      "description": "Specimen viewer loads the wrong transaction: data-specimen=p2wsh_multisig resolves to the Block 941,495 tx (1-in/4-out, 478 B) while the chapter parses the Block 700,000 380-byte specimen (txid ed2592\u2026). Every byte in the viewer contradicts the chapter.",
+      "description": "Specimen viewer loads the wrong transaction: data-specimen=p2wsh_multisig resolves to the Block 941,495 tx (1-in/4-out, 478 B) while the chapter parses the Block 700,000 380-byte specimen (txid ed2592…). Every byte in the viewer contradicts the chapter.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Add/point to a specimen entry containing the actual ed2592\u2026 transaction hex.",
-      "fix": "Regenerated the p2wsh_multisig specimen entry with the chapter's actual Block 700,000 tx (ed2592\u2026, 380 bytes) \u2014 hex fetched from mempool.space, all field offsets parsed programmatically, locktime/varints verified by parser assertion. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "Add/point to a specimen entry containing the actual ed2592… transaction hex.",
+      "fix": "Regenerated the p2wsh_multisig specimen entry with the chapter's actual Block 700,000 tx (ed2592…, 380 bytes) — hex fetched from mempool.space, all field offsets parsed programmatically, locktime/varints verified by parser assertion. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "tools/specimen-hex.js"
       ],
@@ -44,10 +44,10 @@
       "status": "fixed",
       "format": "html",
       "location": "ch10.html L95,111",
-      "description": "Hash-check widget can never succeed: default WitnessScript textarea contains ch06's P2SH redeemScript (SHA-256 4e36be5a\u2026), which never equals the hardcoded expected 701a8d40\u2026; the correct witnessScript is the one in solution H2 (52210375e0\u202653ae).",
+      "description": "Hash-check widget can never succeed: default WitnessScript textarea contains ch06's P2SH redeemScript (SHA-256 4e36be5a…), which never equals the hardcoded expected 701a8d40…; the correct witnessScript is the one in solution H2 (52210375e0…53ae).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Ship the H2 witnessScript as the default input.",
-      "fix": "Widget default WitnessScript replaced with the true 105-byte witnessScript extracted from the on-chain tx; SHA-256 verified equal to the hardcoded expected 701a8d40\u2026 (success state now reachable). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Widget default WitnessScript replaced with the true 105-byte witnessScript extracted from the on-chain tx; SHA-256 verified equal to the hardcoded expected 701a8d40… (success state now reachable). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch10.html"
       ],
@@ -69,7 +69,7 @@
       "description": "Comparison table says ScriptSig 254 bytes; the ch06 specimen's scriptSig is 253 (and the same table's 370-byte total requires 253).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "253 bytes.",
-      "fix": "ScriptSig row 254 \u2192 253 bytes (matches on-chain varint fdfd00 and the table's own 370 total). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "ScriptSig row 254 → 253 bytes (matches on-chain varint fdfd00 and the table's own 370 total). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch10.html",
         "bitcoin-transactions.tex"
@@ -89,10 +89,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch10.html L335-336 (solution B2)",
-      "description": "'Taproot saves an additional 42%' computed on a 1-in/1-out template vs the 2-output specimen (190 vB); like-for-like it's ~143 vB \u2248 25%.",
+      "description": "'Taproot saves an additional 42%' computed on a 1-in/1-out template vs the 2-output specimen (190 vB); like-for-like it's ~143 vB ≈ 25%.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Recompute with matching outputs (~25%) or state the template change.",
-      "fix": "B2 now states the template change and the like-for-like figure (\u2248143 vB, \u224825% saving). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "B2 now states the template change and the like-for-like figure (≈143 vB, ≈25% saving). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch10.html",
         "bitcoin-transactions.tex"
@@ -112,10 +112,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch10.html L225",
-      "description": "'This limits bare multisig to 15-of-15' \u2014 the 520-byte redeem-script push limit constrains P2SH multisig; bare multisig isn't a data push.",
+      "description": "'This limits bare multisig to 15-of-15' — the 520-byte redeem-script push limit constrains P2SH multisig; bare multisig isn't a data push.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'limits P2SH multisig to 15-of-15'.",
-      "fix": "'bare multisig' \u2192 'P2SH multisig' for the 520-byte limit. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'bare multisig' → 'P2SH multisig' for the 520-byte limit. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch10.html",
         "bitcoin-transactions.tex"
@@ -135,7 +135,7 @@
       "status": "fixed",
       "format": "both",
       "location": "ch10.html L316 (solution P1)",
-      "description": "Attack described against a fixed legitimate script costed at 2^80 \u2014 that's the birthday bound; a fixed-target second preimage is 2^160. 2^80 applies only when the attacker controls both scripts at setup.",
+      "description": "Attack described against a fixed legitimate script costed at 2^80 — that's the birthday bound; a fixed-target second preimage is 2^160. 2^80 applies only when the attacker controls both scripts at setup.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "State the collision setup (attacker crafts both variants) for 2^80, or 2^160 for fixed target.",
       "fix": "P1 rewritten as a birthday-collision-at-setup attack (2^80), with the 2^160 fixed-target contrast. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -161,7 +161,7 @@
       "description": "Inconsistent exercise headings: styled <h2>P2WSH Exercises</h2> but bare <p>Solutions</p>.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Match ch14 pattern: <h2>Exercises</h2> / <h2>Solutions</h2>.",
-      "fix": "'<p>Solutions</p>' \u2192 '<h2>Solutions</h2>' (Exercises was already an h2). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'<p>Solutions</p>' → '<h2>Solutions</h2>' (Exercises was already an h2). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch10.html"
       ],
@@ -171,12 +171,56 @@
       "learning_promoted": false,
       "verified": false,
       "verified_at": null
+    },
+    {
+      "id": "ch10-008",
+      "location": "ch10.html L258 (Hands-On H1)",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "html",
+      "status": "fixed",
+      "description": "Same defect class as ch09-009: exercise says compute stripped size, weight, and vsize and verify they match 380, 758, and 190. 380 is the TOTAL size; the stripped size is 126 per the chapter's own solution (L289).",
+      "evidence": "ch10.html:258 '380, 758, and 190'; solution ch10.html:289 stripped 126",
+      "expected": "126, 758, and 190",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Corrected the exercise tuple from '380, 758, and 190' to '126, 758, and 190': 380 is the total size, 126 is the stripped size per the chapter's own solution (L289).",
+      "fix_files": [
+        "ch10.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
+    },
+    {
+      "id": "ch10-009",
+      "location": "ch10.html L234-235 (warning box)",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "high",
+      "format": "html",
+      "status": "fixed",
+      "description": "Warning box 'Individual Witness Items: 520 Bytes' claims each witness stack item is limited to 520 bytes. False: the 520-byte consensus limit (MAX_SCRIPT_ELEMENT_SIZE) constrains only data pushes executed by Script opcodes; witness stack items are placed on the stack directly by the validation logic and are never pushed. Verified against Bitcoin Core master src/policy/policy.h: the only per-item size limit is standardness policy (MAX_STANDARD_P2WSH_STACK_ITEM_SIZE = 80), not consensus. The box also contradicts the chapter's own §10.7, which correctly says the 520-byte push limit does not apply to the witness.",
+      "evidence": "ch10.html:234-235; bitcoin/bitcoin master policy.h MAX_STANDARD_P2WSH_STACK_ITEM_SIZE{80} (fetched live); ch10.html:227",
+      "expected": "Box rewritten to state that no witness item is subject to the 520-byte consensus push limit, without restating policy byte numbers as consensus.",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Replaced the false warning box. New box 'No 520-Byte Limit in the Witness' explains that the 520-byte consensus limit constrains only opcode-executed data pushes, that P2WSH witness items (signatures, pubkeys, witnessScript) are placed on the stack directly by the validation logic and are never pushed, and that practical size limits come from Core standardness (relay) policy, not consensus. Verified against live Bitcoin Core master src/policy/policy.h (MAX_STANDARD_P2WSH_STACK_ITEM_SIZE{80}). Deliberately avoids restating any policy byte number as consensus (see the 10,000-vs-3,600 policy-drift finding reported separately).",
+      "fix_files": [
+        "ch10.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 0,
+    "fixed": 9,
     "verified": 0
   }
 }

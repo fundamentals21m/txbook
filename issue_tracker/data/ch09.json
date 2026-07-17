@@ -44,7 +44,7 @@
       "status": "fixed",
       "format": "html",
       "location": "ch09.html L7,9,16",
-      "description": "Same meta-attribute anchor injection as ch08 \u2014 head markup broken.",
+      "description": "Same meta-attribute anchor injection as ch08 — head markup broken.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Plain-text descriptions.",
       "fix": "Stripped injected <a> markup from all three meta description attributes. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -66,10 +66,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch09.html L158 vs L161",
-      "description": "'71 bytes rather than the maximum 72' \u2014 the 71 includes the SIGHASH byte; the insight box says correctly 70-72 (+1 = 71-73), so the max on that basis is 73.",
+      "description": "'71 bytes rather than the maximum 72' — the 71 includes the SIGHASH byte; the insight box says correctly 70-72 (+1 = 71-73), so the max on that basis is 73.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'rather than the maximum 73' (or count without the sighash byte consistently).",
-      "fix": "'maximum 72' \u2192 'maximum 73' with '(including the SIGHASH byte)' qualifier. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'maximum 72' → 'maximum 73' with '(including the SIGHASH byte)' qualifier. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch09.html",
         "bitcoin-transactions.tex"
@@ -89,7 +89,7 @@
       "status": "fixed",
       "format": "html",
       "location": "ch09.html L305",
-      "description": "\\- leaked in hex: '0014\\-6a3511\u20264520'.",
+      "description": "\\- leaked in hex: '0014\\-6a3511…4520'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Remove \\-.",
       "fix": "Removed \\- from the hex value. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -114,7 +114,7 @@
       "description": "Broken list: Output 0's address and the 'Output 1 program' label fused into one stray <p> directly inside a <ul>.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Two proper <li> items.",
-      "fix": "Rebuilt solution H3 as two proper <li> items (program \u2192 address pairs, with arrows); escaped '0014<20 bytes>'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Rebuilt solution H3 as two proper <li> items (program → address pairs, with arrows); escaped '0014<20 bytes>'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch09.html"
       ],
@@ -133,7 +133,7 @@
       "status": "fixed",
       "format": "both",
       "location": "ch09.html L229",
-      "description": "'sends 100,000 sats (the full value of the input) to two outputs' \u2014 outputs receive 89,500; 10,500 is the fee per the table below.",
+      "description": "'sends 100,000 sats (the full value of the input) to two outputs' — outputs receive 89,500; 10,500 is the fee per the table below.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'spends a 100,000-sat input: 89,500 to two outputs, 10,500 fee'.",
       "fix": "Now 'spends a 100,000-sat input, sending 89,500 sats to two outputs (10,500 fee)'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -156,7 +156,7 @@
       "status": "fixed",
       "format": "both",
       "location": "ch09.html L190",
-      "description": "Bech32 row says ambiguous-character exclusion 'Not applicable (no mixed case)' \u2014 Bech32's alphabet explicitly excludes 1, b, i, o.",
+      "description": "Bech32 row says ambiguous-character exclusion 'Not applicable (no mixed case)' — Bech32's alphabet explicitly excludes 1, b, i, o.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'Excludes 1, b, i, o'.",
       "fix": "Bech32 ambiguous-character cell now 'Excludes 1, b, i, o'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -182,7 +182,7 @@
       "description": "Exercises/Solutions demoted to bare <p>.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "<h2> headings.",
-      "fix": "Exercises/Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Exercises/Solutions → <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch09.html"
       ],
@@ -192,12 +192,34 @@
       "learning_promoted": false,
       "verified": false,
       "verified_at": null
+    },
+    {
+      "id": "ch09-009",
+      "location": "ch09.html L265 (Hands-On H1)",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "html",
+      "status": "fixed",
+      "description": "Exercise asks the reader to compute stripped size, weight, and vsize and verify they match the stated values (222, 561, 141). 222 is the specimen's TOTAL size; the stripped size is 113 (the chapter's own specimen table at L203-206 and the solution at L292-299 confirm). As written the exercise cannot be verified by the reader.",
+      "evidence": "ch09.html:265 tuple (222, 561, 141); specimen table ch09.html:203-206 total 222 / stripped 113; solution ch09.html:292-299",
+      "expected": "(113, 561, 141)",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Corrected the exercise tuple from (222, 561, 141) to (113, 561, 141): 222 is the specimen's total size, 113 is its stripped size (specimen table L203-206 and solution L292-299 both confirm).",
+      "fix_files": [
+        "ch09.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 1,
+    "fixed": 9,
     "verified": 0
   }
 }

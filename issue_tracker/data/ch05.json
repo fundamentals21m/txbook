@@ -16,18 +16,18 @@
   "issues": [
     {
       "id": "ch05-001",
-      "location": "ch05.html \u00a75 Hash160 Pipeline / LaTeX L4409-4435",
+      "location": "ch05.html §5 Hash160 Pipeline / LaTeX L4409-4435",
       "category": "parity",
       "dimension": "parity",
       "severity": "med",
       "format": "html",
       "status": "fixed",
-      "description": "LaTeX TikZ shows Public Key \u2192 SHA-256 \u2192 SHA hash \u2192 RIPEMD-160 \u2192 HASH160, which is the pure Hash160 pipeline producing the 20-byte address hash. HTML flex shows Public Key \u2192 SHA-256 \u2192 RIPEMD-160 \u2192 Version+Checksum \u2192 Base58Check \u2014 which continues past Hash160 all the way to the Base58 address string. Different end points. Either the LaTeX is missing the encoding steps, or the HTML is conflating Hash160 with Base58Check. Must reconcile.",
+      "description": "LaTeX TikZ shows Public Key → SHA-256 → SHA hash → RIPEMD-160 → HASH160, which is the pure Hash160 pipeline producing the 20-byte address hash. HTML flex shows Public Key → SHA-256 → RIPEMD-160 → Version+Checksum → Base58Check — which continues past Hash160 all the way to the Base58 address string. Different end points. Either the LaTeX is missing the encoding steps, or the HTML is conflating Hash160 with Base58Check. Must reconcile.",
       "evidence": "LaTeX ends at HASH160 (5 nodes). HTML ends at Base58Check encoding (5 nodes). Different final destinations.",
-      "expected": "Decide canonical scope. Most likely LaTeX is correct for \u00a75 Hash160 Pipeline (the address encoding happens in a later section); update HTML to end at HASH160 and show Base58Check in a separate diagram for \u00a75's address-encoding subsection.",
+      "expected": "Decide canonical scope. Most likely LaTeX is correct for §5 Hash160 Pipeline (the address encoding happens in a later section); update HTML to end at HASH160 and show Base58Check in a separate diagram for §5's address-encoding subsection.",
       "created": "2026-04-18T12:17:35Z",
       "updated": "2026-04-25T11:53:05Z",
-      "fix": "Shortened HTML \u00a75.5.1 Hash160 Pipeline visual to 3 steps (Public Key \u2192 SHA-256 \u2192 RIPEMD-160), ending at the 20-byte HASH160 to match LaTeX \u00a75.5.1 TikZ. Removed Version+Checksum and Base58Check steps from this visual \u2014 those belong to \u00a75.5.2 Base58Check Encoding which already has them.",
+      "fix": "Shortened HTML §5.5.1 Hash160 Pipeline visual to 3 steps (Public Key → SHA-256 → RIPEMD-160), ending at the 20-byte HASH160 to match LaTeX §5.5.1 TikZ. Removed Version+Checksum and Base58Check steps from this visual — those belong to §5.5.2 Base58Check Encoding which already has them.",
       "fix_files": [
         "ch*.html"
       ],
@@ -44,7 +44,7 @@
       "status": "fixed",
       "format": "html",
       "location": "ch05.html L370,372",
-      "description": "LaTeX discretionary hyphen \\- leaked inside copyable verification values: '1JqDybm2nWTENrHv\\-MyafbSXXtTk5Uv5QAn' and '71d7dd96d9edda09\\-180fe9d57a477b5acc9cad11' \u2014 anyone copying gets corrupted data.",
+      "description": "LaTeX discretionary hyphen \\- leaked inside copyable verification values: '1JqDybm2nWTENrHv\\-MyafbSXXtTk5Uv5QAn' and '71d7dd96d9edda09\\-180fe9d57a477b5acc9cad11' — anyone copying gets corrupted data.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Remove the \\- sequences.",
       "fix": "Removed \\- discretionary hyphens from the address and hash (copyable values now correct). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -69,7 +69,7 @@
       "description": "Literal '*Exercises' / '*Solutions' paragraphs instead of headings (leaked \\section*).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "<h2>Exercises</h2> / <h2>Solutions</h2> per ch14 pattern.",
-      "fix": "*Exercises/*Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "*Exercises/*Solutions → <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch05.html"
       ],
@@ -91,7 +91,7 @@
       "description": "LaTeX non-breaking-space escape leaked: 'K.U.\\ Leuven'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "K.U. Leuven",
-      "fix": "'K.U.\\ Leuven' \u2192 'K.U. Leuven'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'K.U.\\ Leuven' → 'K.U. Leuven'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch05.html"
       ],
@@ -110,10 +110,10 @@
       "status": "fixed",
       "format": "html",
       "location": "ch05.html L398",
-      "description": "Stray underscore fused to label: '\u2026f7f58b32</code>_20-byte pubkey hash'.",
+      "description": "Stray underscore fused to label: '…f7f58b32</code>_20-byte pubkey hash'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Space or line break instead of underscore.",
-      "fix": "Fused underscore \u2192 em-dash separator. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Fused underscore → em-dash separator. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch05.html"
       ],
@@ -134,8 +134,8 @@
       "location": "ch05.html L130,132",
       "description": "Opcode-count table counts P2PKH's push opcode (5) but not P2PK's (1); consistent counting is 2 vs 5, so 'four additional opcodes' rests on inconsistent bookkeeping.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Count pushes on both sides (2 vs 5 \u2192 three additional) or neither.",
-      "fix": "Opcode count made consistent: P2PK counted as 2 (push + CHECKSIG) vs P2PKH 5; 'four additional' \u2192 'three additional'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "Count pushes on both sides (2 vs 5 → three additional) or neither.",
+      "fix": "Opcode count made consistent: P2PK counted as 2 (push + CHECKSIG) vs P2PKH 5; 'four additional' → 'three additional'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch05.html",
         "bitcoin-transactions.tex"
@@ -155,10 +155,10 @@
       "status": "fixed",
       "format": "html",
       "location": "ch05.html L404",
-      "description": "Misnested closing tags: '<strong><code>1JqDybm\u2026</strong></code>'.",
+      "description": "Misnested closing tags: '<strong><code>1JqDybm…</strong></code>'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Properly nested tags.",
-      "fix": "Fixed tag nesting <strong><code>\u2026</code></strong>. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Fixed tag nesting <strong><code>…</code></strong>. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch05.html"
       ],
@@ -168,12 +168,34 @@
       "learning_promoted": false,
       "verified": false,
       "verified_at": null
+    },
+    {
+      "id": "ch05-008",
+      "location": "tools/first-p2pkh.html L73",
+      "category": "tool",
+      "dimension": "links-tools",
+      "severity": "med",
+      "format": "html",
+      "status": "fixed",
+      "description": "Panel header labels the embedded raw transaction as 258 bytes. The tool's own embedded hex is 274 bytes and SHA-256d-recomputes to the displayed txid 6f7cf958...68516; mempool.space also reports 274 bytes. Label is wrong by 16 bytes.",
+      "evidence": "'258 bytes · txid: 6f7cf958…68516' vs len(embedded hex)//2 == 274 (recomputed); API size 274",
+      "expected": "274 bytes",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Corrected the panel header label from 258 bytes to 274 bytes. Verified independently: the tool's embedded hex is 548 hex chars = 274 bytes and SHA-256d-recomputes to the displayed txid 6f7cf958...68516; mempool.space also reports 274 bytes.",
+      "fix_files": [
+        "tools/first-p2pkh.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 1,
+    "fixed": 8,
     "verified": 0
   }
 }

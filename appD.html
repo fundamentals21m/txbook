@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function() {
  <span class="chapter-number">Appendix D</span>
  <h1>Rust Implementations</h1>
 <div class="epigraph">Talk is cheap. Show me the code.<span class="source">—Linus Torvalds</span></div>
-<p class="lettrine">This appendix implements the core transaction-parsing primitives from this book in Rust. Every listing includes a <code>main()</code> function that exercises the implementation against real blockchain data—the same specimens parsed in the chapters. The implementations cover the full arc of the book: hex utilities, SHA-256 hashing, VarInt decoding, legacy and SegWit transaction parsing, a stack-based Script interpreter, DER signature parsing, weight/vsize calculation, and output type detection.</p>
+<p class="lettrine">This appendix implements the core transaction-parsing primitives from this book in Rust. Sections D.5 through D.8 each include a <code>main()</code> function that exercises the implementation against real blockchain data—the same specimens parsed in the chapters. The implementations cover the full arc of the book: hex utilities, SHA-256 hashing, VarInt decoding, legacy and SegWit transaction parsing, a stack-based Script interpreter, DER signature parsing, weight/vsize calculation, and output type detection.</p>
 <div class="box warning">
 <div class="box-title">Not for Production</div>
 <p>These implementations prioritize <strong>clarity over security</strong>. They use no external crates and make no attempt at constant-time operations, side-channel resistance, or input sanitization. For production Bitcoin software, use established libraries: <code>rust-bitcoin</code>, <code>bitcoin_hashes</code>, or <code>secp256k1</code>.</p>

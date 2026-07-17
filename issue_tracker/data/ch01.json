@@ -16,14 +16,14 @@
   "issues": [
     {
       "id": "ch01-001",
-      "location": "ch01.html L383 (\u00a71.11 Computing the Transaction ID)",
+      "location": "ch01.html L383 (§1.11 Computing the Transaction ID)",
       "category": "parity",
       "dimension": "parity",
       "severity": "high",
       "format": "html",
       "status": "fixed",
       "description": "The reversed txid (the permanent identifier of the first person-to-person Bitcoin transaction) is truncated in HTML to only the first half of its 64 hex characters. LaTeX correctly splits the 64-char txid across two table rows; HTML dropped the continuation row.",
-      "evidence": "HTML L383: \"Reversed (txid) | <code>f4184fc596403b9d638783cf57adfe</code>\" \u2014 only 30 hex chars, missing the continuation.",
+      "evidence": "HTML L383: \"Reversed (txid) | <code>f4184fc596403b9d638783cf57adfe</code>\" — only 30 hex chars, missing the continuation.",
       "expected": "Full 64-char txid f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16. LaTeX L1013-1014 shows both halves: \"f4184fc596403b9d638783cf57adfe\" + \"4c75c605f6356fbc91338530e9831e9e16\".",
       "created": "2026-04-17T20:54:41Z",
       "updated": "2026-04-25T11:53:05Z",
@@ -38,18 +38,18 @@
     },
     {
       "id": "ch01-002",
-      "location": "ch01.html \u00a71.10 The Complete Map / LaTeX L907-985",
+      "location": "ch01.html §1.10 The Complete Map / LaTeX L907-985",
       "category": "parity",
       "dimension": "parity",
       "severity": "low",
       "format": "html",
       "status": "fixed",
-      "description": "LaTeX has a 79-line TikZ diagram The Complete Map showing all 15 transaction fields (version, input count, txid, vout, scriptsig length, scriptsig, sequence, output count, val0, scriptpubkey, val1, scriptpubkey, locktime) as labelled hex blocks with brace annotations grouping them (Input, Output 0, Output 1). HTML has no equivalent visual \u2014 the HTML relies on the specimen-hex widget but does not show the structural field-by-field map.",
-      "evidence": "LaTeX TikZ: 15 nodes (ver, ic, txid, vout, ssl, ss, seq, oc, val0, spkl0, spk0, val1, spkl1, spk1, lock) with brace groupings; HTML \u00a71.10 has no <div style=display:flex> diagram.",
+      "description": "LaTeX has a 79-line TikZ diagram The Complete Map showing all 15 transaction fields (version, input count, txid, vout, scriptsig length, scriptsig, sequence, output count, val0, scriptpubkey, val1, scriptpubkey, locktime) as labelled hex blocks with brace annotations grouping them (Input, Output 0, Output 1). HTML has no equivalent visual — the HTML relies on the specimen-hex widget but does not show the structural field-by-field map.",
+      "evidence": "LaTeX TikZ: 15 nodes (ver, ic, txid, vout, ssl, ss, seq, oc, val0, spkl0, spk0, val1, spkl1, spk1, lock) with brace groupings; HTML §1.10 has no <div style=display:flex> diagram.",
       "expected": "Port the LaTeX Complete Map structure to HTML as a flex/grid diagram with the same 15 hex-labelled boxes and the same grouping annotations.",
       "created": "2026-04-18T12:17:35Z",
       "updated": "2026-04-18T12:26:29Z",
-      "fix": "[Re-triaged \u2014 not a real divergence] HTML \u00a71.10 at lines 327-368 already has a Complete Transaction Map with all 15 fields, grouped by INPUT 0 / OUTPUT 0 / OUTPUT 1 using left-color-strip borders. LaTeX renders it as a TikZ with brace groupings; HTML renders it as a styled code block. Same content, same fields, different visual style. Acceptable style difference.",
+      "fix": "[Re-triaged — not a real divergence] HTML §1.10 at lines 327-368 already has a Complete Transaction Map with all 15 fields, grouped by INPUT 0 / OUTPUT 0 / OUTPUT 1 using left-color-strip borders. LaTeX renders it as a TikZ with brace groupings; HTML renders it as a styled code block. Same content, same fields, different visual style. Acceptable style difference.",
       "fix_files": [],
       "verified": false,
       "verified_at": null,
@@ -64,7 +64,7 @@
       "status": "fixed",
       "format": "html",
       "location": "ch01.html L263",
-      "description": "secp256k1 equation renders as \\[ y^2 = x^3 + 7 p \\] \u2014 the (mod p) was flattened away, so the printed equation reads x^3 + 7p, which is mathematically wrong.",
+      "description": "secp256k1 equation renders as \\[ y^2 = x^3 + 7 p \\] — the (mod p) was flattened away, so the printed equation reads x^3 + 7p, which is mathematically wrong.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "y^2 = x^3 + 7 (mod p), with p defined separately as it already is.",
       "fix": "Restored \\pmod{p} in the secp256k1 equation (HTML; LaTeX was already correct). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -86,7 +86,7 @@
       "status": "fixed",
       "format": "html",
       "location": "ch01.html L254-260",
-      "description": "Leaked LaTeX environment name 'itemize' in visible text ('elliptic curve: itemize</li>') and destroyed list nesting: L258 </ul>, L259 orphaned <li>ac: OP_CHECKSIG\u2026</li> outside any list, second stray </ul> at L260.",
+      "description": "Leaked LaTeX environment name 'itemize' in visible text ('elliptic curve: itemize</li>') and destroyed list nesting: L258 </ul>, L259 orphaned <li>ac: OP_CHECKSIG…</li> outside any list, second stray </ul> at L260.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Nested <ul> for the pubkey byte breakdown with the OP_CHECKSIG item inside a list; no leaked word.",
       "fix": "Removed leaked 'itemize', converted the pubkey byte breakdown to a properly nested <ul> inside its <li>; OP_CHECKSIG item now inside the outer list. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -131,10 +131,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch01.html L467 (solution H3)",
-      "description": "The s-value's second half prints 31 hex chars (831cc56cbbac462208221a8768d1d09) \u2014 63 total = 31.5 bytes; a '2' was dropped (correct: ...4622082221a8768d1d09 per the scriptSig hex in Sec 1.5.4).",
+      "description": "The s-value's second half prints 31 hex chars (831cc56cbbac462208221a8768d1d09) — 63 total = 31.5 bytes; a '2' was dropped (correct: ...4622082221a8768d1d09 per the scriptSig hex in Sec 1.5.4).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "s = 181522ec8eca07de4860a4acdd12909d 831cc56cbbac4622082221a8768d1d09 (64 hex chars).",
-      "fix": "Restored the dropped '2' \u2014 s second half now 831cc56cbbac4622082221a8768d1d09 (32 hex chars), matching the appD Rust listing's value. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Restored the dropped '2' — s second half now 831cc56cbbac4622082221a8768d1d09 (32 hex chars), matching the appD Rust listing's value. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch01.html",
         "bitcoin-transactions.tex"
@@ -154,10 +154,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch01.html L127",
-      "description": "'The Genesis Block had been mined five days earlier on January 3' \u2014 the book itself dates the software release to January 9 (L126), which is six days after Jan 3.",
+      "description": "'The Genesis Block had been mined five days earlier on January 3' — the book itself dates the software release to January 9 (L126), which is six days after Jan 3.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'six days earlier' (or re-anchor the sentence).",
-      "fix": "'five days earlier' \u2192 'six days earlier' (release Jan 9 \u2212 Genesis Jan 3 = 6). Was wrong in both formats. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'five days earlier' → 'six days earlier' (release Jan 9 − Genesis Jan 3 = 6). Was wrong in both formats. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch01.html",
         "bitcoin-transactions.tex"
@@ -180,7 +180,7 @@
       "description": "Four LaTeX tables flattened to pipe-separated <p> paragraphs (varint table, DER table, pubkey-format table, and the double-SHA256 txid table whose 64-char hashes split across pseudo-rows).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Proper <table> markup matching sibling tables; hashes not split mid-value.",
-      "fix": "All four pipe-paragraph tables converted to real <table> markup; the split 64-char hashes in the txid table rejoined (verified the rejoined txid equals f4184fc\u20269e16). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "All four pipe-paragraph tables converted to real <table> markup; the split 64-char hashes in the txid table rejoined (verified the rejoined txid equals f4184fc…9e16). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch01.html"
       ],
@@ -202,7 +202,7 @@
       "description": "Leaked LaTeX escape: '5.5%\\ reduction' shows a stray backslash; in the same line display math ends '3n + 3m + 6 bytes. \\]' with the word 'bytes' inside math (renders as italic variables).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "5.5% reduction; move 'bytes' outside the math or wrap in \\text{}.",
-      "fix": "'5.5%\\ reduction' \u2192 '5.5% reduction'; 'bytes' moved into \\text{} inside the display math. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'5.5%\\ reduction' → '5.5% reduction'; 'bytes' moved into \\text{} inside the display math. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch01.html"
       ],
@@ -221,10 +221,10 @@
       "status": "fixed",
       "format": "html",
       "location": "ch01.html L448",
-      "description": "Dropped arrow between raw bytes and big-endian value: '<code>00 28 6b ee 00 00 00 00</code> <code>0x00000000EE6B2800</code>' \u2014 two hex strings jammed together.",
+      "description": "Dropped arrow between raw bytes and big-endian value: '<code>00 28 6b ee 00 00 00 00</code> <code>0x00000000EE6B2800</code>' — two hex strings jammed together.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "\u2026</code> \u2192 <code>\u2026 (reversal arrow restored).",
-      "fix": "Restored \u2192 between raw bytes and big-endian value. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "…</code> → <code>… (reversal arrow restored).",
+      "fix": "Restored → between raw bytes and big-endian value. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch01.html"
       ],
@@ -243,10 +243,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch01.html L400",
-      "description": "'In modern Bitcoin, the fee is always positive\u2014miners would not include a zero-fee transaction.' Zero-fee txs are consensus-valid and are occasionally mined (miners' own, prioritised, out-of-band).",
+      "description": "'In modern Bitcoin, the fee is always positive—miners would not include a zero-fee transaction.' Zero-fee txs are consensus-valid and are occasionally mined (miners' own, prioritised, out-of-band).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Soften: fees are almost always positive; zero-fee txs remain valid and occasionally appear.",
-      "fix": "Softened to 'almost always positive\u2026 though they remain consensus-valid'. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Softened to 'almost always positive… though they remain consensus-valid'. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch01.html",
         "bitcoin-transactions.tex"
@@ -279,12 +279,34 @@
       "learning_promoted": false,
       "verified": false,
       "verified_at": null
+    },
+    {
+      "id": "ch01-013",
+      "location": "ch01.html L182 (footnote tooltip)",
+      "category": "ux-katex",
+      "dimension": "ux-deploy",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "Footnote title attribute contains raw KaTeX source (\\(r\\), \\(R = kG\\), etc.). KaTeX never processes HTML attributes, so the hover tooltip shows literal backslash-paren source to the reader.",
+      "evidence": "ch01.html:182 title=\"Mathematically, \\(r\\) is the \\(x\\)-coordinate...\"",
+      "expected": "Plain-text tooltip.",
+      "created": "2026-07-17T13:28:29Z",
+      "updated": "2026-07-17T13:32:27Z",
+      "fix": "Replaced the raw KaTeX in the footnote title attribute with plain text (r, x-coordinate, R = kG, k). KaTeX never renders HTML attributes.",
+      "fix_files": [
+        "ch01.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 2,
+    "fixed": 13,
     "verified": 0
   }
 }
