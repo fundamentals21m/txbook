@@ -488,18 +488,18 @@
       "dimension": "content",
       "severity": "low",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Specimen widget title claims 'First Tapscript Spend'. Transaction verified real (block 709,635) but the 'first' claim is chain-wide unverifiable.",
       "evidence": "tools/specimen-hex.js:608",
       "expected": "'Early Tapscript Spend'.",
       "created": "2026-07-18T17:14:16Z",
-      "updated": "2026-07-18T17:24:41Z",
+      "updated": "2026-07-18T19:00:20Z",
       "fix": "Widget title changed to 'Early Tapscript Spend'.",
       "fix_files": [
         "tools/specimen-hex.js"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -507,7 +507,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 22,
-    "verified": 0
+    "fixed": 21,
+    "verified": 1
   }
 }

@@ -197,18 +197,18 @@
       "dimension": "content",
       "severity": "med",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Same 10,000-byte policy figure propagated: section 7 text, exercise B1 question, and B1 solution (34n + 3 <= 10,000 => n <= 294). With the 3,600-byte policy limit the recomputation is 34n + 3 <= 3600 => n <= 105; the final answer (n = 20, limited by the OP_CHECKMULTISIG consensus cap) is unchanged.",
       "evidence": "ch07.html:273 'raises the script size limit to 10,000 bytes'; ch07.html:403",
       "expected": "3,600-byte policy framing; B1 arithmetic recomputed (105), conclusion unchanged.",
       "created": "2026-07-18T17:14:16Z",
-      "updated": "2026-07-18T17:24:41Z",
+      "updated": "2026-07-18T19:00:20Z",
       "fix": "Propagated the 3,600-byte policy correction: section text and B1 question now say Core relay policy allows witnessScripts up to 3,600 bytes (10,000 before Core 26); B1 solution recomputed: 34n + 3 <= 3600 => n <= 105 (was 294). Final answer unchanged: n = 20, limited by the OP_CHECKMULTISIG consensus cap.",
       "fix_files": [
         "ch07.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -216,7 +216,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 9,
-    "verified": 0
+    "fixed": 8,
+    "verified": 1
   }
 }

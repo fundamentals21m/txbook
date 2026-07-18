@@ -223,18 +223,18 @@
       "dimension": "content",
       "severity": "high",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Chapter teaches that P2WSH raises the script size limit to 10,000 bytes and (in the P3 solution) calls it a consensus limit. Verified against live Bitcoin Core master src/policy/policy.h: MAX_STANDARD_P2WSH_SCRIPT_SIZE is now 3,600 bytes (lowered from 10,000 circa Core 26), it is standardness policy not consensus, and consensus imposes no witnessScript size limit beyond block weight. Cluster spans 3 meta descriptions, the P2SH/P2WSH comparison table, section 10.7 (heading, body), What We Learned, exercise L5 question and answer, and exercise P3 answer.",
       "evidence": "bitcoin/bitcoin master policy.h MAX_STANDARD_P2WSH_SCRIPT_SIZE{3600} (fetched live); ch10.html:319 'The consensus code imposes its own limit (10,000 bytes)'",
       "expected": "3,600 bytes framed as Core relay policy (10,000 before Core 26); no claim of a consensus size limit.",
       "created": "2026-07-18T17:14:16Z",
-      "updated": "2026-07-18T17:24:41Z",
+      "updated": "2026-07-18T19:00:20Z",
       "fix": "Corrected the 10,000-byte cluster across 8 sites: 3 meta descriptions and the comparison table now say 3,600 bytes (table also labels 520 as consensus vs 3,600 as relay policy); section 10.7 retitled 'The 3,600-Byte Script Limit' (id renamed the-3-600-byte-script-limit, no inbound links) and rewritten to state consensus imposes no limit and the practical ceiling is Core relay policy (3,600 today, 10,000 before Core 26); What We Learned, L5 question (now asks for the standardness-policy limit), L5 answer, and P3 answer (no longer claims a consensus limit) all corrected. Verified against live Core master policy.h MAX_STANDARD_P2WSH_SCRIPT_SIZE{3600}.",
       "fix_files": [
         "ch10.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -242,7 +242,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 8,
-    "verified": 2
+    "fixed": 7,
+    "verified": 3
   }
 }

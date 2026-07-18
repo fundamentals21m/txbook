@@ -488,18 +488,18 @@
       "dimension": "content",
       "severity": "low",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Specimen widget title claims 'First Taproot Spend'. The chapter's own prose is careful ('one of the first Taproot spends ever confirmed', ch12.html:57,95) but the widget title overclaims. Block and transaction verified real (block 709,635, three blocks after activation).",
       "evidence": "tools/specimen-hex.js:463 vs ch12.html:57",
       "expected": "'Early Taproot Spend' consistent with chapter prose.",
       "created": "2026-07-18T17:14:16Z",
-      "updated": "2026-07-18T17:24:41Z",
+      "updated": "2026-07-18T19:00:20Z",
       "fix": "Widget title changed to 'Early Taproot Spend', consistent with the chapter prose ('one of the first Taproot spends ever confirmed').",
       "fix_files": [
         "tools/specimen-hex.js"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -507,7 +507,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 22,
-    "verified": 0
+    "fixed": 21,
+    "verified": 1
   }
 }

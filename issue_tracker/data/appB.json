@@ -41,7 +41,7 @@
       "category": "tool",
       "dimension": "links-tools",
       "severity": "med",
-      "status": "fixed",
+      "status": "verified",
       "format": "html",
       "location": "appB.html (whole file)",
       "description": "Titled 'Transaction Size Calculator' but contains no calculator — zero form controls, static tables only (tables verified correct). DECISION NEEDED: build the interactive calculator or accept static.",
@@ -52,17 +52,17 @@
         "appB.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-18T17:48:42Z",
+      "updated": "2026-07-18T19:00:20Z",
       "learning": "",
       "learning_promoted": false,
-      "verified": false,
-      "verified_at": null
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z"
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 2,
-    "verified": 0
+    "fixed": 1,
+    "verified": 1
   }
 }

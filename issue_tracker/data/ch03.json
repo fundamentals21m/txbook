@@ -88,7 +88,7 @@
       "category": "parity",
       "dimension": "parity",
       "severity": "high",
-      "status": "fixed",
+      "status": "verified",
       "format": "html",
       "location": "ch03.html end / site-wide",
       "description": "The Part II divider page (epigraph + ~200-word intro 'Part II traces…' + era timeline figure) exists only in the PDF; verified absent from every HTML file. Largest chunk of ch03's -1,353-word delta. DECISION NEEDED: HTML has no part-divider pages by design — port intros into HTML (where?) or accept as PDF-only.",
@@ -102,11 +102,11 @@
         "index.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-18T17:43:37Z",
+      "updated": "2026-07-18T19:00:20Z",
       "learning": "",
       "learning_promoted": false,
-      "verified": false,
-      "verified_at": null
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z"
     },
     {
       "id": "ch03-005",
@@ -408,18 +408,18 @@
       "dimension": "content",
       "severity": "med",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Unverifiable chain-wide superlatives stated as fact: 'The earliest confirmed SIGHASH_NONE transaction on mainnet', 'The earliest confirmed SIGHASH_SINGLE transaction', 'Specimen: The first 0x81 on mainnet'. The transactions and blocks are real (API-verified) but the earliest/first claims cannot be verified without a full chain scan. Soften to 'one of the earliest' framing, matching the careful phrasing ch12 already uses ('one of the first Taproot spends').",
       "evidence": "ch03.html:264,270,358",
       "expected": "Superlatives softened to 'one of the earliest' / 'an early'.",
       "created": "2026-07-18T17:14:16Z",
-      "updated": "2026-07-18T17:24:41Z",
+      "updated": "2026-07-18T19:00:20Z",
       "fix": "Softened the unverifiable superlatives: 'One of the earliest confirmed SIGHASH_NONE transactions' (L264), 'One of the earliest confirmed SIGHASH_SINGLE transactions' (L270), 'Specimen: An early 0x81 on mainnet' (L358). L361 was BOUNDED rather than softened because its own footnote documents the BigQuery method: now reads 'earliest confirmed SIGHASH_ALL|ANYONECANPAY transaction in Bitcoin's first 400,000 blocks' — exactly what the cited scan supports.",
       "fix_files": [
         "ch03.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -427,7 +427,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 17,
-    "verified": 1
+    "fixed": 15,
+    "verified": 3
   }
 }

@@ -366,18 +366,18 @@
       "dimension": "content",
       "severity": "med",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Specimen box titles claim 'the genesis of USDT' and 'the first Rare Pepe ever'. The transactions are real and correctly contextualized (Omni asset 31, Counterparty card) but 'genesis'/'first ever' are unverifiable superlatives stated as fact.",
       "evidence": "ch15.html:192, ch15.html:225",
       "expected": "Softened titles that keep the real context without the absolute claim.",
       "created": "2026-07-18T17:14:16Z",
-      "updated": "2026-07-18T17:24:41Z",
+      "updated": "2026-07-18T19:00:20Z",
       "fix": "VERIFIED instead of softened, per the book's own verify-don't-trust standard: Omni registry (api.omniexplorer.info/v1/property/31) confirms asset 31 creationtxid = 5ed3694e...dd53f in block 324,140 — the book's exact txid, so 'the genesis of USDT' is registry-documented and stays. Counterparty registry (api.counterparty.io) confirms RAREPEPE first_issuance_block_index = 428919 with the book's issuer address — 'the first Rare Pepe ever' stays. The sloppy tooltip provenance was corrected on both: tooltips now cite the Omni registry / Counterparty asset record as the authority, with mempool.space as the viewer.",
       "fix_files": [
         "ch15.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -385,7 +385,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 13,
-    "verified": 3
+    "fixed": 12,
+    "verified": 4
   }
 }

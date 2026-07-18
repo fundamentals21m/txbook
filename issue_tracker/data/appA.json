@@ -134,18 +134,18 @@
       "dimension": "content",
       "severity": "low",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "The 'Complete Opcode Reference' covers every byte 0x00-0xfe but omits 0xff (OP_INVALIDOPCODE) — the one value that makes a script fail immediately if executed. A 'Complete' claim should cover all 256 values.",
       "evidence": "appA.html:189 last row covers 0xbb-0xfe; no 0xff anywhere in the table",
       "expected": "Row added for 0xff OP_INVALIDOPCODE.",
       "created": "2026-07-18T17:14:16Z",
-      "updated": "2026-07-18T17:24:41Z",
+      "updated": "2026-07-18T19:00:20Z",
       "fix": "Added the 0xff row: OP_INVALIDOPCODE (255), invalid opcode that fails the script immediately if executed while an unexecuted branch containing it is unaffected; noted as the only byte with no assigned meaning. Table now covers all 256 values.",
       "fix_files": [
         "appA.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -153,7 +153,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 6,
-    "verified": 0
+    "fixed": 5,
+    "verified": 1
   }
 }

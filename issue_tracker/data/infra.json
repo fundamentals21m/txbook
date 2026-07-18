@@ -581,20 +581,20 @@
       "dimension": "content",
       "severity": "med",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Same superlative class for the Block 207,733 ANYONECANPAY transaction: index tool card says 'the first 0x81 transaction on mainnet', the demo page says 'earliest confirmed SIGHASH_ALL|ANYONECANPAY transaction', and the specimen widget title says 'First ANYONECANPAY'. Transaction and block are real; the first/earliest claims are unverifiable.",
       "evidence": "index.html:357; anyonecanpay-demo/index.html:512; tools/specimen-hex.js:34",
       "expected": "Softened to 'one of the earliest' / 'Early'.",
       "created": "2026-07-18T17:14:16Z",
-      "updated": "2026-07-18T17:24:41Z",
+      "updated": "2026-07-18T19:00:20Z",
       "fix": "Softened the ANYONECANPAY superlatives: index tool card now 'one of the earliest 0x81 transactions on mainnet'; demo narrative 'one of the earliest confirmed SIGHASH_ALL|ANYONECANPAY transactions'; specimen widget title 'Early ANYONECANPAY'.",
       "fix_files": [
         "index.html",
         "anyonecanpay-demo/index.html",
         "tools/specimen-hex.js"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z",
       "learning": null,
       "learning_promoted": false
     },
@@ -605,12 +605,12 @@
       "dimension": "links-tools",
       "severity": "med",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Navigation consistency cluster C2-C6 from the full audit: (C2) appG's forward nav looped back to ch19 with no end-cap exit; (C5) appendix bottom navs used three different label conventions ('Previous/Next', 'Ch. N', 'Previous (Appendix F)'); (C3) TOC titles disagreed with page H1s for ch07/ch17/ch18/ch20; (C4) the Preface was absent from the index TOC; (C6) the header nav covered only chapters 1-20, leaving appendices unreachable from chrome with no active state. NOTE: logged after the edits were made (ordering deviation; recorded in the same pass).",
       "evidence": "appG.html:296 loop-back; appB-F 'Previous/Next' vs appG 'Previous (Appendix F)' vs ch20 'Appendix A'; index.html:211,237,241,245 vs H1s; grep frontmatter in index.html = 0; header nav has 1-20 only on all 28 pages",
       "expected": "appG ends with Home link; uniform 'Appendix X' labels; TOC titles match H1s; Preface in TOC; header nav covers A-G with active states.",
       "created": "2026-07-18T17:31:52Z",
-      "updated": "2026-07-18T17:31:52Z",
+      "updated": "2026-07-18T19:00:20Z",
       "fix": "C2: appG forward nav now points to index.html ('Home >') as the chain end-cap (the 19.6 relationship remains in appG body text). C5: all appendix bottom navs standardized to 'Appendix X' / 'Appendix Y >' (matching the chapter 'Ch. N' convention); ch20->appA and appA->ch20 already conformed. C3: index TOC titles now match H1s: 'Multisig: The m-of-n Protocol', 'RBF and CPFP: Navigating the Fee Market', 'Lightning Network: Payment Channels', 'Runes: Fungible Tokens on Bitcoin'. C4: 'Front Matter / 0 Preface' entry added at the top of the index TOC. C6: header nav on all 28 content pages now includes Appendix A-G links (dry-run-verified script); each appendix page marks its own letter class='active'; all 28 files verified (7 links each, correct active states).",
       "fix_files": [
         "appA.html",
@@ -643,8 +643,8 @@
         "ch20.html",
         "frontmatter.html"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z",
       "learning": null,
       "learning_promoted": false
     },
@@ -655,19 +655,19 @@
       "dimension": "ux-deploy",
       "severity": "low",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Tracker hygiene cluster from the tracker audit: README claimed 25 units/4 appendices (actual: 28/7); 96 issues used severity 'medium' vs canonical 'med' (silently excluded from server.py per-dimension rollups and unstyled dashboard badges); 6 issues used off-schema categories (feature-add x3, structural x1, links-tools x2); 2 used off-schema formats (json, css); 3 resolved issues had empty fix_files despite describing real file changes (ch19-011, ch19-012, ch20-002). NOTE: logged after the fix was applied (ordering deviation, recorded in the same pass).",
       "evidence": "README.md:5; python scan of all 28 data files",
       "expected": "README corrected; schema vocabulary normalized; fix_files backfilled.",
       "created": "2026-07-18T17:50:08Z",
-      "updated": "2026-07-18T17:50:08Z",
+      "updated": "2026-07-18T19:00:20Z",
       "fix": "README corrected to 28 units / 7 appendices (appA-appG). Normalized 96 issues from 'medium' to 'med'. Remapped off-schema categories: feature-add -> tool (ch18-006, ch18-007, ch19-007), structural -> content-protocol (ch19-011), links-tools -> link-internal with dimension links-tools (infra-010, infra-011). Remapped off-schema formats json/css -> html (infra-002, infra-003). Backfilled fix_files: ch19-011 [appG.html, bitcoin-transactions.tex], ch19-012 [ch19.html, bitcoin-transactions.tex], ch20-002 [ch20.html, bitcoin-transactions.tex]. Post-check scan: zero medium, zero off-schema categories, zero off-schema formats, zero missing fix_files.",
       "fix_files": [
         "issue_tracker/README.md",
         "issue_tracker/data/*.json"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z",
       "learning": null,
       "learning_promoted": false
     },
@@ -678,19 +678,19 @@
       "dimension": "ux-deploy",
       "severity": "med",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "71 issues carry learning text but are not promoted; only 7 were promoted into the study-guide-dual-format SKILL.md (commit ea24ba7). The learnings should be synthesized into the SKILL.md so future book builds inherit the patterns.",
       "evidence": "python scan: 78 issues with learning text, 7 promoted, 71 unpromoted",
       "expected": "Learnings synthesized into SKILL.md; promoted issues flagged learning_promoted=true.",
       "created": "2026-07-18T17:50:08Z",
-      "updated": "2026-07-18T17:54:56Z",
+      "updated": "2026-07-18T19:00:20Z",
       "fix": "Synthesized the 71 unpromoted learnings into skills/study-guide-dual-format/SKILL.md (new sections after the Embedded git repos entry: Content-depth bar, Interactive widget bar, Parity and structure audits, Cross-references and restructuring, Conversion-artifact additions, Links/metadata/deploy discipline). Every promoted issue carries its ID inline next to its pattern. All 71 flagged learning_promoted=true.",
       "fix_files": [
         "skills/study-guide-dual-format/SKILL.md",
         "issue_tracker/data/*.json"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z",
       "learning": null,
       "learning_promoted": false
     },
@@ -701,12 +701,12 @@
       "dimension": "ux-deploy",
       "severity": "low",
       "format": "html",
-      "status": "fixed",
+      "status": "verified",
       "description": "Polish cluster from the technical audit: 21 of 23 tools plus anyonecanpay-demo lack meta description and og/twitter tags (only malleability and pruning-explained have them); KaTeX loads from jsdelivr without SRI; no Content-Security-Policy header in vercel.json.",
       "evidence": "meta scan of all 54 pages; grep integrity= -> 0; vercel.json has 5 headers, no CSP",
       "expected": "All served pages have description+og tags; KaTeX tags carry integrity/crossorigin; a CSP that permits exactly what the pages use (inline scripts/styles, jsdelivr KaTeX, Google Fonts, Vercel insights).",
       "created": "2026-07-18T17:50:08Z",
-      "updated": "2026-07-18T18:55:13Z",
+      "updated": "2026-07-18T19:00:20Z",
       "fix": "Polish cluster done. (1) Meta: added full description/og/twitter blocks to the 22 pages that lacked them (21 tools + anyonecanpay-demo), following the audited malleability.html pattern; verified zero pages missing description/og:url after the pass. (2) SRI: all three KaTeX CDN tags on all 29 math pages now carry integrity=sha384 + crossorigin=anonymous, with hashes computed from the live pinned jsdelivr files (katex@0.16.9). (3) CSP: added Content-Security-Policy to vercel.json scoped to exactly what the site uses — script-src self + unsafe-inline (widgets, KaTeX init, inline event handlers) + jsdelivr; style-src self + unsafe-inline + Google Fonts + jsdelivr; font-src self + gstatic + jsdelivr; img-src self + data:; connect-src self + vitals.vercel-insights.com (verified zero fetch/XHR in any tool); frame-src self (tool iframes); frame-ancestors self; object-src none; base-uri self; form-action self (no forms exist).",
       "fix_files": [
         "tools/*.html",
@@ -716,8 +716,8 @@
         "part2.html",
         "vercel.json"
       ],
-      "verified": false,
-      "verified_at": null,
+      "verified": true,
+      "verified_at": "2026-07-18T19:00:20Z",
       "learning": null,
       "learning_promoted": false
     }
@@ -725,7 +725,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 17,
-    "verified": 12
+    "fixed": 12,
+    "verified": 17
   }
 }
