@@ -23,10 +23,10 @@
       "format": "both",
       "status": "fixed",
       "description": "Chapter 7 title differs between formats. HTML says \"Multisig: The m-of-n Threshold\", LaTeX says \"Multisig: The m-of-n Protocol\".",
-      "evidence": "HTML <title>: \"Ch. 7: Multisig: The m-of-n Threshold \u2014 Every Byte Tells a Story\". LaTeX L5201: \\chapter{Multisig: The \\textit{m}-of-\\textit{n} Protocol}",
-      "expected": "Choose one. Given memory says LaTeX is authoritative for facts, but chapter titles are editorial \u2014 user decides Threshold vs Protocol.",
+      "evidence": "HTML <title>: \"Ch. 7: Multisig: The m-of-n Threshold — Every Byte Tells a Story\". LaTeX L5201: \\chapter{Multisig: The \\textit{m}-of-\\textit{n} Protocol}",
+      "expected": "Choose one. Given memory says LaTeX is authoritative for facts, but chapter titles are editorial — user decides Threshold vs Protocol.",
       "created": "2026-04-17T20:49:23Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Chose LaTeX wording. Updated HTML title tag, og:title, twitter:title, h1 body header to say Protocol instead of Threshold.",
       "fix_files": [
         "ch07.html"
@@ -34,7 +34,7 @@
       "verified": false,
       "verified_at": null,
       "learning": "Chapter titles must be byte-identical across HTML <title>, og:title, twitter:title, h1, and LaTeX \\chapter{}. A drift here breaks search, social sharing, and PDF/HTML alignment. Verify title parity on every chapter audit.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch07-002",
@@ -64,10 +64,10 @@
       "status": "fixed",
       "format": "html",
       "location": "ch07.html L275",
-      "description": "Binomial coefficient flattened: 'A \\(m\\)-of-\\(n\\) multisig has \\(nm\\) valid signing combinations' \u2014 should be binom(n,m) as in the LaTeX and the table below.",
+      "description": "Binomial coefficient flattened: 'A \\(m\\)-of-\\(n\\) multisig has \\(nm\\) valid signing combinations' — should be binom(n,m) as in the LaTeX and the table below.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "\\(\\binom{n}{m}\\) valid signing combinations (and 'An m-of-n').",
-      "fix": "'\\(nm\\)' \u2192 '\\(\\binom{n}{m}\\)' and 'A m-of-n' \u2192 'An m-of-n' (grammar fixed in tex too). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'\\(nm\\)' → '\\(\\binom{n}{m}\\)' and 'A m-of-n' → 'An m-of-n' (grammar fixed in tex too). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch07.html",
         "bitcoin-transactions.tex"
@@ -87,10 +87,10 @@
       "status": "fixed",
       "format": "html",
       "location": "ch07.html L401",
-      "description": "Witness discount fraction flattened: 'discounted at \\(14\\) weight' \u2014 1/4 became 14.",
+      "description": "Witness discount fraction flattened: 'discounted at \\(14\\) weight' — 1/4 became 14.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "discounted at 1/4 weight per byte.",
-      "fix": "'discounted at \\(14\\) weight' \u2192 '\\(\\frac{1}{4}\\) weight' (matches tex). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'discounted at \\(14\\) weight' → '\\(\\frac{1}{4}\\) weight' (matches tex). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch07.html"
       ],
@@ -109,7 +109,7 @@
       "status": "fixed",
       "format": "html",
       "location": "ch07.html L256",
-      "description": "Raw LaTeX equation label leaked into visible text: 'scriptSig (P2SH) = 1 + m \u00d7 (1 + 72) + push(redeem) + redeem eq:ssig-size'; display block also flattened to plain text.",
+      "description": "Raw LaTeX equation label leaked into visible text: 'scriptSig (P2SH) = 1 + m × (1 + 72) + push(redeem) + redeem eq:ssig-size'; display block also flattened to plain text.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Typeset equation, no label.",
       "fix": "Removed leaked 'eq:ssig-size' label. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -127,11 +127,11 @@
       "id": "ch07-006",
       "category": "ux-katex",
       "dimension": "ux-deploy",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "html",
       "location": "ch07.html L379,385",
-      "description": "\\cdots split into '\\cdot s' (renders \u00b7s) and flattened subscripts: K_f(j), K_k+1, K_f(s) render as products/sums instead of K_{f(j)}, K_{k+1}, K_{f(s)}.",
+      "description": "\\cdots split into '\\cdot s' (renders ·s) and flattened subscripts: K_f(j), K_k+1, K_f(s) render as products/sums instead of K_{f(j)}, K_{k+1}, K_{f(s)}.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "\\cdots and braced subscripts.",
       "fix": "\\cdots restored and subscripts braced: K_{f(j)}, K_{k+1}, K_{f(s)}. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -139,7 +139,7 @@
         "ch07.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -149,20 +149,20 @@
       "id": "ch07-007",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch07.html L218",
-      "description": "'keeps the algorithm O(n), ensuring that even the maximum-size multisig validates in constant time relative to n' \u2014 self-contradictory (linear, not constant).",
+      "description": "'keeps the algorithm O(n), ensuring that even the maximum-size multisig validates in constant time relative to n' — self-contradictory (linear, not constant).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "\u2026validates in time linear in n (bounded small since n \u2264 15).",
+      "expected": "…validates in time linear in n (bounded small since n ≤ 15).",
       "fix": "Removed the 'constant time relative to n' self-contradiction; now 'a single pass over the keys'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch07.html",
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -172,29 +172,51 @@
       "id": "ch07-008",
       "category": "parity",
       "dimension": "parity",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "html",
       "location": "ch07.html L319,351",
       "description": "Literal '*Exercises' / '*Solutions' paragraphs.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "<h2> headings.",
-      "fix": "*Exercises/*Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "*Exercises/*Solutions → <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch07.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
       "verified_at": null
+    },
+    {
+      "id": "ch07-009",
+      "location": "ch07.html L273, L349, L403",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "html",
+      "status": "fixed",
+      "description": "Same 10,000-byte policy figure propagated: section 7 text, exercise B1 question, and B1 solution (34n + 3 <= 10,000 => n <= 294). With the 3,600-byte policy limit the recomputation is 34n + 3 <= 3600 => n <= 105; the final answer (n = 20, limited by the OP_CHECKMULTISIG consensus cap) is unchanged.",
+      "evidence": "ch07.html:273 'raises the script size limit to 10,000 bytes'; ch07.html:403",
+      "expected": "3,600-byte policy framing; B1 arithmetic recomputed (105), conclusion unchanged.",
+      "created": "2026-07-18T17:14:16Z",
+      "updated": "2026-07-18T17:24:41Z",
+      "fix": "Propagated the 3,600-byte policy correction: section text and B1 question now say Core relay policy allows witnessScripts up to 3,600 bytes (10,000 before Core 26); B1 solution recomputed: 34n + 3 <= 3600 => n <= 105 (was 294). Final answer unchanged: n = 20, limited by the OP_CHECKMULTISIG consensus cap.",
+      "fix_files": [
+        "ch07.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 2,
+    "fixed": 9,
     "verified": 0
   }
 }

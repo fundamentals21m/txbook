@@ -22,10 +22,10 @@
       "status": "fixed",
       "format": "html",
       "location": "appB.html L139",
-      "description": "'\u2190 Previous' links to appB.html itself.",
+      "description": "'← Previous' links to appB.html itself.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "appA.html.",
-      "fix": "Previous link \u2192 appA.html. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Previous link → appA.html. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appB.html"
       ],
@@ -40,17 +40,19 @@
       "id": "appB-002",
       "category": "tool",
       "dimension": "links-tools",
-      "severity": "medium",
-      "status": "open",
+      "severity": "med",
+      "status": "fixed",
       "format": "html",
       "location": "appB.html (whole file)",
-      "description": "Titled 'Transaction Size Calculator' but contains no calculator \u2014 zero form controls, static tables only (tables verified correct). DECISION NEEDED: build the interactive calculator or accept static.",
+      "description": "Titled 'Transaction Size Calculator' but contains no calculator — zero form controls, static tables only (tables verified correct). DECISION NEEDED: build the interactive calculator or accept static.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Brian to decide; if accepted, no change (PDF is identical by design).",
-      "fix": "",
-      "fix_files": [],
+      "fix": "Built the interactive calculator the title promises (Brian's decision: build it, not retitle). New 'The Calculator' section after the intro: transaction-type selector (all six types from B.2-B.4), inputs n / outputs m / feerate controls, live results (stripped size, total size, weight, vsize, fee), and a formula-trace line showing the appendix's own formula with the chosen values substituted. Verified: all six type formulas reproduce the appendix's printed typical values exactly (226/226, 375/375, 113/223/562/141, 137/393/804/201, 137/205/616/154, 142/252/678/170) via node re-evaluation; JS passes node --check; tag balance OK. Formulas clamp n,m to [1,252] to stay within the one-byte-varint assumption the appendix states.",
+      "fix_files": [
+        "appB.html"
+      ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-03T12:00:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -60,7 +62,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 0,
+    "fixed": 2,
     "verified": 0
   }
 }

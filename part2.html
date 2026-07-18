@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Part II: The Classic Era — Every Byte Tells a Story</title>
+<meta name="description" content="Part II divider: the four transaction types that defined Bitcoin's first eight years (2009–2017) — P2PK, P2PKH, P2SH, and multisig.">
+<meta property="og:title" content="Part II: The Classic Era — Every Byte Tells a Story">
+<meta property="og:description" content="The four transaction types that defined Bitcoin's first eight years (2009–2017): P2PK, P2PKH, P2SH, and multisig.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://txbook.magicinternetmath.com/part2.html">
+<meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
+<meta property="og:site_name" content="Magic Internet Math">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Part II: The Classic Era — Every Byte Tells a Story">
+<meta name="twitter:description" content="P2PK, P2PKH, P2SH, and multisig — the four transaction types of Bitcoin's first eight years.">
+<meta name="twitter:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
+<link rel="canonical" href="https://txbook.magicinternetmath.com/part2.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+ function initKaTeX() {
+ if (typeof renderMathInElement === 'function') {
+ renderMathInElement(document.body, {
+ delimiters: [
+ {left: '\\(', right: '\\)', display: false},
+ {left: '\\[', right: '\\]', display: true}
+ ],
+ throwOnError: false
+ });
+ } else {
+ setTimeout(initKaTeX, 100);
+ }
+ }
+ initKaTeX();
+});
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
+  <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a><a href="appA.html" title="Appendix A">A</a><a href="appB.html" title="Appendix B">B</a><a href="appC.html" title="Appendix C">C</a><a href="appD.html" title="Appendix D">D</a><a href="appE.html" title="Appendix E">E</a><a href="appF.html" title="Appendix F">F</a><a href="appG.html" title="Appendix G">G</a></nav>
+</header>
+<div class="content-wrap">
+ <span class="chapter-label">Part II</span>
+ <span class="chapter-number">The Classic Era · 2009–2017</span>
+ <h1>The Classic Era</h1>
+
+<div style="border:1px solid var(--warm-gray,#807669);border-radius:8px;padding:1.25rem 1.5rem;margin:1.5rem 0;background:rgba(25,25,112,0.02)">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.6rem;margin-bottom:1.4rem">
+    <div style="background:rgba(41,98,255,0.08);border:2px solid #2962ff;border-radius:6px;padding:0.6rem 0.7rem;text-align:center">
+      <div style="font-weight:700;color:#2962ff;font-size:0.95rem">P2PK</div>
+      <div style="font-size:0.72rem;color:rgba(41,98,255,0.8)">Genesis · Block 170</div>
+      <div style="font-size:0.68rem;color:#807669;margin-top:0.25rem;font-weight:700">2009</div>
+    </div>
+    <div style="background:rgba(220,50,50,0.06);border:2px solid rgba(220,50,50,0.8);border-radius:6px;padding:0.6rem 0.7rem;text-align:center">
+      <div style="font-weight:700;color:rgba(220,50,50,0.85);font-size:0.95rem">P2PKH</div>
+      <div style="font-size:0.72rem;color:rgba(220,50,50,0.6)">Block 728 onward — the "1-address" era</div>
+      <div style="font-size:0.68rem;color:#807669;margin-top:0.25rem;font-weight:700">2009–2017</div>
+    </div>
+    <div style="background:rgba(128,0,200,0.06);border:2px solid rgba(128,0,200,0.8);border-radius:6px;padding:0.6rem 0.7rem;text-align:center">
+      <div style="font-weight:700;color:rgba(128,0,200,0.85);font-size:0.95rem">Bare Multisig</div>
+      <div style="font-size:0.72rem;color:rgba(128,0,200,0.6)">OP_CHECKMULTISIG</div>
+      <div style="font-size:0.68rem;color:#807669;margin-top:0.25rem;font-weight:700">2010</div>
+    </div>
+    <div style="background:rgba(0,150,70,0.06);border:2px solid rgba(0,150,70,0.8);border-radius:6px;padding:0.6rem 0.7rem;text-align:center">
+      <div style="font-weight:700;color:rgba(0,150,70,0.85);font-size:0.95rem">P2SH</div>
+      <div style="font-size:0.72rem;color:rgba(0,150,70,0.6)">BIP 16 (April 2012) — the "3-address" era</div>
+      <div style="font-size:0.68rem;color:#807669;margin-top:0.25rem;font-weight:700">2012–2017</div>
+    </div>
+  </div>
+  <div style="position:relative;border-top:3px solid rgba(25,25,112,0.6);padding-top:0.45rem">
+    <div style="position:absolute;right:-3px;top:-8px;color:#191970;font-size:0.8rem">▶</div>
+    <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:rgba(25,25,112,0.7);font-weight:700">
+      <span>2009</span><span>2010</span><span>2012</span><span>2015</span><span>2017</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.3rem;margin-top:0.45rem;font-size:0.7rem;color:#f7931a;font-style:italic">
+      <span>● Genesis</span><span>● Block 170 (Hal Finney)</span><span>● 10,000 BTC pizza</span><span>● SegWit → Part III</span>
+    </div>
+  </div>
+</div>
+
+<div class="epigraph">Bitcoin's early transaction types were built with the tools Satoshi had in January 2009: a stack-based scripting language, ECDSA signatures, and the conviction that simplicity was more important than features. Each limitation of one type became the motivation for the next.</div>
+
+<p>Part II traces the four transaction types that defined Bitcoin's first eight years, from the Genesis Block through the activation of Segregated Witness.</p>
+<p><a href="ch04.html"><strong>Chapter 4</strong></a> examines P2PK—the very first output type, and the one we've been dissecting since Chapter 1. We study why Satoshi chose to put the raw public key directly in the scriptPubKey, how early coinbase outputs worked, and why exposing the public key creates a vulnerability that would eventually drive the transition to P2PKH.</p>
+<p><a href="ch05.html"><strong>Chapter 5</strong></a> introduces P2PKH, the "1-address" format that dominated Bitcoin for most of its history. By hashing the public key and requiring the spender to reveal it at spending time, P2PKH added a critical layer of protection—and introduced the concept of Bitcoin addresses.</p>
+<p><a href="ch06.html"><strong>Chapter 6</strong></a> covers P2SH (BIP 16), the most controversial soft fork of Bitcoin's early years. P2SH moved the complexity of spending conditions from the sender to the receiver, enabling "3-addresses" and making multisig practical for everyday use.</p>
+<p><a href="ch07.html"><strong>Chapter 7</strong></a> is devoted to multisig in all its forms: bare multisig with <code>OP_CHECKMULTISIG</code> (and its infamous off-by-one bug), P2SH-wrapped multisig, and the \(m\)-of-\(n\) combinations that would become the backbone of custodial security.</p>
+<p>Together, these four chapters cover every pre-SegWit transaction type you will encounter on the blockchain.</p>
+
+ <div class="chapter-nav">
+ <a href="ch03.html">← Ch. 3</a>
+ <a href="ch04.html">Ch. 4 →</a>
+ </div>
+</div>
+<footer style="text-align:center;padding:2rem;color:var(--warm-gray);font-size:0.8rem;">
+ <em>Every Byte Tells a Story</em> · Imagined by Brian Hirschfield · Magic Internet Math Academy · 2026
+</footer>
+</body>
+</html>

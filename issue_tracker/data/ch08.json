@@ -24,9 +24,9 @@
       "status": "fixed",
       "description": "Math rendering error in weight discount formula",
       "evidence": "HTML renders as \"they cost \\(14\\) the weight\" (bare number 14), but LaTeX has correct $\\frac{1}{4}$ the weight",
-      "expected": "Should display as 1/4 the weight or 0.25\u00d7 the weight",
+      "expected": "Should display as 1/4 the weight or 0.25× the weight",
       "created": "2026-04-17T20:51:25Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Changed broken KaTeX (14) to (\\\\frac{1}{4}) at ch08.html line 158.",
       "fix_files": [
         "ch08.html"
@@ -34,7 +34,7 @@
       "verified": false,
       "verified_at": null,
       "learning": "Math display rendering bugs (e.g., '(14)' rendering as text instead of '\\frac{1}{4}') often signal a converter swallowing the backslash. Grep \\frac, \\sqrt, \\sum across HTML when porting math-heavy LaTeX.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch08-002",
@@ -48,7 +48,7 @@
       "evidence": "HTML line 76 says \"explored in Chapter 10\" but LaTeX line 6061 says \"Chapter~11\"",
       "expected": "LaTeX: Chapter~11 (correct due to no LaTeX Wrapped SegWit chapter)",
       "created": "2026-04-17T20:51:28Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Changed 'explored in Chapter 10' to 'explored in Chapter 11' (HTML ch11 is Wrapped SegWit).",
       "fix_files": [
         "ch08.html"
@@ -56,7 +56,7 @@
       "verified": false,
       "verified_at": null,
       "learning": "Forward chapter references ('explored in Chapter 10') drift when chapters are renumbered or inserted. After any chapter restructure, grep '(?:Chapter|chapter|Ch\\.)\\s+\\d+' across all files and reconcile to the current TOC.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch08-003",
@@ -66,7 +66,7 @@
       "status": "fixed",
       "format": "html",
       "location": "ch08.html L7,9,16",
-      "description": "Anchor markup injected into meta description/og:description/twitter:description content attributes \u2014 nested quotes terminate the attribute early, breaking head markup and social previews.",
+      "description": "Anchor markup injected into meta description/og:description/twitter:description content attributes — nested quotes terminate the attribute early, breaking head markup and social previews.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Plain-text descriptions (strip the <a> tags).",
       "fix": "Stripped injected <a> markup from all three meta description attributes (plain text now). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -84,19 +84,19 @@
       "id": "ch08-004",
       "category": "content-hex",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch08.html L55,228",
-      "description": "OP_RETURN decode misses the backslash of the \\o/ emoticon: on-chain bytes 5c 6f 2f read 'BIP141 \\o/ Hello SegWit\u2026'; both quotations print 'BIP141 o/'.",
+      "description": "OP_RETURN decode misses the backslash of the \\o/ emoticon: on-chain bytes 5c 6f 2f read 'BIP141 \\o/ Hello SegWit…'; both quotations print 'BIP141 o/'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "BIP141 \\o/ Hello SegWit :-) \u2026",
+      "expected": "BIP141 \\o/ Hello SegWit :-) …",
       "fix": "Restored the backslash in 'BIP141 \\o/' (both occurrences; tex already had \\textbackslash o/). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch08.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -110,7 +110,7 @@
       "status": "fixed",
       "format": "html",
       "location": "ch08.html L80,85",
-      "description": "Nested <code> inside <code class=hex-inline> \u2014 invalid duplicated markup.",
+      "description": "Nested <code> inside <code class=hex-inline> — invalid duplicated markup.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Single code element.",
       "fix": "Removed nested <code> duplicates (3 instances). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -155,10 +155,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch08.html L212",
-      "description": "'Taproot (Chapter 12) replaces the witness version from 0 to 1' \u2014 doesn't parse, and Taproot adds v1 rather than replacing v0.",
+      "description": "'Taproot (Chapter 12) replaces the witness version from 0 to 1' — doesn't parse, and Taproot adds v1 rather than replacing v0.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'introduces witness version 1 alongside version 0'.",
-      "fix": "'replaces the witness version from 0 to 1' \u2192 'introduces witness version 1 (alongside version 0)'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'replaces the witness version from 0 to 1' → 'introduces witness version 1 (alongside version 0)'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch08.html",
         "bitcoin-transactions.tex"
@@ -181,7 +181,7 @@
       "description": "Exercises/Solutions demoted to bare <p> paragraphs.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "<h2> headings.",
-      "fix": "Exercises/Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Exercises/Solutions → <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch08.html"
       ],
@@ -196,7 +196,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 2,
+    "fixed": 8,
     "verified": 0
   }
 }

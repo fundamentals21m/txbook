@@ -22,7 +22,7 @@
       "status": "fixed",
       "format": "both",
       "location": "appG.html L172,201",
-      "description": "'witness fields appear inside each transaction, between the inputs and outputs' (twice) \u2014 BIP 144 serializes witness data after the outputs, immediately before locktime, exactly as the file's own diagram shows. In the PDF too.",
+      "description": "'witness fields appear inside each transaction, between the inputs and outputs' (twice) — BIP 144 serializes witness data after the outputs, immediately before locktime, exactly as the file's own diagram shows. In the PDF too.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'after the outputs, before nLockTime' in both sentences, both formats.",
       "fix": "Witness position corrected in both places: after the outputs, before the locktime (matches BIP 144 and the file's own diagram). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -41,19 +41,19 @@
       "id": "appG-002",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "html",
       "location": "appG.html L272",
-      "description": "'Every post-SegWit block contains a witness commitment' \u2014 BIP 141 makes it optional for blocks with no witness transactions. (HTML-only sentence.)",
+      "description": "'Every post-SegWit block contains a witness commitment' — BIP 141 makes it optional for blocks with no witness transactions. (HTML-only sentence.)",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "'Every block containing witness transactions\u2026'",
-      "fix": "'Every post-SegWit block' \u2192 'Every block containing witness transactions'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "'Every block containing witness transactions…'",
+      "fix": "'Every post-SegWit block' → 'Every block containing witness transactions'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appG.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -63,7 +63,7 @@
       "id": "appG-003",
       "category": "parity",
       "dimension": "parity",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "latex",
       "location": "appG.html L251,264,265,289",
@@ -75,7 +75,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -89,10 +89,10 @@
       "status": "fixed",
       "format": "both",
       "location": "appG.html L191",
-      "description": "Offsets imply 3,982,336 B \u2248 3.98 MB, stated '3.95 MB'. In PDF too.",
+      "description": "Offsets imply 3,982,336 B ≈ 3.98 MB, stated '3.95 MB'. In PDF too.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "3.98 MB.",
-      "fix": "3.95 \u2192 3.98 MB. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "3.95 → 3.98 MB. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appG.html",
         "bitcoin-transactions.tex"
@@ -112,7 +112,7 @@
       "status": "fixed",
       "format": "both",
       "location": "appG.html L186",
-      "description": "'There is no per-transaction index' \u2014 true only by default; -txindex builds exactly that.",
+      "description": "'There is no per-transaction index' — true only by default; -txindex builds exactly that.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'no per-transaction index by default (-txindex adds one)'.",
       "fix": "'-txindex builds one' qualifier added. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -128,5 +128,10 @@
       "verified_at": null
     }
   ],
-  "summary": ""
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 5,
+    "verified": 0
+  }
 }

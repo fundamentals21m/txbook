@@ -22,11 +22,11 @@
       "severity": "low",
       "format": "both",
       "status": "fixed",
-      "description": "Signature encoding reference covers DER with structured bytes-by-bytes breakdown but Schnorr (BIP 340) only gets a parenthetical \u201cexactly 64 bytes.\u201d Hex-parsing cheat sheet readers will encounter both signature types and deserve parallel treatment.",
+      "description": "Signature encoding reference covers DER with structured bytes-by-bytes breakdown but Schnorr (BIP 340) only gets a parenthetical “exactly 64 bytes.” Hex-parsing cheat sheet readers will encounter both signature types and deserve parallel treatment.",
       "evidence": "DER section has full table; Schnorr mentioned in prose only.",
-      "expected": "Add Schnorr row: 64 bytes = 32-byte R.x (x-only public nonce) \u2016 32-byte s. Optional 65th byte is sighash flag (omitted = SIGHASH_DEFAULT / ALL).",
+      "expected": "Add Schnorr row: 64 bytes = 32-byte R.x (x-only public nonce) ‖ 32-byte s. Optional 65th byte is sighash flag (omitted = SIGHASH_DEFAULT / ALL).",
       "created": "2026-04-17T20:58:09Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "HTML edit (prior) + LaTeX L12602 replaced brief Schnorr note with full subsection + table mirroring DER format. PDF rebuilt.",
       "fix_files": [
         "ch* .html (prior)",
@@ -36,7 +36,7 @@
       "verified": false,
       "verified_at": null,
       "learning": "When documenting parallel primitives (e.g., DER + Schnorr signature formats), apply the same depth of treatment to each. A primitive that gets only a parenthetical when its sibling gets a structured byte-by-byte breakdown signals incomplete coverage.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "appC-002",
@@ -46,10 +46,10 @@
       "status": "fixed",
       "format": "both",
       "location": "appC.html L122",
-      "description": "Coinbase null prevout hash given as 'ffffffff\u2026 (32 bytes)' \u2014 it is 32 bytes of ZEROS; only the 4-byte vout is 0xFFFFFFFF (next row).",
+      "description": "Coinbase null prevout hash given as 'ffffffff… (32 bytes)' — it is 32 bytes of ZEROS; only the 4-byte vout is 0xFFFFFFFF (next row).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "00000000\u2026 (32 bytes).",
-      "fix": "Null prevout corrected to 00000000\u2026 (32 zero bytes). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "00000000… (32 bytes).",
+      "fix": "Null prevout corrected to 00000000… (32 zero bytes). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appC.html",
         "bitcoin-transactions.tex"
@@ -69,10 +69,10 @@
       "status": "fixed",
       "format": "both",
       "location": "appC.html L120",
-      "description": "0xfffffffe labeled 'RBF signal' \u2014 it is precisely the opt-OUT value (BIP 125 needs nSequence < 0xfffffffe); the fdffffff row above is the correct RBF example.",
+      "description": "0xfffffffe labeled 'RBF signal' — it is precisely the opt-OUT value (BIP 125 needs nSequence < 0xfffffffe); the fdffffff row above is the correct RBF example.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Label: locktime enabled, NOT replaceable (opt-out).",
-      "fix": "feffffff row: 'RBF signal' \u2192 'Locktime enabled, NOT replaceable (RBF opt-out)'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "feffffff row: 'RBF signal' → 'Locktime enabled, NOT replaceable (RBF opt-out)'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appC.html",
         "bitcoin-transactions.tex"
@@ -92,10 +92,10 @@
       "status": "fixed",
       "format": "html",
       "location": "appC.html L163",
-      "description": "'\u2190 Previous' links to appC.html itself.",
+      "description": "'← Previous' links to appC.html itself.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "appB.html.",
-      "fix": "Previous link \u2192 appB.html. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Previous link → appB.html. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appC.html"
       ],
@@ -110,19 +110,19 @@
       "id": "appC-005",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "appC.html L88-89",
-      "description": "SegWit layout table jumps vin_count \u2192 vout_count \u2192 item_count, silently omitting all per-input and per-output fields \u2014 as printed the layout is unparseable.",
+      "description": "SegWit layout table jumps vin_count → vout_count → item_count, silently omitting all per-input and per-output fields — as printed the layout is unparseable.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Insert '\u2026 per-input fields (prevout, scriptSig, sequence) as legacy \u2026' ellipsis rows.",
+      "expected": "Insert '… per-input fields (prevout, scriptSig, sequence) as legacy …' ellipsis rows.",
       "fix": "SegWit layout table: added per-input and per-output ellipsis rows so the layout parses. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appC.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -136,10 +136,10 @@
       "status": "fixed",
       "format": "both",
       "location": "appC.html L119-120",
-      "description": "nSequence rows labeled '\u22122'/'\u22121' \u2014 as signed two's-complement 0xfffffffd is \u22123 and 0xfffffffe is \u22122; labels only work as 'max\u22122'/'max\u22121', never stated.",
+      "description": "nSequence rows labeled '−2'/'−1' — as signed two's-complement 0xfffffffd is −3 and 0xfffffffe is −2; labels only work as 'max−2'/'max−1', never stated.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Use max\u22122 / max\u22121 (or fix the signed values).",
-      "fix": "Signed labels \u22122/\u22121 \u2192 max\u22122/max\u22121 on both nSequence rows. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "Use max−2 / max−1 (or fix the signed values).",
+      "fix": "Signed labels −2/−1 → max−2/max−1 on both nSequence rows. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appC.html",
         "bitcoin-transactions.tex"
@@ -161,7 +161,7 @@
       "location": "appC.html L101-107",
       "description": "Unescaped <65B pubkey>-style placeholders (render by parser leniency only; L108 escapes properly).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Escape as &lt;\u2026&gt;.",
+      "expected": "Escape as &lt;…&gt;.",
       "fix": "Escaped the seven placeholder tokens. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appC.html"
@@ -172,12 +172,34 @@
       "learning_promoted": false,
       "verified": false,
       "verified_at": null
+    },
+    {
+      "id": "appC-008",
+      "location": "appC.html L140",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "DER table row reads '81=ANYONECANPAY'. 0x81 is SIGHASH_ALL|ANYONECANPAY; 0x80 is the ANYONECANPAY modifier. The correct expansion exists three rows later in section C.7, so this is loose labeling that contradicts the same page.",
+      "evidence": "appC.html:140 vs appC.html:156-158",
+      "expected": "'81=ALL|ANYONECANPAY'.",
+      "created": "2026-07-18T17:14:16Z",
+      "updated": "2026-07-18T17:24:41Z",
+      "fix": "DER table row corrected to '81=ALL|ANYONECANPAY', matching the correct expansion in section C.7 on the same page.",
+      "fix_files": [
+        "appC.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 1,
+    "fixed": 8,
     "verified": 0
   }
 }

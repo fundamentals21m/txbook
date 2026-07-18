@@ -18,7 +18,7 @@
       "id": "appE-001",
       "category": "content-math",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "appE.html L191",
@@ -30,7 +30,7 @@
         "appE.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -40,19 +40,19 @@
       "id": "appE-002",
       "category": "content-math",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "appE.html L54 vs L176",
-      "description": "'the real network hashes on the order of 10^21 times faster than a laptop' \u2014 conflates absolute hashrate (~6\u00d710^20 H/s) with the ratio; vs a browser's ~10^5 H/s the factor is ~10^15-10^16 (the page's own Scale Reality Check).",
+      "description": "'the real network hashes on the order of 10^21 times faster than a laptop' — conflates absolute hashrate (~6×10^20 H/s) with the ratio; vs a browser's ~10^5 H/s the factor is ~10^15-10^16 (the page's own Scale Reality Check).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "~10^15-10^16 times faster (or 'hashes ~10^21 times per second').",
-      "fix": "Ratio corrected to 10^15\u201310^16 (was conflating absolute hashrate with the ratio). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Ratio corrected to 10^15–10^16 (was conflating absolute hashrate with the ratio). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appE.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -62,7 +62,7 @@
       "id": "appE-003",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "appE.html L172,189",
@@ -75,7 +75,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -89,10 +89,10 @@
       "status": "fixed",
       "format": "both",
       "location": "appE.html L106; tex L14567",
-      "description": "Coinbase diagram label 'mandatory since block 227,835' \u2014 same wrong BIP 34 milestone as ch14 L85 (enforcement began at 227,931).",
+      "description": "Coinbase diagram label 'mandatory since block 227,835' — same wrong BIP 34 milestone as ch14 L85 (enforcement began at 227,931).",
       "evidence": "Found during 2026-07-04 fix pass; verified in raw files before fix.",
       "expected": "",
-      "fix": "227,835 \u2192 227,931 in both formats. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "227,835 → 227,931 in both formats. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appE.html",
         "bitcoin-transactions.tex"
@@ -105,5 +105,10 @@
       "verified_at": null
     }
   ],
-  "summary": ""
+  "summary": {
+    "open": 0,
+    "in_progress": 0,
+    "fixed": 4,
+    "verified": 0
+  }
 }

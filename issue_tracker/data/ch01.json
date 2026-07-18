@@ -26,7 +26,7 @@
       "evidence": "HTML L383: \"Reversed (txid) | <code>f4184fc596403b9d638783cf57adfe</code>\" — only 30 hex chars, missing the continuation.",
       "expected": "Full 64-char txid f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16. LaTeX L1013-1014 shows both halves: \"f4184fc596403b9d638783cf57adfe\" + \"4c75c605f6356fbc91338530e9831e9e16\".",
       "created": "2026-04-17T20:54:41Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Added missing txid continuation row (32 more hex chars: 4c75c605f6356fbc91338530e9831e9e16) after line 383.",
       "fix_files": [
         "ch01.html"
@@ -34,7 +34,7 @@
       "verified": false,
       "verified_at": null,
       "learning": "Long hex strings that wrap to multiple lines must include every byte. Truncation in row continuations is invisible in HTML but obvious when reconciling to the txid. Verify full byte counts when porting hex-heavy content.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch01-002",
@@ -127,7 +127,7 @@
       "id": "ch01-006",
       "category": "content-hex",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch01.html L467 (solution H3)",
@@ -140,7 +140,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -173,7 +173,7 @@
       "id": "ch01-008",
       "category": "parity",
       "dimension": "parity",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "html",
       "location": "ch01.html L109-113, 173-182, 265-268, 379-384",
@@ -185,7 +185,7 @@
         "ch01.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T19:00:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "Bulk fixes via count-checked exact-string replacement scripts (assert every count, write nothing on any mismatch) caught pattern-count surprises a blind sed would have mangled; match strings, never line numbers (they shift as edits land). Promoted to SKILL.md.",
       "learning_promoted": true,
       "verified": false,

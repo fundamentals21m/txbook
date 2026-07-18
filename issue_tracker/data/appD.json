@@ -26,7 +26,7 @@
       "evidence": "Code shows const K: [u32; 64] = [0x428a2f98, ...] with no annotation.",
       "expected": "Add a single comment line: // K: first 32 bits of fractional parts of cube roots of the first 64 primes (FIPS 180-4). Same treatment could apply to H (initial hash values, derived from square roots of first 8 primes).",
       "created": "2026-04-17T20:58:10Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "HTML edit (prior) + LaTeX L12755 added FIPS 180-4 Sec 4.2.2 comment above SHA-256 K constants. PDF rebuilt.",
       "fix_files": [
         "ch* .html (prior)",
@@ -36,7 +36,7 @@
       "verified": false,
       "verified_at": null,
       "learning": "Hardcoded cryptographic constants (SHA-256 K array, secp256k1 curve params, etc.) need a one-line citation to their authoritative source (e.g., 'FIPS 180-4 Sec 4.2.2'). Without it, readers cannot verify the implementation matches spec.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "appD-002",
@@ -87,7 +87,7 @@
       "id": "appD-004",
       "category": "content-code",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "appD.html L686-690, 794-797",
@@ -100,7 +100,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -110,7 +110,7 @@
       "id": "appD-005",
       "category": "content-code",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "appD.html L61",
@@ -123,7 +123,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -133,7 +133,7 @@
       "id": "appD-006",
       "category": "content-code",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "appD.html L495-503",
@@ -146,7 +146,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,

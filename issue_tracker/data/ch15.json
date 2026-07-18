@@ -16,7 +16,7 @@
   "issues": [
     {
       "id": "ch15-001",
-      "location": "ch15.html L137 (\u00a715.5.2 OpenTimestamps) and L250 (Solutions C2)",
+      "location": "ch15.html L137 (§15.5.2 OpenTimestamps) and L250 (Solutions C2)",
       "category": "content-math",
       "dimension": "content",
       "severity": "high",
@@ -24,21 +24,21 @@
       "status": "fixed",
       "description": "Merkle tree proof verification complexity is stated as O(n) in HTML but is O(log n) in LaTeX. The \\log command was dropped during LaTeX-to-HTML conversion, leaving just \"O( n)\" which is mathematically wrong (Merkle proof length is log n, one sibling per tree level, not linear).",
       "evidence": "HTML L137: \"Anyone can independently verify the proof in \\(O( n)\\) hash operations\". HTML L250 (Solutions C2): same error.",
-      "expected": "O(log n) \u2014 LaTeX L9627 and L9811 both correctly render as $O(\\log n)$.",
+      "expected": "O(log n) — LaTeX L9627 and L9811 both correctly render as $O(\\log n)$.",
       "created": "2026-04-17T20:52:56Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Added \\\\log back in both O() expressions at lines 137 and 250.",
       "fix_files": [
         "ch15.html"
       ],
       "verified": false,
       "verified_at": null,
-      "learning": "Complexity expressions like 'O(log n)' need their \\log preserved through LaTeX\u2192HTML conversion. A bare 'O(n)' where the source said 'O(\\log n)' is a content correctness bug, not formatting.",
-      "learning_promoted": false
+      "learning": "Complexity expressions like 'O(log n)' need their \\log preserved through LaTeX→HTML conversion. A bare 'O(n)' where the source said 'O(\\log n)' is a content correctness bug, not formatting.",
+      "learning_promoted": true
     },
     {
       "id": "ch15-002",
-      "location": "LaTeX L9635 / ch15.html ~\u00a715.5.4",
+      "location": "LaTeX L9635 / ch15.html ~§15.5.4",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "low",
@@ -48,7 +48,7 @@
       "evidence": "Text mentions the prefix but does not elaborate on its placement in the coinbase or its 4-byte OP_RETURN header function.",
       "expected": "Expand: aa21a9ed is the 4-byte OP_RETURN tag that marks the witness commitment output in the coinbase transaction; miners must include this for blocks containing SegWit transactions.",
       "created": "2026-04-17T20:58:09Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "HTML edit (prior) + LaTeX L9635 expanded to explain aa21a9ed role, 32-byte commitment hash, and BIP 141 coinbase requirement. PDF rebuilt.",
       "fix_files": [
         "ch* .html (prior)",
@@ -58,7 +58,7 @@
       "verified": false,
       "verified_at": null,
       "learning": "Magic prefixes (aa21a9ed, fabe6d6d, 6f6d6e69) need a one-sentence explanation on first appearance: what protocol it identifies and which BIP/spec defines it. Just citing the bytes is insufficient.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch15-003",
@@ -68,11 +68,11 @@
       "severity": "low",
       "format": "html",
       "status": "fixed",
-      "description": "LaTeX exercise C2 asks how OpenTimestamps uses a 40-byte OP_RETURN while discussion/solutions center on a 32-byte Merkle root. The 40-byte figure is likely including the 8 byte protocol overhead (tagged commitment) but this isn\u2019t reconciled for the reader.",
+      "description": "LaTeX exercise C2 asks how OpenTimestamps uses a 40-byte OP_RETURN while discussion/solutions center on a 32-byte Merkle root. The 40-byte figure is likely including the 8 byte protocol overhead (tagged commitment) but this isn’t reconciled for the reader.",
       "evidence": "LaTeX L9741 asks about 40-byte OP_RETURN; solution reasons about 32-byte Merkle root.",
       "expected": "Reconcile: state OP_RETURN is 40 bytes total (8-byte OpenTimestamps tag + 32-byte Merkle root) or adjust the exercise wording to match the solution.",
       "created": "2026-04-17T20:58:09Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "HTML edit (prior) + LaTeX L9741 reconciled 40-byte OP_RETURN payload (8-byte tagged-commitment overhead + 32-byte Merkle root). PDF rebuilt.",
       "fix_files": [
         "ch* .html (prior)",
@@ -82,11 +82,11 @@
       "verified": false,
       "verified_at": null,
       "learning": "Exercise prompts and solutions must reconcile to the body text's specific values. If body says 32-byte Merkle root but the exercise asks about a 40-byte payload, the exercise must explicitly account for the 8-byte commitment overhead. Numeric reconciliation across chapter-and-exercise pairs is a parity check.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch15-004",
-      "location": "ch15.html / \u00a715.2 OP_RETURN Output Anatomy table",
+      "location": "ch15.html / §15.2 OP_RETURN Output Anatomy table",
       "category": "ux-katex",
       "dimension": "ux-deploy",
       "severity": "high",
@@ -96,30 +96,30 @@
       "evidence": "<tr><th>OutputGreen8pt8pt</th><th><code>00...00</code></th>...",
       "expected": "",
       "created": "2026-04-25T11:32:51Z",
-      "updated": "2026-04-25T11:35:30Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Replaced first column with proper inline-block <span> swatches at the RGB values from \\definecolor (#009646 OutputGreen, #008064 VarintTeal, #50a000 ScriptPubKeyLime). Converted all rows from <th> to <td> since they're data, not headers. Verified ch15 is the only file with this pattern.",
       "fix_files": [
         "txbook/ch15.html"
       ],
       "verified": true,
       "verified_at": "2026-04-25T11:32:51Z",
-      "learning": "When a markdown\u2192HTML converter mangles a LaTeX macro into literal text, the leaked bytes are a fingerprint \u2014 grep all chapters with the leaked string before declaring done.",
-      "learning_promoted": false
+      "learning": "When a markdown→HTML converter mangles a LaTeX macro into literal text, the leaked bytes are a fingerprint — grep all chapters with the leaked string before declaring done.",
+      "learning_promoted": true
     },
     {
       "id": "ch15-005",
-      "location": "ch15.html \u00a715.3.1 (new) / LaTeX \u00a715.3 + label sec:v30-datacarrier",
+      "location": "ch15.html §15.3.1 (new) / LaTeX §15.3 + label sec:v30-datacarrier",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "med",
       "format": "both",
       "status": "verified",
-      "description": "Chapter's history of the OP_RETURN data limit stopped at v0.11 (2015) with no coverage of Bitcoin Core 30's October 10, 2025 change that raised the default -datacarriersize from 83 to 100,000 and allowed multiple OP_RETURN outputs per transaction. d5000's 'Three Doors' framework was also misplaced in ch19 \u00a719.6.7 instead of ch15.",
-      "evidence": "Original \u00a715.3 history table had only 0.9.0 and 0.11.0+ rows; no v30 mention anywhere in ch15.",
+      "description": "Chapter's history of the OP_RETURN data limit stopped at v0.11 (2015) with no coverage of Bitcoin Core 30's October 10, 2025 change that raised the default -datacarriersize from 83 to 100,000 and allowed multiple OP_RETURN outputs per transaction. d5000's 'Three Doors' framework was also misplaced in ch19 §19.6.7 instead of ch15.",
+      "evidence": "Original §15.3 history table had only 0.9.0 and 0.11.0+ rows; no v30 mention anywhere in ch15.",
       "expected": "",
       "created": "2026-04-25T11:32:51Z",
-      "updated": "2026-04-25T11:48:24Z",
-      "fix": "Added 2025 row to history table. Created new \u00a715.3.1 'Bitcoin Core 30: Opening Door 3' with PR #32406 details (release date 2025-10-10 verified via WebFetch to bitcoincore.org/en/releases/30.0/), Three Doors framework moved here from ch19, Greg Maxwell's 'actively harmful' quote, and pooya87 counter-argument. Replaced ch19 \u00a719.6.7 with brief 'Inscriptions Are Door 2' back-reference. Updated \u00a715.6 vs-Witness table to post-v30 framing. Added two bullets to \u00a715.8 summary. Pair-edited LaTeX, rebuilt PDF (2-pass), deployed.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Added 2025 row to history table. Created new §15.3.1 'Bitcoin Core 30: Opening Door 3' with PR #32406 details (release date 2025-10-10 verified via WebFetch to bitcoincore.org/en/releases/30.0/), Three Doors framework moved here from ch19, Greg Maxwell's 'actively harmful' quote, and pooya87 counter-argument. Replaced ch19 §19.6.7 with brief 'Inscriptions Are Door 2' back-reference. Updated §15.6 vs-Witness table to post-v30 framing. Added two bullets to §15.8 summary. Pair-edited LaTeX, rebuilt PDF (2-pass), deployed.",
       "fix_files": [
         "txbook/ch15.html",
         "txbook/ch19.html",
@@ -127,22 +127,22 @@
       ],
       "verified": true,
       "verified_at": "2026-04-25T11:32:51Z",
-      "learning": "For protocol release histories, default to including the most recent change with explicit date + PR number. Verify the date via WebFetch to bitcoincore.org/en/releases/<version>/ \u2014 the bitcoindev archive scopes to debate, not release tracking. When relocating a framework between chapters, the destination gets the full treatment and the origin gets a back-reference, not a delete.",
-      "learning_promoted": false
+      "learning": "For protocol release histories, default to including the most recent change with explicit date + PR number. Verify the date via WebFetch to bitcoincore.org/en/releases/<version>/ — the bitcoindev archive scopes to debate, not release tracking. When relocating a framework between chapters, the destination gets the full treatment and the origin gets a back-reference, not a delete.",
+      "learning_promoted": true
     },
     {
       "id": "ch15-006",
-      "location": "ch15.html \u00a715.5.1 / LaTeX L9821 + L9830",
+      "location": "ch15.html §15.5.1 / LaTeX L9821 + L9830",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "low",
       "format": "both",
       "status": "verified",
-      "description": "Inconsistent token-standard naming: 'TRC-20 on Tron, ERC-20 on Ethereum, SPL on Solana, and TON close behind' breaks the pattern \u2014 TON listed as bare chain name without its token standard. Same issue in the second occurrence in the \u00a715.5.1 history box.",
+      "description": "Inconsistent token-standard naming: 'TRC-20 on Tron, ERC-20 on Ethereum, SPL on Solana, and TON close behind' breaks the pattern — TON listed as bare chain name without its token standard. Same issue in the second occurrence in the §15.5.1 history box.",
       "evidence": "...SPL on Solana, and TON close behind. / ...Solana (SPL), and TON, with smaller issuance...",
       "expected": "",
       "created": "2026-04-25T11:32:51Z",
-      "updated": "2026-04-25T11:48:24Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Both occurrences updated: first to 'and Jetton on TON close behind' (parallel construction), second to 'TON (Jetton)' to match SPL/ERC-20 parenthetical pattern. Jetton (TEP-74) is TON's native token standard. Pair-edited LaTeX, rebuilt PDF, deployed.",
       "fix_files": [
         "txbook/ch15.html",
@@ -151,7 +151,7 @@
       "verified": true,
       "verified_at": "2026-04-25T11:32:51Z",
       "learning": "When listing items in a 'STANDARD on CHAIN' parallel construction, every entry needs both the standard name and the chain. Bare chain names break the pattern. Spot-check enumerations for parallel structure on every read-through.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch15-007",
@@ -164,7 +164,7 @@
       "description": "Counterparty specimen corrupt and mislabeled: hexbox strips to an odd hex-digit count (not decodable), and the payload after 6a 4c 4f (~80 bytes) contradicts 'OP_PUSHDATA1, push 79 bytes' (said twice).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Fix the specimen hex to the on-chain bytes and make the push-length label match.",
-      "fix": "Specimen corrected against on-chain tx 4c9d2979\u2026 (block 428,919): three spurious trailing hex chars ('94a') removed; payload now exactly 79 bytes, matching the OP_PUSHDATA1 label (which was right). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Specimen corrected against on-chain tx 4c9d2979… (block 428,919): three spurious trailing hex chars ('94a') removed; payload now exactly 79 bytes, matching the OP_PUSHDATA1 label (which was right). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch15.html",
         "bitcoin-transactions.tex"
@@ -184,10 +184,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch15.html L218",
-      "description": "'One 32-byte value, 32 WU on-chain \u2014 that's the total footprint' \u2014 output bytes are non-witness (4 WU/byte): the tip alone is 128 WU, full 43-byte output 172 WU, per the chapter's own table.",
+      "description": "'One 32-byte value, 32 WU on-chain — that's the total footprint' — output bytes are non-witness (4 WU/byte): the tip alone is 128 WU, full 43-byte output 172 WU, per the chapter's own table.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "43-byte output = 172 WU (43 vB).",
-      "fix": "'32 WU' \u2192 43-byte output / 172 WU. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'32 WU' → 43-byte output / 172 WU. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch15.html",
         "bitcoin-transactions.tex"
@@ -203,20 +203,20 @@
       "id": "ch15-009",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch15.html L91,327",
-      "description": "'all standard node policies reject OP_RETURN outputs with non-zero values' \u2014 Core's dust check exempts unspendable scripts; non-zero-value OP_RETURN outputs are standard and relayed.",
+      "description": "'all standard node policies reject OP_RETURN outputs with non-zero values' — Core's dust check exempts unspendable scripts; non-zero-value OP_RETURN outputs are standard and relayed.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "They're relayed (just economically pointless \u2014 the sats are burned).",
+      "expected": "They're relayed (just economically pointless — the sats are burned).",
       "fix": "Non-zero OP_RETURN policy claim corrected in both places: dust rule exempts unspendable outputs, they relay. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch15.html",
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -226,20 +226,20 @@
       "id": "ch15-010",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch15.html L127",
       "description": "'evolved through four stages' followed by a 3-row table (0.9.0, 0.11.0+, 30.0).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'three stages' or add the missing row (e.g. 0.10's 40-byte interlude).",
-      "fix": "'four stages' \u2192 'three stages' (matches the table). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'four stages' → 'three stages' (matches the table). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch15.html",
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -249,11 +249,11 @@
       "id": "ch15-011",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch15.html L318 vs L361",
-      "description": "C2 invents '8 bytes of tagged-commitment overhead plus a 32-byte Merkle root' \u2014 the chapter's specimen and C2's own solution show a bare 6a 20 + 32-byte root (34 bytes).",
+      "description": "C2 invents '8 bytes of tagged-commitment overhead plus a 32-byte Merkle root' — the chapter's specimen and C2's own solution show a bare 6a 20 + 32-byte root (34 bytes).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Bare 32-byte root, 34-byte scriptPubKey; remove the 8-byte claim.",
       "fix": "C2 corrected to the bare 32-byte Merkle-root payload (no invented 8-byte overhead). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -262,7 +262,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -272,20 +272,20 @@
       "id": "ch15-012",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch15.html L233",
-      "description": "'the first NFT minted on any blockchain, predating CryptoKitties by fifteen months' \u2014 predated by e.g. Quantum on Namecoin (May 2014) and 2015 Counterparty cards.",
+      "description": "'the first NFT minted on any blockchain, predating CryptoKitties by fifteen months' — predated by e.g. Quantum on Namecoin (May 2014) and 2015 Counterparty cards.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'among the earliest NFTs' / 'the first on Counterparty to reach fame' with the 2014 precedent noted.",
-      "fix": "'first NFT on any blockchain' \u2192 'among the earliest', noting Quantum on Namecoin (2014). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'first NFT on any blockchain' → 'among the earliest', noting Quantum on Namecoin (2014). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch15.html",
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -299,10 +299,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch15.html L222",
-      "description": "'This \"de-obfuscation\" was added\u2026' \u2014 what was added is obfuscation (ARC4); de-obfuscation is what the reader performs.",
+      "description": "'This \"de-obfuscation\" was added…' — what was added is obfuscation (ARC4); de-obfuscation is what the reader performs.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'obfuscation'.",
-      "fix": "'de-obfuscation' \u2192 'obfuscation'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'de-obfuscation' → 'obfuscation'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch15.html",
         "bitcoin-transactions.tex"
@@ -325,7 +325,7 @@
       "description": "B2 calls the 80-byte limit 'fixed' after Sec 15.3.1 documents the raise to 100,000 in Core 30.0.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Qualify: 'the long-standing 80-byte default (pre-30.0)'.",
-      "fix": "'fixed 80-byte limit' \u2192 'long-standing 80-byte default (pre-30.0)'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'fixed 80-byte limit' → 'long-standing 80-byte default (pre-30.0)'. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch15.html",
         "bitcoin-transactions.tex"
@@ -348,7 +348,7 @@
       "description": "Exercises/Solutions demoted to bare <p>.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "<h2> headings.",
-      "fix": "Exercises/Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Exercises/Solutions → <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch15.html"
       ],
@@ -358,12 +358,34 @@
       "learning_promoted": false,
       "verified": false,
       "verified_at": null
+    },
+    {
+      "id": "ch15-016",
+      "location": "ch15.html L192, L225",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "med",
+      "format": "html",
+      "status": "fixed",
+      "description": "Specimen box titles claim 'the genesis of USDT' and 'the first Rare Pepe ever'. The transactions are real and correctly contextualized (Omni asset 31, Counterparty card) but 'genesis'/'first ever' are unverifiable superlatives stated as fact.",
+      "evidence": "ch15.html:192, ch15.html:225",
+      "expected": "Softened titles that keep the real context without the absolute claim.",
+      "created": "2026-07-18T17:14:16Z",
+      "updated": "2026-07-18T17:24:41Z",
+      "fix": "VERIFIED instead of softened, per the book's own verify-don't-trust standard: Omni registry (api.omniexplorer.info/v1/property/31) confirms asset 31 creationtxid = 5ed3694e...dd53f in block 324,140 — the book's exact txid, so 'the genesis of USDT' is registry-documented and stays. Counterparty registry (api.counterparty.io) confirms RAREPEPE first_issuance_block_index = 428919 with the book's issuer address — 'the first Rare Pepe ever' stays. The sloppy tooltip provenance was corrected on both: tooltips now cite the Omni registry / Counterparty asset record as the authority, with mempool.space as the viewer.",
+      "fix_files": [
+        "ch15.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 3,
+    "fixed": 13,
     "verified": 3
   }
 }

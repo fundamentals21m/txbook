@@ -193,6 +193,10 @@
 
 <div class="toc">
 
+  <div class="toc-part">Front Matter</div>
+  <div class="toc-chapter"><span class="toc-num">0</span><span class="toc-title"><a href="frontmatter.html">Preface</a></span></div>
+  <div class="toc-desc">The book's approach — real transactions parsed byte by byte — plus reading paths and how the exercises work.</div>
+
   <div class="toc-part">Part I — Foundations</div>
   <div class="toc-chapter"><span class="toc-num">1</span><span class="toc-title"><a href="ch01.html">The Raw Transaction</a></span></div>
   <div class="toc-desc">Satoshi → Hal Finney, 275 bytes parsed byte by byte. Version, inputs, outputs, locktime.</div>
@@ -201,14 +205,14 @@
   <div class="toc-chapter"><span class="toc-num">3</span><span class="toc-title"><a href="ch03.html">Hashing and Signing</a></span></div>
   <div class="toc-desc">SHA-256d, sighash preimages, ECDSA, DER encoding, SIGHASH flags, ANYONECANPAY.</div>
 
-  <div class="toc-part">Part II — The Classic Era (2009–2017)</div>
+  <div class="toc-part"><a href="part2.html" style="color:inherit;text-decoration:none">Part II — The Classic Era (2009–2017)</a></div>
   <div class="toc-chapter"><span class="toc-num">4</span><span class="toc-title"><a href="ch04.html">Pay to Public Key (P2PK)</a></span></div>
   <div class="toc-desc">The original output type. Exposed keys, quantum implications, Genesis Block.</div>
   <div class="toc-chapter"><span class="toc-num">5</span><span class="toc-title"><a href="ch05.html">Pay to Public Key Hash (P2PKH)</a></span></div>
   <div class="toc-desc">The "1-address" revolution. Hash160, Base58Check, the quantum firewall.</div>
   <div class="toc-chapter"><span class="toc-num">6</span><span class="toc-title"><a href="ch06.html">Pay to Script Hash (P2SH)</a></span></div>
   <div class="toc-desc">BIP 16, "3-addresses," redeem scripts, two-phase evaluation.</div>
-  <div class="toc-chapter"><span class="toc-num">7</span><span class="toc-title"><a href="ch07.html">Multisig</a></span></div>
+  <div class="toc-chapter"><span class="toc-num">7</span><span class="toc-title"><a href="ch07.html">Multisig: The m-of-n Protocol</a></span></div>
   <div class="toc-desc">OP_CHECKMULTISIG, the off-by-one bug, m-of-n combinations.</div>
 
   <div class="toc-part">Part III — The SegWit Revolution (2017–2021)</div>
@@ -234,15 +238,15 @@
   <div class="toc-desc">Provably unspendable outputs, 80-byte data limit.</div>
   <div class="toc-chapter"><span class="toc-num">16</span><span class="toc-title"><a href="ch16.html">Timelocks: Programming in Time</a></span></div>
   <div class="toc-desc">nLockTime, CLTV, CSV, relative timelocks, HTLCs.</div>
-  <div class="toc-chapter"><span class="toc-num">17</span><span class="toc-title"><a href="ch17.html">RBF and CPFP: Fee Market</a></span></div>
+  <div class="toc-chapter"><span class="toc-num">17</span><span class="toc-title"><a href="ch17.html">RBF and CPFP: Navigating the Fee Market</a></span></div>
   <div class="toc-desc">Replace-by-fee, child-pays-for-parent, TRUC transactions, package relay.</div>
 
   <div class="toc-part">Part VI — Protocol Layer Transactions</div>
-  <div class="toc-chapter"><span class="toc-num">18</span><span class="toc-title"><a href="ch18.html">Lightning Network</a></span></div>
+  <div class="toc-chapter"><span class="toc-num">18</span><span class="toc-title"><a href="ch18.html">Lightning Network: Payment Channels</a></span></div>
   <div class="toc-desc">Funding, commitment, HTLC, cooperative close, force close, penalty.</div>
   <div class="toc-chapter"><span class="toc-num">19</span><span class="toc-title"><a href="ch19.html">Ordinals and Inscriptions</a></span></div>
   <div class="toc-desc">Ordinal theory, the envelope protocol, commit/reveal, inscription #0.</div>
-  <div class="toc-chapter"><span class="toc-num">20</span><span class="toc-title"><a href="ch20.html">Runes: Fungible Tokens</a></span></div>
+  <div class="toc-chapter"><span class="toc-num">20</span><span class="toc-title"><a href="ch20.html">Runes: Fungible Tokens on Bitcoin</a></span></div>
   <div class="toc-desc">Runestones, LEB128, etching, minting, edicts, cenotaphs.</div>
 
   <div class="toc-part">Appendices</div>
@@ -354,7 +358,7 @@
     </a>
     <a class="tool-card" href="anyonecanpay-demo/index.html">
       <div class="tool-icon">⚡</div>
-      <div class="tool-info"><h3>ANYONECANPAY Demo</h3><p>The real Block 207,733 assurance contract — the first 0x81 transaction on mainnet.</p></div>
+      <div class="tool-info"><h3>ANYONECANPAY Demo</h3><p>The real Block 207,733 assurance contract — one of the earliest 0x81 transactions on mainnet.</p></div>
     </a>
   </div>
 

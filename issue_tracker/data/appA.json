@@ -22,10 +22,10 @@
       "status": "fixed",
       "format": "html",
       "location": "appA.html L175",
-      "description": "Comparison operator dropped in conversion: 'Fail unless nLockTime top' \u2014 PDF reads 'Fail unless nLockTime \u2265 top (BIP 65)'.",
+      "description": "Comparison operator dropped in conversion: 'Fail unless nLockTime top' — PDF reads 'Fail unless nLockTime ≥ top (BIP 65)'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Fail unless nLockTime \u2265 top.",
-      "fix": "Restored \u2265 ('Fail unless nLockTime \u2265 top'). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "Fail unless nLockTime ≥ top.",
+      "fix": "Restored ≥ ('Fail unless nLockTime ≥ top'). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appA.html"
       ],
@@ -44,10 +44,10 @@
       "status": "fixed",
       "format": "html",
       "location": "appA.html L192",
-      "description": "Raw unresolved cross-reference label in visible text: '(Chapter 13, :checksigadd)' \u2014 PDF resolves to \u00a713.9.",
+      "description": "Raw unresolved cross-reference label in visible text: '(Chapter 13, :checksigadd)' — PDF resolves to §13.9.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "(Chapter 13, \u00a713.9).",
-      "fix": "':checksigadd' \u2192 '\u00a713.9'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "(Chapter 13, §13.9).",
+      "fix": "':checksigadd' → '§13.9'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appA.html"
       ],
@@ -62,11 +62,11 @@
       "id": "appA-003",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "appA.html L126",
-      "description": "'Results that overflow this range cause the script to fail' \u2014 oversized arithmetic RESULTS are pushed fine; failure occurs only when consumed as numeric inputs.",
+      "description": "'Results that overflow this range cause the script to fail' — oversized arithmetic RESULTS are pushed fine; failure occurs only when consumed as numeric inputs.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Operands are limited to 4 bytes; oversized results only fail when later used as numbers.",
       "fix": "Overflow claim corrected: oversized results push fine; failure only on numeric re-consumption. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -75,7 +75,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -85,7 +85,7 @@
       "id": "appA-004",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "appA.html L53",
@@ -98,7 +98,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -112,10 +112,10 @@
       "status": "fixed",
       "format": "both",
       "location": "appA.html L188",
-      "description": "OP_SUCCESS listed as OP_SUCCESS187\u2013254 only; BIP 342 also designates 80, 98, 126-129, 131-134, 137-138, 141-142, 149-153 (the formerly disabled opcodes become OP_SUCCESS in Tapscript).",
+      "description": "OP_SUCCESS listed as OP_SUCCESS187–254 only; BIP 342 also designates 80, 98, 126-129, 131-134, 137-138, 141-142, 149-153 (the formerly disabled opcodes become OP_SUCCESS in Tapscript).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "List all ranges / note the disabled\u2192OP_SUCCESS mapping.",
-      "fix": "OP_SUCCESS description now lists the additional BIP 342 ranges (80, 98, 126-129, \u2026). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "List all ranges / note the disabled→OP_SUCCESS mapping.",
+      "fix": "OP_SUCCESS description now lists the additional BIP 342 ranges (80, 98, 126-129, …). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "appA.html",
         "bitcoin-transactions.tex"
@@ -126,12 +126,34 @@
       "learning_promoted": false,
       "verified": false,
       "verified_at": null
+    },
+    {
+      "id": "appA-006",
+      "location": "appA.html opcode table (after L189)",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "The 'Complete Opcode Reference' covers every byte 0x00-0xfe but omits 0xff (OP_INVALIDOPCODE) — the one value that makes a script fail immediately if executed. A 'Complete' claim should cover all 256 values.",
+      "evidence": "appA.html:189 last row covers 0xbb-0xfe; no 0xff anywhere in the table",
+      "expected": "Row added for 0xff OP_INVALIDOPCODE.",
+      "created": "2026-07-18T17:14:16Z",
+      "updated": "2026-07-18T17:24:41Z",
+      "fix": "Added the 0xff row: OP_INVALIDOPCODE (255), invalid opcode that fails the script immediately if executed while an unexecuted branch containing it is unaffected; noted as the only byte with no assigned meaning. Table now covers all 256 values.",
+      "fix_files": [
+        "appA.html"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 0,
+    "fixed": 6,
     "verified": 0
   }
 }

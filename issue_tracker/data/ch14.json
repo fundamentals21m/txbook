@@ -23,10 +23,10 @@
       "format": "html",
       "status": "fixed",
       "description": "Text corruption/typo mid-paragraph",
-      "evidence": "Text reads: \"...chain of ownership extends backward, UTXO by UTXO, all the way to the moment each coin was created. But where does that chain begin? What transaction has no inputs to reference, no previous outputs to spend, no signatures to verify? sloppypar\" \u2014 nonsensical word \"sloppypar\" at end of sentence",
+      "evidence": "Text reads: \"...chain of ownership extends backward, UTXO by UTXO, all the way to the moment each coin was created. But where does that chain begin? What transaction has no inputs to reference, no previous outputs to spend, no signatures to verify? sloppypar\" — nonsensical word \"sloppypar\" at end of sentence",
       "expected": "Remove or correct the word \"sloppypar\" and complete the sentence",
       "created": "2026-04-17T20:52:28Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Removed leaked LaTeX command sloppypar from end of first paragraph.",
       "fix_files": [
         "ch14.html"
@@ -34,11 +34,11 @@
       "verified": false,
       "verified_at": null,
       "learning": "LaTeX commands like \\sloppypar, \\noindent, \\par leak into HTML when the converter doesn't strip them. Grep the HTML output for backslash-prefixed identifiers; any match is a leak that the converter missed.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch14-002",
-      "location": "ch14.html / \u00a714.3.1",
+      "location": "ch14.html / §14.3.1",
       "category": "ux-katex",
       "dimension": "ux-deploy",
       "severity": "high",
@@ -48,41 +48,41 @@
       "evidence": "<p><code>03</code>_push 3 bytes <code>40 d1 0c</code>_840,000 (LE)</p>",
       "expected": "",
       "created": "2026-04-25T11:32:51Z",
-      "updated": "2026-04-25T11:35:30Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Replaced with flexbox layout that stacks each code block over its label, mirroring \\underbrace{}_{} structure. LaTeX source already correct.",
       "fix_files": [
         "txbook/ch14.html"
       ],
       "verified": true,
       "verified_at": "2026-04-25T11:32:51Z",
-      "learning": "Markdown\u2192HTML converters drop \\underbrace into literal underscored prose; grep all chapters for this pattern when fixing one.",
-      "learning_promoted": false
+      "learning": "Markdown→HTML converters drop \\underbrace into literal underscored prose; grep all chapters for this pattern when fixing one.",
+      "learning_promoted": true
     },
     {
       "id": "ch14-003",
-      "location": "ch14.html / \u00a714.8",
+      "location": "ch14.html / §14.8",
       "category": "ux-katex",
       "dimension": "ux-deploy",
       "severity": "med",
       "format": "html",
       "status": "verified",
-      "description": "Section markers '*Exercises' and '*Solutions' rendered as literal <p>*Exercises</p> instead of <h2>. Same pattern affects 7 other chapters (ch05\u201307, ch16\u201319) per session-time scan.",
+      "description": "Section markers '*Exercises' and '*Solutions' rendered as literal <p>*Exercises</p> instead of <h2>. Same pattern affects 7 other chapters (ch05–07, ch16–19) per session-time scan.",
       "evidence": "<p>*Exercises</p>\n<p>*Solutions</p>",
       "expected": "",
       "created": "2026-04-25T11:32:51Z",
-      "updated": "2026-04-25T11:35:30Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Converted both <p>* prefixed lines to <h2> in ch14. Other chapters flagged but left for a separate sweep.",
       "fix_files": [
         "txbook/ch14.html"
       ],
       "verified": true,
       "verified_at": "2026-04-25T11:32:51Z",
-      "learning": "Conversion artifacts of \\section*{...} appear as <p>*Title</p>. Pattern present in ch05, ch06, ch07, ch16, ch17, ch18, ch19 \u2014 fix in batch when convenient.",
-      "learning_promoted": false
+      "learning": "Conversion artifacts of \\section*{...} appear as <p>*Title</p>. Pattern present in ch05, ch06, ch07, ch16, ch17, ch18, ch19 — fix in batch when convenient.",
+      "learning_promoted": true
     },
     {
       "id": "ch14-004",
-      "location": "ch14.html \u00a714.4.2 / LaTeX L9326",
+      "location": "ch14.html §14.4.2 / LaTeX L9326",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "med",
@@ -92,7 +92,7 @@
       "evidence": "Section header 'Output 1: RSK Merge-Mining (OP_RETURN)' + body asserting RSK semantics universally.",
       "expected": "",
       "created": "2026-04-25T11:32:51Z",
-      "updated": "2026-04-25T11:48:24Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Retitled to 'Output 1: Pool OP_RETURN (RSK Merge-Mining in This Block)'. Opened body with 'specific to block 840,000, not coinbases in general.' Added paragraph noting other pools may omit or use different sidechain. Pair-edited LaTeX, rebuilt PDF (3-pass), deployed.",
       "fix_files": [
         "txbook/ch14.html",
@@ -101,17 +101,17 @@
       "verified": true,
       "verified_at": "2026-04-25T11:32:51Z",
       "learning": "When parsing specimens, separate 'universal to this transaction type' from 'specific to this miner/pool/era/block.' Pool-chosen OP_RETURN outputs are pool-chosen, not coinbase-mandatory. Watch for section headers that imply universality ('Output 1: RSK Merge-Mining') when the body is actually specimen-specific.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch14-005",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch14.html L97 vs L127",
-      "description": "'the fabe6d6d prefix signals RSK/Rootstock merge-mining data' \u2014 0xfabe6d6d is the generic AuxPoW merged-mining magic; the chapter itself puts RSK's commitment in the RSKBLOCK: OP_RETURN.",
+      "description": "'the fabe6d6d prefix signals RSK/Rootstock merge-mining data' — 0xfabe6d6d is the generic AuxPoW merged-mining magic; the chapter itself puts RSK's commitment in the RSKBLOCK: OP_RETURN.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Describe fabe6d6d as the generic merged-mining marker.",
       "fix": "fabe6d6d described as the generic merged-mining magic; RSK pointed at its RSKBLOCK: output. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -120,7 +120,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -130,11 +130,11 @@
       "id": "ch14-006",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch14.html L143,244",
-      "description": "'Miners can vary this nonce \u2026 without changing any transaction content' \u2014 recomputing the commitment changes the coinbase scriptPubKey, its txid, and the Merkle root.",
+      "description": "'Miners can vary this nonce … without changing any transaction content' — recomputing the commitment changes the coinbase scriptPubKey, its txid, and the Merkle root.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Explain the nonce varies the commitment input, which flows into the coinbase output and block Merkle root.",
       "fix": "Witness-nonce claims qualified: no non-coinbase tx changes, but the coinbase and block Merkle root do (main text + P3). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -143,7 +143,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -153,20 +153,20 @@
       "id": "ch14-007",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch14.html L164",
-      "description": "Coinbase maturity called 'an absolute timelock at the consensus level' \u2014 the quoted check (nSpendHeight \u2212 coin.nHeight < 100) is relative/depth-based, like CSV.",
+      "description": "Coinbase maturity called 'an absolute timelock at the consensus level' — the quoted check (nSpendHeight − coin.nHeight < 100) is relative/depth-based, like CSV.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "'a relative (depth-based) consensus rule'.",
-      "fix": "'absolute timelock' \u2192 relative, depth-based consensus rule. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'absolute timelock' → relative, depth-based consensus rule. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch14.html",
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -176,20 +176,20 @@
       "id": "ch14-008",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch14.html L126",
-      "description": "'OP_RETURN RSKBLOCK:<41-byte hash>' \u2014 the hash is 32 bytes; 41 is the whole payload including the 9-byte prefix.",
+      "description": "'OP_RETURN RSKBLOCK:<41-byte hash>' — the hash is 32 bytes; 41 is the whole payload including the 9-byte prefix.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "RSKBLOCK: + 32-byte hash (41-byte payload).",
-      "fix": "'RSKBLOCK:<41-byte hash>' \u2192 'RSKBLOCK:<32-byte hash> (41-byte payload)'; placeholder escaped in HTML. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "'RSKBLOCK:<41-byte hash>' → 'RSKBLOCK:<32-byte hash> (41-byte payload)'; placeholder escaped in HTML. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch14.html",
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -203,10 +203,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch14.html L249",
-      "description": "'16.5 hours (100 blocks \u00d7 10 minutes)' \u2014 1,000 minutes \u2248 16.7 h (16 h 40 m).",
+      "description": "'16.5 hours (100 blocks × 10 minutes)' — 1,000 minutes ≈ 16.7 h (16 h 40 m).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "\u224816.7 hours.",
-      "fix": "16.5 \u2192 \u224816.7 hours. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "≈16.7 hours.",
+      "fix": "16.5 → ≈16.7 hours. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch14.html",
         "bitcoin-transactions.tex"
@@ -226,7 +226,7 @@
       "status": "fixed",
       "format": "both",
       "location": "ch14.html L85",
-      "description": "'Since block 227,835' for BIP 34 \u2014 that's the last v1 block; enforcement began at 227,931.",
+      "description": "'Since block 227,835' for BIP 34 — that's the last v1 block; enforcement began at 227,931.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Block 227,931 (enforcement) or rephrase.",
       "fix": "BIP 34 milestone corrected to block 227,931 (supermajority lock-in); also fixed the appE diagram label (both formats). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -246,7 +246,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 1,
+    "fixed": 7,
     "verified": 3
   }
 }

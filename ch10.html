@@ -4,24 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ch. 10: P2WSH: SegWit Script Hash — Every Byte Tells a Story</title>
-<meta name="description" content="SegWit for complex scripts — P2WSH raises the script size limit to 10,000 bytes with 32-byte SHA-256 witness programs.">
+<meta name="description" content="SegWit for complex scripts — P2WSH lifts the script size limit to 3,600 bytes with 32-byte SHA-256 witness programs.">
 <meta property="og:title" content="Every Byte Tells a Story — Chapter 10: P2WSH — SegWit Script Hash">
-<meta property="og:description" content="SegWit for complex scripts — P2WSH raises the script size limit to 10,000 bytes with 32-byte SHA-256 witness programs.">
+<meta property="og:description" content="SegWit for complex scripts — P2WSH lifts the script size limit to 3,600 bytes with 32-byte SHA-256 witness programs.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://txbook.magicinternetmath.com/ch10.html">
 <meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <meta property="og:site_name" content="Magic Internet Math">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Every Byte Tells a Story — Chapter 10: P2WSH — SegWit Script Hash">
-<meta name="twitter:description" content="SegWit for complex scripts — P2WSH raises the script size limit to 10,000 bytes with 32-byte SHA-256 witness programs.">
+<meta name="twitter:description" content="SegWit for complex scripts — P2WSH lifts the script size limit to 3,600 bytes with 32-byte SHA-256 witness programs.">
 <meta name="twitter:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
  function initKaTeX() {
@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <body>
 <header class="site-header">
  <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
- <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH" class="active">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH" class="active">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a><a href="appA.html" title="Appendix A">A</a><a href="appB.html" title="Appendix B">B</a><a href="appC.html" title="Appendix C">C</a><a href="appD.html" title="Appendix D">D</a><a href="appE.html" title="Appendix E">E</a><a href="appF.html" title="Appendix F">F</a><a href="appG.html" title="Appendix G">G</a></nav>
 </header>
 <div class="content-wrap">
  <span class="chapter-label">Part III · The SegWit Revolution</span>
@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <tr><td>ScriptSig</td><td>Sigs + redeem script</td><td><strong>Empty</strong> (0 bytes)</td></tr>
 <tr><td>Script location</td><td>scriptSig</td><td><strong>Witness</strong></td></tr>
 <tr><td>Weight per script byte</td><td>4 WU</td><td><strong>1 WU</strong></td></tr>
-<tr><td>Script size limit</td><td>520 bytes</td><td><strong>10,000 bytes</strong></td></tr>
+<tr><td>Script size limit</td><td>520 bytes (consensus)</td><td><strong>3,600 bytes (relay policy)</strong></td></tr>
 <tr><td>Signature digest</td><td>Legacy</td><td><strong><a href="https://bips.magicinternetmath.com/#/section/17" target="_blank" style="color:var(--bitcoin)" title="Study BIP 143 on Magic Internet Math">BIP 143</a></strong></td></tr>
 <tr><td>Address format</td><td><code>3…</code> (Base58Check)</td><td><code>bc1q…</code> (bech32)</td></tr>
 </table>
@@ -222,9 +222,9 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="box-title">The Witness Discount Magnified</div>
 <p>For P2WPKH (Chapter 9), the fee savings were 38%. For P2WSH multisig, the savings are 49%. The more data that moves to the witness, the greater the discount. A 2-of-3 multisig has 252 bytes of witness data versus P2WPKH's 107—more than twice as much data benefiting from the 4:1 discount.</p>
 </div>
-<h2 id="the-10-000-byte-script-limit"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">10.7</span>The 10,000-Byte Script Limit</h2>
+<h2 id="the-3-600-byte-script-limit"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">10.7</span>The 3,600-Byte Script Limit</h2>
 <p>P2SH imposes a 520-byte limit on the redeem script (the maximum data push in Bitcoin Script). This limits P2SH multisig to 15-of-15 (Chapter 7).</p>
-<p>P2WSH raises this limit to <strong>10,000 bytes</strong> for the witnessScript. The witnessScript is delivered in the witness, not as a data push in Script, so the 520-byte push limit does not apply. This enables:</p>
+<p>P2WSH removes that ceiling for the witnessScript. The witnessScript is delivered in the witness, not as a data push in Script, so the 520-byte push limit does not apply. Consensus imposes no size limit of its own; the practical ceiling is <strong>3,600 bytes</strong>, set by Bitcoin Core's relay policy (10,000 bytes before Core 26). This enables:</p>
 <ul>
 <li>Multisig configurations beyond 15-of-15 (though OP_CHECKMULTISIG still has a consensus limit of 20 keys)</li>
 <li>Complex scripts with multiple spending paths (hash-locked contracts, timelocked escrows)</li>
@@ -241,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>The <strong>scriptSig is empty</strong>, just like P2WPKH. All spending data lives in the witness.</li>
 <li><strong>SHA-256</strong> (not HASH160) provides 128 bits of collision resistance, protecting multi-path scripts from collision attacks.</li>
 <li>Fee savings are approximately <strong>49%</strong> for 2-of-3 multisig (190 vbytes vs 370 vbytes).</li>
-<li>The witnessScript limit is <strong>10,000 bytes</strong> (vs P2SH's 520 bytes), enabling more complex scripts.</li>
+<li>The witnessScript escapes P2SH's 520-byte consensus limit; Core relay policy caps it at <strong>3,600 bytes</strong> (10,000 before Core 26), still enabling far more complex scripts.</li>
 <li><a href="https://bips.magicinternetmath.com/#/section/17" target="_blank" style="color:var(--bitcoin)" title="Study BIP 143 on Magic Internet Math">BIP 143</a>'s digest algorithm applies to all P2WSH signature verification.</li>
 </ul>
 <h2 style="margin-top:2rem">P2WSH Exercises</h2>
@@ -251,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li>How does <a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a> distinguish P2WPKH from P2WSH when both use witness version 0?</li>
 <li>What hash function is used for the P2WSH witness program? Why not HASH160?</li>
 <li>What is the dummy item in the witness, and why is it required?</li>
-<li>What is the maximum size of a witnessScript in P2WSH?</li>
+<li>Under Bitcoin Core's standardness (relay) policy, what is the maximum size of a witnessScript in P2WSH?</li>
 </ol>
 <h3>Hands-On (H)</h3>
 <ol>
@@ -281,7 +281,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p><strong>L2.</strong> By the witness program length. A 20-byte program is P2WPKH; a 32-byte program is P2WSH. Any other length for version 0 causes the script to fail.</p>
 <p><strong>L3.</strong> SHA-256 (32 bytes), providing 128 bits of collision resistance. HASH160 provides only 80 bits of collision resistance, which is insufficient for scripts with multiple spending paths where an attacker might craft a collision.</p>
 <p><strong>L4.</strong> The empty dummy item (<code>0x00</code>) is consumed by OP_CHECKMULTISIG's off-by-one bug—it pops \(n + m + 3\) items instead of \(n + m + 2\). <a href="https://bips.magicinternetmath.com/#/section/19" target="_blank" style="color:var(--bitcoin)" title="Study BIP 147 on Magic Internet Math">BIP 147</a> (NULLDUMMY) requires this extra item to be empty.</p>
-<p><strong>L5.</strong> 10,000 bytes. This is much larger than P2SH's 520-byte limit and enables complex multi-path scripts.</p>
+<p><strong>L5.</strong> 3,600 bytes under current Core relay policy (10,000 bytes before Core 26). Consensus itself imposes no explicit size limit — but even the policy ceiling is far larger than P2SH's 520-byte consensus limit and enables complex multi-path scripts.</p>
 <p><strong>H1.</strong> From the 380-byte hex:</p>
 <ul>
 <li>Marker + flag: 2 bytes.</li>
@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>Savings: \(480 - 194 = 286\) vbytes, a <strong>59.6%</strong> reduction.</p>
 <p><strong>P1.</strong> Consider a 2-of-2 multisig P2WSH where Alice and Bob each hold one key. Under HASH160 (80-bit collision resistance), Alice could—in principle—run a birthday search <em>at setup time</em>: generate huge families of both innocent-looking 2-of-2 scripts and malicious single-key scripts (<code>OP_CHECKSIG</code> with only her key), hunting for any cross-pair with the same HASH160. After \(2^{80}\) operations she would expect to find such a pair, propose the innocent half to Bob, and later reveal the malicious twin, spending the funds unilaterally. (Against a <em>fixed</em> legitimate script, a second-preimage search would cost \(2^{160}\).) With SHA-256 (128-bit collision resistance), this attack requires \(2^{128}\) operations—far beyond any foreseeable computation. For P2WPKH, the "script" is implicit (a single key), so there is no second spending path for the attacker to exploit via collision.</p>
 <p><strong>P2.</strong> The fee savings come from the witness discount: witness bytes cost 1 WU while non-witness bytes cost 4 WU. The more data that moves to the witness, the greater the absolute and percentage savings. For P2WPKH, 107 bytes move to the witness (38% savings). For 2-of-3 P2WSH, 252 bytes move (49% savings). For 3-of-5 P2WSH, 395 bytes move (60% savings). In general, the savings approach 75% as the ratio of witness to non-witness data grows (the theoretical maximum when all transaction data is witness data, reducing weight by a factor of 4).</p>
-<p><strong>P3.</strong> In P2SH, the redeem script is pushed onto the stack as a single data element using a push opcode. Bitcoin Script limits any single push operation to 520 bytes, so the redeem script cannot exceed this. In P2WSH, the witnessScript is not pushed by a Script opcode—it is delivered as a separate witness stack item and handled by special-case consensus code (<a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>). The consensus code imposes its own limit (10,000 bytes) rather than relying on Script's push-size constraint.</p>
+<p><strong>P3.</strong> In P2SH, the redeem script is pushed onto the stack as a single data element using a push opcode. Bitcoin Script limits any single push operation to 520 bytes, so the redeem script cannot exceed this. In P2WSH, the witnessScript is not pushed by a Script opcode—it is delivered as a separate witness stack item and handled by special-case consensus code (<a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a>). Consensus imposes no size limit of its own on the witnessScript; the practical limit comes from Bitcoin Core's relay policy (3,600 bytes today, 10,000 bytes before Core 26) rather than from Script's push-size constraint.</p>
 <p><strong>C1.</strong> The recipient of Output 0 may use a wallet that only supports P2SH addresses (a <code>3</code>-address). The sender creates whatever output type the recipient's address specifies. Output 1 is the change output, sent back to the sender's own P2WSH address. Mixed output types are common during transition periods when not all wallets support the same address formats.</p>
 <p><strong>C2.</strong> 2-of-2 P2WSH:</p>
 <ul>

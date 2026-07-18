@@ -16,18 +16,18 @@
   "issues": [
     {
       "id": "ch04-001",
-      "location": "ch04 \u00a74.5 / LaTeX ch04",
+      "location": "ch04 §4.5 / LaTeX ch04",
       "category": "parity",
       "dimension": "parity",
       "severity": "high",
       "format": "latex",
       "status": "fixed",
-      "description": "Section missing from LaTeX. HTML ch04 has \u00a74.5 The 130-Character Address, a ~350-word motivation section explaining why raw public keys failed as human-shareable identifiers (no checksum, no version byte, no visual distinction, etc.) and bridging into ch5 P2PKH. LaTeX jumped from IP-to-IP Payments straight to The Exposed Key Problem, omitting this motivation entirely.",
-      "evidence": "HTML h2: \u00a74.5 The 130-Character Address. LaTeX ch04 sections before fix: ... IP-to-IP Payments, The Exposed Key Problem (no 130-char section).",
+      "description": "Section missing from LaTeX. HTML ch04 has §4.5 The 130-Character Address, a ~350-word motivation section explaining why raw public keys failed as human-shareable identifiers (no checksum, no version byte, no visual distinction, etc.) and bridging into ch5 P2PKH. LaTeX jumped from IP-to-IP Payments straight to The Exposed Key Problem, omitting this motivation entirely.",
+      "evidence": "HTML h2: §4.5 The 130-Character Address. LaTeX ch04 sections before fix: ... IP-to-IP Payments, The Exposed Key Problem (no 130-char section).",
       "expected": "LaTeX must contain \\section{The 130-Character ``Address} between IP-to-IP Payments and The Exposed Key Problem.",
       "created": "2026-04-18T11:33:20Z",
-      "updated": "2026-04-25T11:53:05Z",
-      "fix": "Ported full HTML section content to LaTeX with native formatting (historybox for From Patent to Protocol, math display for Schnorr linearity equation, itemize lists for key-path/script-path and BIP layering). PDF rebuilt \u2014 343 pages (was 340). TOC confirms \u00a712.1 on body p179 and \u00a74.5 on body p86; rendered pages verified via pdftoppm.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Ported full HTML section content to LaTeX with native formatting (historybox for From Patent to Protocol, math display for Schnorr linearity equation, itemize lists for key-path/script-path and BIP layering). PDF rebuilt — 343 pages (was 340). TOC confirms §12.1 on body p179 and §4.5 on body p86; rendered pages verified via pdftoppm.",
       "fix_files": [
         "bitcoin-transactions.tex",
         "bitcoin-transactions.pdf"
@@ -35,35 +35,35 @@
       "verified": false,
       "verified_at": null,
       "learning": "Section-structure parity is the audit floor: when a chapter has sections in HTML that don't exist in LaTeX (or vice versa), that's a parity-HIGH finding regardless of word count. Compare section IDs / TOC entries before diffing prose.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch04-002",
-      "location": "ch04.html \u00a74.4 IP-to-IP Payments / LaTeX L3717-3733",
+      "location": "ch04.html §4.4 IP-to-IP Payments / LaTeX L3717-3733",
       "category": "parity",
       "dimension": "parity",
       "severity": "high",
       "format": "html",
       "status": "fixed",
-      "description": "LaTeX TikZ shows Alice's Node \u2192 port 8333 \u2192 Bob's Node, illustrating the peer-to-peer payment flow before Bitcoin addresses existed. HTML \u00a74.4 has a completely DIFFERENT flex diagram (scriptSig / scriptPubKey / TRUE) which is about script execution, not network communication. The HTML diagram appears to be a stale copy-paste from a different section.",
-      "evidence": "LaTeX: 2 boxes Alice's Node / Bob's Node with bidirectional arrows via port 8333. HTML: 3 boxes scriptSig / scriptPubKey / TRUE \u2014 unrelated content.",
-      "expected": "Replace HTML \u00a74.4 diagram with Alice's Node \u21c4 port 8333 \u21c4 Bob's Node structure to match LaTeX.",
+      "description": "LaTeX TikZ shows Alice's Node → port 8333 → Bob's Node, illustrating the peer-to-peer payment flow before Bitcoin addresses existed. HTML §4.4 has a completely DIFFERENT flex diagram (scriptSig / scriptPubKey / TRUE) which is about script execution, not network communication. The HTML diagram appears to be a stale copy-paste from a different section.",
+      "evidence": "LaTeX: 2 boxes Alice's Node / Bob's Node with bidirectional arrows via port 8333. HTML: 3 boxes scriptSig / scriptPubKey / TRUE — unrelated content.",
+      "expected": "Replace HTML §4.4 diagram with Alice's Node ⇄ port 8333 ⇄ Bob's Node structure to match LaTeX.",
       "created": "2026-04-18T12:17:35Z",
-      "updated": "2026-04-25T11:53:05Z",
-      "fix": "Replaced HTML \u00a74.4 flex diagram (scriptSig/scriptPubKey/TRUE, wrong content for this section) with Alice's Node \u21c4 port 8333 \u21c4 Bob's Node flow matching LaTeX TikZ. Shows 3 labeled arrows: TCP connect, fresh public key (dashed), P2PK transaction broadcast.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Replaced HTML §4.4 flex diagram (scriptSig/scriptPubKey/TRUE, wrong content for this section) with Alice's Node ⇄ port 8333 ⇄ Bob's Node flow matching LaTeX TikZ. Shows 3 labeled arrows: TCP connect, fresh public key (dashed), P2PK transaction broadcast.",
       "fix_files": [
         "ch*.html"
       ],
       "verified": false,
       "verified_at": null,
       "learning": "Visual flow diagrams (TikZ in LaTeX, flex/grid in HTML) are first-class content. A diagram showing wrong content in one format while the other shows correct content is a parity bug, not a presentation choice.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch04-003",
       "category": "content-math",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch04.html L122 (and L461-470)",
@@ -76,7 +76,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -86,20 +86,20 @@
       "id": "ch04-004",
       "category": "content-math",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch04.html L420 (solution L5)",
-      "description": "'67 \u2212 35 = 32 bytes per output (exactly the y-coordinate that was removed, plus the 32-byte difference\u2026)' \u2014 presents the same 32 bytes twice as additive components.",
+      "description": "'67 − 35 = 32 bytes per output (exactly the y-coordinate that was removed, plus the 32-byte difference…)' — presents the same 32 bytes twice as additive components.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "The 32-byte saving IS the dropped y-coordinate (= the 65\u219233 key-size difference); remove 'plus'.",
-      "fix": "Removed the double-count: y-coordinate = the 65\u221233 difference, stated as equivalent not additive. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "The 32-byte saving IS the dropped y-coordinate (= the 65→33 key-size difference); remove 'plus'.",
+      "fix": "Removed the double-count: y-coordinate = the 65−33 difference, stated as equivalent not additive. Applied to ch HTML and bitcoin-transactions.tex (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch04.html",
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -132,20 +132,20 @@
       "id": "ch04-006",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch04.html L124 (Sec 4.x Block 170 trace); tex L3549",
-      "description": "Found during fix pass (same class as ch01 B1): 'When a node validates this input, it concatenates the scriptSig and the scriptPubKey into a single program' \u2014 present tense for the pre-2010 concatenation model, contradicting ch02.",
+      "description": "Found during fix pass (same class as ch01 B1): 'When a node validates this input, it concatenates the scriptSig and the scriptPubKey into a single program' — present tense for the pre-2010 concatenation model, contradicting ch02.",
       "evidence": "Verified in both formats before fix.",
       "expected": "Historical framing: 2009-era nodes concatenated; modern nodes run two phases.",
-      "fix": "Reworded to '2009-era node validated\u2026 concatenated\u2026 \u2014 modern nodes run the two phases separately (Chapter 2)'. Both formats. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Reworded to '2009-era node validated… concatenated… — modern nodes run the two phases separately (Chapter 2)'. Both formats. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch04.html",
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-04T10:30:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -155,7 +155,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 2,
+    "fixed": 6,
     "verified": 0
   }
 }

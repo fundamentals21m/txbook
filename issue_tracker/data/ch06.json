@@ -44,9 +44,9 @@
       "status": "fixed",
       "format": "html",
       "location": "ch06.html L256 (also 59,75,252)",
-      "description": "Unescaped '<push 22 bytes>' parses as an HTML tag and vanishes \u2014 the solution's scriptSig loses its leading element. L59/75/252 same pattern (render by luck, still invalid).",
+      "description": "Unescaped '<push 22 bytes>' parses as an HTML tag and vanishes — the solution's scriptSig loses its leading element. L59/75/252 same pattern (render by luck, still invalid).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Escape all as &lt;\u2026&gt;.",
+      "expected": "Escape all as &lt;…&gt;.",
       "fix": "Escaped '<push 22 bytes>' and '<20-byte witness program>' placeholders. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch06.html"
@@ -69,7 +69,7 @@
       "description": "Both stack-execution traces (Sec 6.5.1/6.5.2) and the Sec 6.7 size table left as pipe-delimited paragraphs while identical content types in ch05/ch07 are real tables.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Convert all three to <table> markup.",
-      "fix": "All three pipe-paragraph blocks (both execution traces + \u00a76.7 size table) converted to real tables. Plus ch02's 13 pipe blocks (opcode tables, encoding tables, comparison tables). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "All three pipe-paragraph blocks (both execution traces + §6.7 size table) converted to real tables. Plus ch02's 13 pipe blocks (opcode tables, encoding tables, comparison tables). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch06.html",
         "ch02.html"
@@ -85,11 +85,11 @@
       "id": "ch06-004",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch06.html L224 (solution L5)",
-      "description": "Fee answer requires the input value 25,605,948 sats, which appears nowhere in the chapter or specimen annotations \u2014 the exercise is unanswerable from the book. (Arithmetic is internally consistent.)",
+      "description": "Fee answer requires the input value 25,605,948 sats, which appears nowhere in the chapter or specimen annotations — the exercise is unanswerable from the book. (Arithmetic is internally consistent.)",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "State the prevout value in the specimen prose (verify on-chain first), or rewrite L5 to give it.",
       "fix": "L5 made answerable: solution now states the 25,605,948-sat prevout must be looked up in the referenced tx (verified on-chain via mempool.space: input 25,605,948, fee 62,000). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -98,7 +98,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -108,7 +108,7 @@
       "id": "ch06-005",
       "category": "content-hex",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "html",
       "location": "ch06.html L197",
@@ -120,7 +120,7 @@
         "ch06.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -130,19 +130,19 @@
       "id": "ch06-006",
       "category": "parity",
       "dimension": "parity",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "html",
       "location": "ch06.html L186,219",
       "description": "Literal '*Exercises' / '*Solutions' paragraphs.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "<h2> headings.",
-      "fix": "*Exercises/*Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "*Exercises/*Solutions → <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch06.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -156,7 +156,7 @@
       "status": "fixed",
       "format": "html",
       "location": "ch06.html L242",
-      "description": "Misnested '<strong><code>3735esnd\u2026</strong></code>'.",
+      "description": "Misnested '<strong><code>3735esnd…</strong></code>'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Properly nested tags.",
       "fix": "Fixed tag nesting. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -174,7 +174,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 0,
+    "fixed": 7,
     "verified": 0
   }
 }

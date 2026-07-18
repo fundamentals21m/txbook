@@ -16,35 +16,35 @@
   "issues": [
     {
       "id": "ch13-001",
-      "location": "ch13.html \u00a713 / LaTeX L8574-8598",
+      "location": "ch13.html §13 / LaTeX L8574-8598",
       "category": "parity",
       "dimension": "parity",
       "severity": "med",
       "format": "html",
       "status": "fixed",
-      "description": "LaTeX shows a Merkle tree with a revealed TapLeaf and a hidden sibling branch \u2014 illustrating how Taproot script path only reveals the used leaf. HTML has no such diagram.",
+      "description": "LaTeX shows a Merkle tree with a revealed TapLeaf and a hidden sibling branch — illustrating how Taproot script path only reveals the used leaf. HTML has no such diagram.",
       "evidence": "LaTeX TikZ: Root with Leaf (revealed) and Sibling (hidden) branches. HTML: no flex diagram for this concept.",
       "expected": "Port the TapLeaf/hidden-sibling diagram to HTML.",
       "created": "2026-04-18T12:17:35Z",
-      "updated": "2026-04-25T11:53:05Z",
-      "fix": "Added 3-node TapLeaf/hidden-sibling tree visualization at the start of \u00a713.8 The Hidden Sibling matching LaTeX TikZ L8574-8598. Root with revealed TapLeaf (green, <pk> OP_CHECKSIG) and hidden sibling (red dashed, script unknown). Makes the privacy concept visible.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Added 3-node TapLeaf/hidden-sibling tree visualization at the start of §13.8 The Hidden Sibling matching LaTeX TikZ L8574-8598. Root with revealed TapLeaf (green, <pk> OP_CHECKSIG) and hidden sibling (red dashed, script unknown). Makes the privacy concept visible.",
       "fix_files": [
         "ch*.html"
       ],
       "verified": false,
       "verified_at": null,
-      "learning": "Merkle-tree visualizations need consistent node count and labels across formats. A LaTeX tree showing 3 specific nodes (revealed leaf, hidden sibling, root) requires HTML to show the same 3 nodes \u2014 not a generic 'tree' icon or a different node count.",
-      "learning_promoted": false
+      "learning": "Merkle-tree visualizations need consistent node count and labels across formats. A LaTeX tree showing 3 specific nodes (revealed leaf, hidden sibling, root) requires HTML to show the same 3 nodes — not a generic 'tree' icon or a different node count.",
+      "learning_promoted": true
     },
     {
       "id": "ch13-002",
-      "location": "ch13.html \u00a713.7 / LaTeX L8644-8665",
+      "location": "ch13.html §13.7 / LaTeX L8644-8665",
       "category": "parity",
       "dimension": "parity",
       "severity": "low",
       "format": "html",
       "status": "fixed",
-      "description": "LaTeX shows 5-step script-path verification: TapScript \u2192 Control block \u2192 Merkle root \u2192 Tweak Q' = P + tG \u2192 Check Q' = Q. HTML has an ordered list of 5 numbered steps as plain text near \u00a7Step 5 Compare with the Output, but NO flex box diagram with the arrow flow. The structural visualization is missing.",
+      "description": "LaTeX shows 5-step script-path verification: TapScript → Control block → Merkle root → Tweak Q' = P + tG → Check Q' = Q. HTML has an ordered list of 5 numbered steps as plain text near §Step 5 Compare with the Output, but NO flex box diagram with the arrow flow. The structural visualization is missing.",
       "evidence": "LaTeX: 5-node horizontal pipeline with arrows. HTML: ordered list of prose steps.",
       "expected": "Add a flex-row pipeline diagram in HTML mirroring the 5-node LaTeX flow; can augment the existing prose list.",
       "created": "2026-04-18T12:17:35Z",
@@ -58,7 +58,7 @@
     },
     {
       "id": "ch13-003",
-      "location": "ch13.html \u00a713 / LaTeX L8748-8774",
+      "location": "ch13.html §13 / LaTeX L8748-8774",
       "category": "parity",
       "dimension": "parity",
       "severity": "low",
@@ -78,7 +78,7 @@
     },
     {
       "id": "ch13-004",
-      "location": "ch13.html \u00a713 / LaTeX L8955-8969",
+      "location": "ch13.html §13 / LaTeX L8955-8969",
       "category": "parity",
       "dimension": "parity",
       "severity": "low",
@@ -100,40 +100,40 @@
     },
     {
       "id": "ch13-005",
-      "location": "ch13.html \u00a713.5 and \u00a713 Solutions",
+      "location": "ch13.html §13.5 and §13 Solutions",
       "category": "ux-katex",
       "dimension": "ux-deploy",
       "severity": "med",
       "format": "html",
       "status": "fixed",
-      "description": "Font rendering in \u00a713.5 was broken in three places. (1) Two inline-math expressions used raw &amp; inside \\( ... \\): \\(\\texttt{c0} &amp; \\texttt{fe} = \\texttt{c0} = 192\\) and \\(\\texttt{c0} &amp; \\texttt{01} = 0\\). KaTeX decodes the HTML entity to a bare & character, which KaTeX interprets as an alignment separator \u2014 valid only inside array/align environments. Result: either a parse error (red raw source) or mis-spaced output. Same bug appeared twice more in the Solutions section (C1 answer). (2) The TapLeaf formula v \u2016 compact_size(|s|) \u2016 s was written in plain HTML with \\| outside any math delimiters, so the backslash-pipe rendered literally as \\| instead of as a concatenation operator.",
+      "description": "Font rendering in §13.5 was broken in three places. (1) Two inline-math expressions used raw &amp; inside \\( ... \\): \\(\\texttt{c0} &amp; \\texttt{fe} = \\texttt{c0} = 192\\) and \\(\\texttt{c0} &amp; \\texttt{01} = 0\\). KaTeX decodes the HTML entity to a bare & character, which KaTeX interprets as an alignment separator — valid only inside array/align environments. Result: either a parse error (red raw source) or mis-spaced output. Same bug appeared twice more in the Solutions section (C1 answer). (2) The TapLeaf formula v ‖ compact_size(|s|) ‖ s was written in plain HTML with \\| outside any math delimiters, so the backslash-pipe rendered literally as \\| instead of as a concatenation operator.",
       "evidence": "grep -nE '&amp;' inside \\( ... \\) in ch13.html returned 4 matches (L156, L157, L419, L420). grep for \\| outside math mode caught L176 pre-fix.",
       "expected": "Use \\mathbin{\\&} inside math mode (matches LaTeX source convention of \\mathbin{\\&}). Promote inline TapLeaf formula to display math \\[ ... \\] so the \\,\\|\\, concatenation operators render correctly.",
       "created": "2026-04-19T11:24:04Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "All four &amp; inside \\( ... \\) math blocks replaced with \\mathbin{\\&} matching LaTeX convention. TapLeaf tagged_hash line at L176 promoted to display math \\[ ... \\] with \\,\\|\\, concatenation operators; bullet prose about v, s, compact_size kept above the display. Full sweep of all chapters via Python regex confirmed zero remaining &amp; inside \\( ... \\) or \\[ ... \\] delimiters, so this bug class is resolved book-wide. Deployed.",
       "fix_files": [
         "ch13.html"
       ],
       "verified": false,
       "verified_at": null,
-      "learning": "Inside KaTeX inline math (\\(...\\)) HTML entities like &amp; do not render as logical-AND. Use \\mathbin{\\&} to mirror LaTeX convention. Even then, KaTeX may stack tokens vertically rather than render as a binary operator \u2014 fall back to pure HTML for bit-AND content.",
-      "learning_promoted": false
+      "learning": "Inside KaTeX inline math (\\(...\\)) HTML entities like &amp; do not render as logical-AND. Use \\mathbin{\\&} to mirror LaTeX convention. Even then, KaTeX may stack tokens vertically rather than render as a binary operator — fall back to pure HTML for bit-AND content.",
+      "learning_promoted": true
     },
     {
       "id": "ch13-006",
-      "location": "ch13.html \u00a713.5.1, \u00a713 Solutions; bitcoin-transactions.tex \u00a713.5.1",
+      "location": "ch13.html §13.5.1, §13 Solutions; bitcoin-transactions.tex §13.5.1",
       "category": "ux-katex",
       "dimension": "ux-deploy",
       "severity": "med",
       "format": "both",
       "status": "fixed",
-      "description": "Even after replacing &amp; with \\mathbin{\\&} inside KaTeX inline math, the rendering still failed \u2014 KaTeX parsed the expressions but output a vertical token stack (c0 / & / fe / = / c0 / = / 192). Separately, the user pointed out the expression c0 & fe = c0 is abstract: without the binary representation, it is non-obvious why the AND result equals c0. Both formats suffered: HTML had the rendering bug, and neither HTML nor LaTeX showed the binary expansion.",
-      "evidence": "Live ch13.html \u00a713.5.1 showed stacked tokens. Both formats lacked binary bit layouts.",
+      "description": "Even after replacing &amp; with \\mathbin{\\&} inside KaTeX inline math, the rendering still failed — KaTeX parsed the expressions but output a vertical token stack (c0 / & / fe / = / c0 / = / 192). Separately, the user pointed out the expression c0 & fe = c0 is abstract: without the binary representation, it is non-obvious why the AND result equals c0. Both formats suffered: HTML had the rendering bug, and neither HTML nor LaTeX showed the binary expansion.",
+      "evidence": "Live ch13.html §13.5.1 showed stacked tokens. Both formats lacked binary bit layouts.",
       "expected": "Replace KaTeX inline math with plain HTML/code for the bit-AND expressions. Add explicit binary-expansion tables: one showing c0 split into leaf version (bits 1-7) + parity (bit 0); one for c0 AND fe; one for c0 AND 01. Mirror in LaTeX so the PDF has the same pedagogical clarity.",
       "created": "2026-04-20T10:43:53Z",
-      "updated": "2026-04-25T11:53:05Z",
-      "fix": "Rewrote \u00a713.5.1 to avoid KaTeX entirely for the bit-AND content. Added three styled monospace blocks in HTML (one packed-byte diagram showing the 8-bit layout of c0 with labels, two AND-mask tables for the two extractions) and equivalent verbatim blocks in LaTeX. Same fix propagated to the C1 solution where the same \\mathbin{\\&} expressions appeared. PDF rebuilt 3 passes, text-extract confirms c0 AND fe = 1100 0000 = c0 = 192 and c0 AND 01 = 0000 0000 = 0 land in the PDF. HTML deployed. KaTeX count for mathbin{&} now 0 in the live page.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Rewrote §13.5.1 to avoid KaTeX entirely for the bit-AND content. Added three styled monospace blocks in HTML (one packed-byte diagram showing the 8-bit layout of c0 with labels, two AND-mask tables for the two extractions) and equivalent verbatim blocks in LaTeX. Same fix propagated to the C1 solution where the same \\mathbin{\\&} expressions appeared. PDF rebuilt 3 passes, text-extract confirms c0 AND fe = 1100 0000 = c0 = 192 and c0 AND 01 = 0000 0000 = 0 land in the PDF. HTML deployed. KaTeX count for mathbin{&} now 0 in the live page.",
       "fix_files": [
         "ch13.html",
         "bitcoin-transactions.tex",
@@ -141,23 +141,23 @@
       ],
       "verified": false,
       "verified_at": null,
-      "learning": "When KaTeX fails to render a math expression cleanly even with correct macros, abandon KaTeX for that fragment. Use styled monospace blocks with explicit binary expansions instead. KaTeX correctness is not the only failure mode \u2014 visual layout failures count too.",
-      "learning_promoted": false
+      "learning": "When KaTeX fails to render a math expression cleanly even with correct macros, abandon KaTeX for that fragment. Use styled monospace blocks with explicit binary expansions instead. KaTeX correctness is not the only failure mode — visual layout failures count too.",
+      "learning_promoted": true
     },
     {
       "id": "ch13-007",
-      "location": "ch13.html \u00a713.5.1; bitcoin-transactions.tex \u00a713.5.1",
+      "location": "ch13.html §13.5.1; bitcoin-transactions.tex §13.5.1",
       "category": "ux-katex",
       "dimension": "ux-deploy",
       "severity": "med",
       "format": "both",
       "status": "fixed",
-      "description": "Previous ASCII underbrace diagram put a horizontal gap between the bits-1-7 bracket and the bit-0 bracket, implying the parity bit lived outside the 8-bit byte. Bit 0 is part of the same 8 bits \u2014 it's just the rightmost (least-significant) bit.",
+      "description": "Previous ASCII underbrace diagram put a horizontal gap between the bits-1-7 bracket and the bit-0 bracket, implying the parity bit lived outside the 8-bit byte. Bit 0 is part of the same 8 bits — it's just the rightmost (least-significant) bit.",
       "evidence": "Old diagram: 1 1 0 0 0 0 0 0 with \\______ ______/ and \\_/ underbraces separated by space. User read this as parity being a 9th bit outside the byte.",
       "expected": "Visualize the byte as a single contiguous row of 8 cells with no horizontal gap. Mark the field boundary by colour (HTML) or by an internal heavier rule (LaTeX). Labels below should span the number of cells they cover, but the cells stay touching. Include an explicit sentence noting bit 0 is the rightmost/LSB.",
       "created": "2026-04-20T10:54:26Z",
-      "updated": "2026-04-25T11:53:05Z",
-      "fix": "HTML: replaced ASCII pre-block with a <table border-collapse:collapse> of 8 cells in one row. Bits 7-1 have blue background + blue text, bit 0 has purple background + purple text \u2014 the colour change is the field boundary, no horizontal gap. Labels below span via colspan=7 and single cell. Sentence at the top reminds the reader bit 0 is the rightmost/LSB. LaTeX: replaced verbatim block with tabular {|c|c|c|c|c|c|c||c|} where the double vertical rule between columns 7 and 8 is the internal heavier divider marking the field boundary within the same contiguous 8-cell row. Three rows: bit-position header, bit values, field labels (using multicolumn{7}). PDF rebuilt 3 passes and page 216 now shows a clean single-row grid. HTML deployed.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "HTML: replaced ASCII pre-block with a <table border-collapse:collapse> of 8 cells in one row. Bits 7-1 have blue background + blue text, bit 0 has purple background + purple text — the colour change is the field boundary, no horizontal gap. Labels below span via colspan=7 and single cell. Sentence at the top reminds the reader bit 0 is the rightmost/LSB. LaTeX: replaced verbatim block with tabular {|c|c|c|c|c|c|c||c|} where the double vertical rule between columns 7 and 8 is the internal heavier divider marking the field boundary within the same contiguous 8-cell row. Three rows: bit-position header, bit values, field labels (using multicolumn{7}). PDF rebuilt 3 passes and page 216 now shows a clean single-row grid. HTML deployed.",
       "fix_files": [
         "ch13.html",
         "bitcoin-transactions.tex",
@@ -166,22 +166,22 @@
       "verified": false,
       "verified_at": null,
       "learning": "ASCII underbrace diagrams have layout artifacts (e.g., gaps that imply the parity bit is outside the byte). For byte-structure visualizations, use a <table> of fixed-width cells with color coding instead of pre-formatted text.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch13-008",
-      "location": "ch13.html \u00a713.5.2 The Internal Key",
+      "location": "ch13.html §13.5.2 The Internal Key",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "med",
       "format": "html",
       "status": "fixed",
-      "description": "\u00a713.5.2 stated that the verifier reconstructs Q = P + tG but gave no way for the reader to actually do it. The specimen's P.x, Merkle root c, and on-chain Q.x are all visible in the chapter \u2014 they should drive a live computation, not remain abstract labels.",
-      "evidence": "\u00a713.5.2 had only prose and the bare hex of P.x. \u00a713.6/\u00a713.7 reported the tweak result but didn't let the reader step through the actual math with real values.",
-      "expected": "Inline widget in \u00a713.5.2 pre-populated with the specimen's P.x and Merkle root c. Reconstruct button runs real secp256k1: lift P.x to (P.x, P.y even), compute tagged_hash(TapTweak, P.x \u2225 c), compute tG via double-and-add, point-add P + tG, and compare the computed Q.x against the on-chain Q.x = 5f4237bd\u2026307831c3. Declare \u2713 VALID (or \u2717 otherwise). All four steps A/B/C/D visible with intermediate values.",
+      "description": "§13.5.2 stated that the verifier reconstructs Q = P + tG but gave no way for the reader to actually do it. The specimen's P.x, Merkle root c, and on-chain Q.x are all visible in the chapter — they should drive a live computation, not remain abstract labels.",
+      "evidence": "§13.5.2 had only prose and the bare hex of P.x. §13.6/§13.7 reported the tweak result but didn't let the reader step through the actual math with real values.",
+      "expected": "Inline widget in §13.5.2 pre-populated with the specimen's P.x and Merkle root c. Reconstruct button runs real secp256k1: lift P.x to (P.x, P.y even), compute tagged_hash(TapTweak, P.x ∥ c), compute tG via double-and-add, point-add P + tG, and compare the computed Q.x against the on-chain Q.x = 5f4237bd…307831c3. Declare ✓ VALID (or ✗ otherwise). All four steps A/B/C/D visible with intermediate values.",
       "created": "2026-04-20T11:13:52Z",
       "updated": "2026-04-20T11:13:52Z",
-      "fix": "Built an inline step-through widget (~165 lines JS+HTML) in \u00a713.5.2 using the same secp256k1 primitives as taptweak-demo.html. Pre-populated with this specimen's P.x = d9dfdf0f\u2026ace9a7, c = fc547ac3\u202673f0, and on-chain Q.x = 5f4237bd\u2026307831c3. Four colour-coded steps (A: lift P.x; B: tagged_hash with tag_hash, preimage, t_raw, t; C: tG; D: P + tG = Q) with all intermediate hex shown. Python cross-check confirmed t matches 0xcba3d466\u20263153b335 (matching the value already stated in \u00a713.6) and Q.x matches the on-chain value bit-for-bit. Verdict box flips green with the message 'computed Q\u2093 matches on-chain Q\u2093 \u2014 the script tree is genuinely committed to this output' when the math passes, red on mismatch. Inline per the feedback_inline_widgets skill, not iframe. node -c passes. Deployed.",
+      "fix": "Built an inline step-through widget (~165 lines JS+HTML) in §13.5.2 using the same secp256k1 primitives as taptweak-demo.html. Pre-populated with this specimen's P.x = d9dfdf0f…ace9a7, c = fc547ac3…73f0, and on-chain Q.x = 5f4237bd…307831c3. Four colour-coded steps (A: lift P.x; B: tagged_hash with tag_hash, preimage, t_raw, t; C: tG; D: P + tG = Q) with all intermediate hex shown. Python cross-check confirmed t matches 0xcba3d466…3153b335 (matching the value already stated in §13.6) and Q.x matches the on-chain value bit-for-bit. Verdict box flips green with the message 'computed Qₓ matches on-chain Qₓ — the script tree is genuinely committed to this output' when the math passes, red on mismatch. Inline per the feedback_inline_widgets skill, not iframe. node -c passes. Deployed.",
       "fix_files": [
         "ch13.html"
       ],
@@ -192,7 +192,7 @@
     },
     {
       "id": "ch13-009",
-      "location": "ch13.html \u00a713.6.1; bitcoin-transactions.tex \u00a713.6.1",
+      "location": "ch13.html §13.6.1; bitcoin-transactions.tex §13.6.1",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "low",
@@ -202,7 +202,7 @@
       "evidence": "Line: compact_size(34) = 22 with no explanation why.",
       "expected": "Inline parenthetical noting that for short lengths compact_size is just the byte value, and 34 decimal = 0x22 hex.",
       "created": "2026-04-20T11:21:25Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "HTML: appended '(just 34 in decimal written as one hex byte: 0x22)'. LaTeX: appended same parenthetical to the align* row. PDF rebuilt. Deployed.",
       "fix_files": [
         "ch13.html",
@@ -212,65 +212,65 @@
       "verified": false,
       "verified_at": null,
       "learning": "When introducing a function or operation new to the chapter (e.g., compact_size), define it inline at first use. Don't assume the reader will look it up. Even one parenthetical ('just N in decimal written as one hex byte') resolves the friction.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch13-010",
-      "location": "ch13.html \u00a713.6.1 / \u00a713.6.2",
+      "location": "ch13.html §13.6.1 / §13.6.2",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "high",
       "format": "html",
       "status": "fixed",
-      "description": "\u00a713.6 walks through TapLeaf hashing (\u00a713.6.1) and TapBranch hashing (\u00a713.6.2) to build the Merkle root, with all specimen values visible (v, s, sibling hash), but provided no way to actually run the two-step hash and see the bytes flow through. This is exactly the kind of multi-step byte-level computation that benefits from a live widget, and every earlier step in the chapter now has one except this. Omission was a repeated oversight \u2014 I built widgets for \u00a712.6.1 (Schnorr verify), \u00a712.8 (TapTweak), \u00a713.5.2 (reconstruct Q) but skipped \u00a713.6 where the reader is supposed to build the c that \u00a713.5.2 later consumes.",
-      "evidence": "\u00a713.6 had only static hex values and prose. No inline interactive element.",
-      "expected": "Inline widget at the end of \u00a713.6.2 that: (A) computes TapLeaf hash = tagged_hash(TapLeaf, v \u2016 compact_size(|s|) \u2016 s) with all intermediate bytes shown (tag hash, compact size, preimage, result); (B) sorts (leaf, sibling) lexicographically and shows which ordering was chosen; (C) computes TapBranch hash = tagged_hash(TapBranch, sort(a,b)) with preimage; (D) verifies the Merkle root matches the specimen's expected value fc547ac3\u202673f0.",
+      "description": "§13.6 walks through TapLeaf hashing (§13.6.1) and TapBranch hashing (§13.6.2) to build the Merkle root, with all specimen values visible (v, s, sibling hash), but provided no way to actually run the two-step hash and see the bytes flow through. This is exactly the kind of multi-step byte-level computation that benefits from a live widget, and every earlier step in the chapter now has one except this. Omission was a repeated oversight — I built widgets for §12.6.1 (Schnorr verify), §12.8 (TapTweak), §13.5.2 (reconstruct Q) but skipped §13.6 where the reader is supposed to build the c that §13.5.2 later consumes.",
+      "evidence": "§13.6 had only static hex values and prose. No inline interactive element.",
+      "expected": "Inline widget at the end of §13.6.2 that: (A) computes TapLeaf hash = tagged_hash(TapLeaf, v ‖ compact_size(|s|) ‖ s) with all intermediate bytes shown (tag hash, compact size, preimage, result); (B) sorts (leaf, sibling) lexicographically and shows which ordering was chosen; (C) computes TapBranch hash = tagged_hash(TapBranch, sort(a,b)) with preimage; (D) verifies the Merkle root matches the specimen's expected value fc547ac3…73f0.",
       "created": "2026-04-20T11:27:20Z",
-      "updated": "2026-04-25T11:53:05Z",
-      "fix": "Recovered the full 34-byte TapScript from tools/specimen-hex.js (tapscript_709k specimen) \u2014 bytes 254..287 of the raw tx hex = 20f5b059b9a72298ccbefff59d9b943f7e0fc91d8a3b944a95e7b6390cc99eb5f4ac. Python-verified the TapLeaf hash computes to 36471a88\u202615f2933e and the TapBranch hash computes to fc547ac3\u2026cb8573f0, both matching the expected specimen values. Built an inline widget (~170 lines JS+HTML) at the end of \u00a713.6.2: three colour-coded steps (A green TapLeaf, B blue sort, C orange TapBranch) with tag_hash, compact_size note (34 decimal = 0x22 hex), preimage bytes, and result. Verdict flips green with 'Merkle root matches \u2014 this is the c that feeds into \u00a713.5.2s TapTweak widget' when math passes. node -c passes. Deployed. Live grep confirms the widget is serving.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Recovered the full 34-byte TapScript from tools/specimen-hex.js (tapscript_709k specimen) — bytes 254..287 of the raw tx hex = 20f5b059b9a72298ccbefff59d9b943f7e0fc91d8a3b944a95e7b6390cc99eb5f4ac. Python-verified the TapLeaf hash computes to 36471a88…15f2933e and the TapBranch hash computes to fc547ac3…cb8573f0, both matching the expected specimen values. Built an inline widget (~170 lines JS+HTML) at the end of §13.6.2: three colour-coded steps (A green TapLeaf, B blue sort, C orange TapBranch) with tag_hash, compact_size note (34 decimal = 0x22 hex), preimage bytes, and result. Verdict flips green with 'Merkle root matches — this is the c that feeds into §13.5.2s TapTweak widget' when math passes. node -c passes. Deployed. Live grep confirms the widget is serving.",
       "fix_files": [
         "ch13.html"
       ],
       "verified": false,
       "verified_at": null,
-      "learning": "Specimens in chapter prose are often truncated for readability ('20f5b059\u2026f4ac'). For widgets, recover the full value from tools/specimen-hex.js \u2014 that file is the canonical source. Never re-type specimens from prose.",
-      "learning_promoted": false
+      "learning": "Specimens in chapter prose are often truncated for readability ('20f5b059…f4ac'). For widgets, recover the full value from tools/specimen-hex.js — that file is the canonical source. Never re-type specimens from prose.",
+      "learning_promoted": true
     },
     {
       "id": "ch13-011",
-      "location": "ch13.html \u00a713.5.1 The First Byte: Leaf Version and Parity",
+      "location": "ch13.html §13.5.1 The First Byte: Leaf Version and Parity",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "med",
       "format": "html",
       "status": "fixed",
       "description": "Complained about bit-mask diagrams being confusing, added binary expansion tables (ch13-006/007), but never made it INTERACTIVE. Every other multi-step byte computation in ch13 has a live widget; this one had only static tables showing the c0 case.",
-      "evidence": "\u00a713.5.1 had a bit-layout table and two static AND-mask blocks but no way to change the input byte and see the extraction live.",
+      "evidence": "§13.5.1 had a bit-layout table and two static AND-mask blocks but no way to change the input byte and see the extraction live.",
       "expected": "Inline widget: user enters any 8-bit hex value, widget shows the byte's binary expansion, applies AND fe for leaf version and AND 01 for parity, outputs both as binary and hex with contextual notes (e.g., c0 = standard, c1 = odd-y variant, c2 = reserved future version).",
       "created": "2026-04-20T11:35:40Z",
-      "updated": "2026-04-25T11:53:05Z",
-      "fix": "Inline widget at end of \u00a713.5.1. Hex-digit input field, Extract button, displays byte in binary, then two AND-mask derivations (vs fe for version, vs 01 for parity) with binary working and hex+decimal results. Contextual notes change per version: c0 is labelled as 'the initial TapScript leaf version (BIP 342)', c2 as 'not currently defined \u2014 soft-forks can assign new meanings', anything else as generic non-standard. Parity note changes between EVEN and ODD y. Auto-runs on page load with the specimen's c0. node -c passes. Deployed.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Inline widget at end of §13.5.1. Hex-digit input field, Extract button, displays byte in binary, then two AND-mask derivations (vs fe for version, vs 01 for parity) with binary working and hex+decimal results. Contextual notes change per version: c0 is labelled as 'the initial TapScript leaf version (BIP 342)', c2 as 'not currently defined — soft-forks can assign new meanings', anything else as generic non-standard. Parity note changes between EVEN and ODD y. Auto-runs on page load with the specimen's c0. node -c passes. Deployed.",
       "fix_files": [
         "ch13.html"
       ],
       "verified": false,
       "verified_at": null,
       "learning": "Every chapter that walks through a byte-level construction (mask, hash, encoding) deserves an interactive widget that lets the reader plug in their own bytes. Static prose + static example is below the bar set by adjacent chapters.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch13-012",
-      "location": "ch13.html \u00a713.9 OP_CHECKSIGADD",
+      "location": "ch13.html §13.9 OP_CHECKSIGADD",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "med",
       "format": "html",
       "status": "fixed",
-      "description": "\u00a713.9 shows the 2-of-3 multisig TapScript using OP_CHECKSIGADD but provides no way to execute it. Reader has to trace the stack mentally. An execution stepper with checkboxes for which sigs are valid makes the counter-increment mechanic concrete.",
-      "evidence": "\u00a713.9 had only a static 8-row opcode table plus prose; no interactive stack trace.",
+      "description": "§13.9 shows the 2-of-3 multisig TapScript using OP_CHECKSIGADD but provides no way to execute it. Reader has to trace the stack mentally. An execution stepper with checkboxes for which sigs are valid makes the counter-increment mechanic concrete.",
+      "evidence": "§13.9 had only a static 8-row opcode table plus prose; no interactive stack trace.",
       "expected": "Inline widget with three checkboxes (sig_1, sig_2, sig_3 validity). Run button executes the script OP_CHECKSIG / OP_CHECKSIGADD / OP_CHECKSIGADD / OP_2 / OP_NUMEQUAL and displays the stack after each of the 8 steps, colour-coding keys/sigs/results. Verdict declares whether the counter reached the threshold.",
       "created": "2026-04-20T11:35:40Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Inline 8-step execution stepper for the 2-of-3 OP_CHECKSIGADD TapScript. Initial witness stack sig_3 sig_2 sig_1 pushed from the witness; then script evaluates <key_1> OP_CHECKSIG <key_2> OP_CHECKSIGADD <key_3> OP_CHECKSIGADD OP_2 OP_NUMEQUAL. Per-step trace shows the opcode and the stack state (valid sigs in green, invalid in red, keys in blue, counter as number, final TRUE/FALSE). Three checkboxes flip which sigs validate; the counter behaves correctly through OP_CHECKSIG + OP_CHECKSIGADD + OP_CHECKSIGADD before OP_NUMEQUAL compares to 2. Defaults to sig_1 + sig_2 valid (succeeds). Auto-runs on load. node -c passes. Deployed.",
       "fix_files": [
         "ch13.html"
@@ -278,73 +278,73 @@
       "verified": false,
       "verified_at": null,
       "learning": "Stack-based opcodes (OP_CHECKSIG, OP_CHECKSIGADD, OP_CHECKMULTISIG) need step-through visualization. Show the stack state at each opcode, not just the script source. Mental simulation is too lossy across more than ~3 opcodes.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch13-013",
-      "location": "ch13.html \u00a713.5.1, \u00a713.5.2, \u00a713.6, \u00a713.9 widgets",
+      "location": "ch13.html §13.5.1, §13.5.2, §13.6, §13.9 widgets",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "med",
       "format": "html",
       "status": "fixed",
-      "description": "All four ch13 widgets dumped their results at once instead of letting the reader step through one variable at a time. For byte-level cryptographic computations, the pedagogical value is seeing each intermediate value appear as it is built \u2014 not seeing the final state in a single click.",
-      "evidence": "\u00a713.5.1 Extract button revealed byte+binary+version+parity simultaneously. \u00a713.5.2 Reconstruct button revealed P.y, tag_hash, preimage, t_raw, t, tG, Q all at once. \u00a713.6 Build-root button revealed TapLeaf/sort/TapBranch blocks simultaneously. \u00a713.9 Run-script revealed all 8 stack states at once.",
+      "description": "All four ch13 widgets dumped their results at once instead of letting the reader step through one variable at a time. For byte-level cryptographic computations, the pedagogical value is seeing each intermediate value appear as it is built — not seeing the final state in a single click.",
+      "evidence": "§13.5.1 Extract button revealed byte+binary+version+parity simultaneously. §13.5.2 Reconstruct button revealed P.y, tag_hash, preimage, t_raw, t, tG, Q all at once. §13.6 Build-root button revealed TapLeaf/sort/TapBranch blocks simultaneously. §13.9 Run-script revealed all 8 stack states at once.",
       "expected": "Each widget rebuilt as a step-by-step revealer: Step button advances one atomic variable/step at a time; Reset clears. A narration line describes what just happened. Variables accumulate as the reader progresses, so past state stays visible.",
       "created": "2026-04-20T11:44:01Z",
-      "updated": "2026-04-25T11:53:05Z",
-      "fix": "Refactored all four ch13 widgets to step-by-step reveal. \u00a713.5.1 bit extractor: 5 steps (byte+binary / version mask / version AND / parity mask / parity AND). \u00a713.5.2 Reconstruct Q: 12 steps (inputs / x\u00b3 / x\u00b3+7 / sqrt / even-y / tag_hash / preimage / t_raw / t mod n / tG / Q via add / verdict). \u00a713.6 Merkle root: 11 steps (inputs / TapLeaf tag_hash / compact_size / leaf preimage / leaf hash / sort compare / sort ordering / TapBranch tag_hash / branch preimage / Merkle root / verdict). \u00a713.9 OP_CHECKSIGADD: 9 steps (witness / <key_1> / OP_CHECKSIG / <key_2> / OP_CHECKSIGADD / <key_3> / OP_CHECKSIGADD / OP_2 / OP_NUMEQUAL). Each has a narration line explaining what that step does, a Step counter, and Reset. Variables accumulate rather than rerender \u2014 reader sees the chain of dependencies build up. Changing checkboxes/inputs auto-Resets so state stays consistent. node -c passes. Deployed; 8 step-counter elements verified live.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Refactored all four ch13 widgets to step-by-step reveal. §13.5.1 bit extractor: 5 steps (byte+binary / version mask / version AND / parity mask / parity AND). §13.5.2 Reconstruct Q: 12 steps (inputs / x³ / x³+7 / sqrt / even-y / tag_hash / preimage / t_raw / t mod n / tG / Q via add / verdict). §13.6 Merkle root: 11 steps (inputs / TapLeaf tag_hash / compact_size / leaf preimage / leaf hash / sort compare / sort ordering / TapBranch tag_hash / branch preimage / Merkle root / verdict). §13.9 OP_CHECKSIGADD: 9 steps (witness / <key_1> / OP_CHECKSIG / <key_2> / OP_CHECKSIGADD / <key_3> / OP_CHECKSIGADD / OP_2 / OP_NUMEQUAL). Each has a narration line explaining what that step does, a Step counter, and Reset. Variables accumulate rather than rerender — reader sees the chain of dependencies build up. Changing checkboxes/inputs auto-Resets so state stays consistent. node -c passes. Deployed; 8 step-counter elements verified live.",
       "fix_files": [
         "ch13.html"
       ],
       "verified": false,
       "verified_at": null,
       "learning": "Widgets that dump all output at once force the reader to parse the result rather than build it. Refactor to step-by-step reveal: each click advances one variable, with narration explaining what just changed and why.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch13-014",
-      "location": "ch13.html \u00a713.9 OP_CHECKSIGADD introduction sentence",
+      "location": "ch13.html §13.9 OP_CHECKSIGADD introduction sentence",
       "category": "ux-a11y",
       "dimension": "ux-deploy",
       "severity": "med",
       "format": "html",
       "status": "fixed",
-      "description": "A footnote reference in \u00a713.9 had an inner <a href=\"...\">BIP 342</a> embedded inside the <sup>'s title attribute. Browser attribute parsing terminates at the first double-quote, so the title resolved to '<a href=' and the rest of the HTML leaked into the visible page. Reader saw: 'OP_CHECKSIGADDBIP 342 defines OP_CHECKSIGADD (0xba)... disabled in TapScript.\">\u2020' \u2014 with a literal quote+gt rendered inline.",
+      "description": "A footnote reference in §13.9 had an inner <a href=\"...\">BIP 342</a> embedded inside the <sup>'s title attribute. Browser attribute parsing terminates at the first double-quote, so the title resolved to '<a href=' and the rest of the HTML leaked into the visible page. Reader saw: 'OP_CHECKSIGADDBIP 342 defines OP_CHECKSIGADD (0xba)... disabled in TapScript.\">†' — with a literal quote+gt rendered inline.",
       "evidence": "grep of ch*.html app*.html for title=\"<a : exactly 1 hit at ch13.html L718. No other chapter affected.",
-      "expected": "Move the BIP 342 hyperlink out of the title attribute and wrap the \u2020 glyph in <a href=\"...\"> like the other footnote refs in the book. Title attribute holds only plain text.",
+      "expected": "Move the BIP 342 hyperlink out of the title attribute and wrap the † glyph in <a href=\"...\"> like the other footnote refs in the book. Title attribute holds only plain text.",
       "created": "2026-04-20T12:32:28Z",
-      "updated": "2026-04-25T11:53:05Z",
-      "fix": "Rewrote the footnote to match the book-wide pattern: <sup class='footnote-ref'><a href='...' target='_blank' style='color:var(--bitcoin);text-decoration:none' title='plain-text tooltip'>\u2020</a></sup>. Title attribute now contains only plain text (the BIP 342 explanation); href target is the actual BIP 342 URL. Scanned all 24 chapter+appendix HTMLs for title=\"<a pattern \u2014 zero remaining hits. Deployed; live grep confirms the broken pattern is gone and the clean footnote is served.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Rewrote the footnote to match the book-wide pattern: <sup class='footnote-ref'><a href='...' target='_blank' style='color:var(--bitcoin);text-decoration:none' title='plain-text tooltip'>†</a></sup>. Title attribute now contains only plain text (the BIP 342 explanation); href target is the actual BIP 342 URL. Scanned all 24 chapter+appendix HTMLs for title=\"<a pattern — zero remaining hits. Deployed; live grep confirms the broken pattern is gone and the clean footnote is served.",
       "fix_files": [
         "ch13.html"
       ],
       "verified": false,
       "verified_at": null,
-      "learning": "Never embed HTML markup inside attribute values (e.g., <sup title='<a href=...'>). Browser attribute parsers strip nested tags or break entirely. The book-wide pattern is <sup class='footnote-ref'><a href='...' target='_blank' style='color:var(--bitcoin)' title='full citation'>\u2020</a></sup>.",
-      "learning_promoted": false
+      "learning": "Never embed HTML markup inside attribute values (e.g., <sup title='<a href=...'>). Browser attribute parsers strip nested tags or break entirely. The book-wide pattern is <sup class='footnote-ref'><a href='...' target='_blank' style='color:var(--bitcoin)' title='full citation'>†</a></sup>.",
+      "learning_promoted": true
     },
     {
       "id": "ch13-015",
-      "location": "ch13.html \u00a713.9 OP_CHECKSIGADD widget",
+      "location": "ch13.html §13.9 OP_CHECKSIGADD widget",
       "category": "content-code",
       "dimension": "content",
       "severity": "high",
       "format": "html",
       "status": "fixed",
-      "description": "OP_CHECKSIGADD in the widget popped stack items in the wrong order. Per BIP 342 the opcode pops pubkey (top), then num (running counter), then sig (deepest). My code popped pubkey, sig, num \u2014 so the item popped as 'sig' was actually the previous counter (pushed by OP_CHECKSIG or the previous OP_CHECKSIGADD), and parseInt on the actual sig string produced NaN. Result: counter was NaN after the first OP_CHECKSIGADD, stayed NaN through the second, and OP_NUMEQUAL always returned FALSE regardless of which signatures were marked valid. Default scenario (sig_1\u2713 + sig_2\u2713) should have produced TRUE but produced FALSE.",
+      "description": "OP_CHECKSIGADD in the widget popped stack items in the wrong order. Per BIP 342 the opcode pops pubkey (top), then num (running counter), then sig (deepest). My code popped pubkey, sig, num — so the item popped as 'sig' was actually the previous counter (pushed by OP_CHECKSIG or the previous OP_CHECKSIGADD), and parseInt on the actual sig string produced NaN. Result: counter was NaN after the first OP_CHECKSIGADD, stayed NaN through the second, and OP_NUMEQUAL always returned FALSE regardless of which signatures were marked valid. Default scenario (sig_1✓ + sig_2✓) should have produced TRUE but produced FALSE.",
       "evidence": "Default checkboxes: sig_1, sig_2 valid; sig_3 invalid. Widget returned FALSE. Corrected trace (pubkey, num, sig pop order) in Node confirms the stack ends with TRUE: final OP_NUMEQUAL compares 2===2.",
       "expected": "Swap the pop order to match BIP 342: pubkey = pop, counter = parseInt(pop), sig = pop. Narration updated to say 'pops pubkey, num, sig' to match the correct BIP 342 semantics.",
       "created": "2026-04-20T13:02:51Z",
-      "updated": "2026-04-25T11:53:05Z",
-      "fix": "Corrected pop order in both OP_CHECKSIGADD blocks. Added BIP 342 comment above the line. Node trace of the default 2-of-3 scenario now produces TRUE end-to-end (OP_CHECKSIG \u2192 1, OP_CHECKSIGADD \u2192 2, OP_CHECKSIGADD \u2192 2, OP_2 \u2192 2, OP_NUMEQUAL \u2192 TRUE). node -c passes. Deployed.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Corrected pop order in both OP_CHECKSIGADD blocks. Added BIP 342 comment above the line. Node trace of the default 2-of-3 scenario now produces TRUE end-to-end (OP_CHECKSIG → 1, OP_CHECKSIGADD → 2, OP_CHECKSIGADD → 2, OP_2 → 2, OP_NUMEQUAL → TRUE). node -c passes. Deployed.",
       "fix_files": [
         "ch13.html"
       ],
       "verified": false,
       "verified_at": null,
       "learning": "Read BIPs precisely for opcode pop order. BIP 342 OP_CHECKSIGADD pops (pubkey TOP, num MIDDLE, sig BOTTOM). Getting this wrong silently produces NaN / always-false outputs in the widget but no JS error. Always test with a known-good fixture before declaring done.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch13-016",
@@ -354,10 +354,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch13.html L935, L1013-1015",
-      "description": "TapBranch stated as tagged_hash('TapBranch', sort(a,b) || sort(a,b)) \u2014 pair concatenated twice (128 bytes); the real construction hashes the sorted pair once (64 bytes), as the chapter's own widget does. P1's 'proof' is built on the doubled formula.",
+      "description": "TapBranch stated as tagged_hash('TapBranch', sort(a,b) || sort(a,b)) — pair concatenated twice (128 bytes); the real construction hashes the sorted pair once (64 bytes), as the chapter's own widget does. P1's 'proof' is built on the doubled formula.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "H_TapBranch(sort(a,b)) with the pair hashed once; rewrite P1 accordingly.",
-      "fix": "TapBranch formula and P1 proof corrected to H(min(a,b) \u2225 max(a,b)) \u2014 pair hashed once (matches tex, which was already correct, and the chapter's own widget). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "TapBranch formula and P1 proof corrected to H(min(a,b) ∥ max(a,b)) — pair hashed once (matches tex, which was already correct, and the chapter's own widget). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch13.html"
       ],
@@ -372,20 +372,20 @@
       "id": "ch13-017",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch13.html L140,738,793",
       "description": "OP_CHECKSIGADD semantics wrong three ways: only an EMPTY signature adds 0; a non-empty invalid signature aborts the script (BIP 342). The stepper (L793) teaches continuation-with-0 for an invalid sig; the OP_FALSE parenthetical is incoherent (OP_FALSE pushes an empty array).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Empty sig \u2192 +0 and continue; non-empty invalid sig \u2192 immediate failure; fix prose and widget narration.",
-      "fix": "CHECKSIGADD semantics fixed in all three places: empty sig \u2192 push 0 and continue; non-empty invalid sig \u2192 immediate failure; widget narration updated. tex counterpart (L738's) fixed too. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "Empty sig → +0 and continue; non-empty invalid sig → immediate failure; fix prose and widget narration.",
+      "fix": "CHECKSIGADD semantics fixed in all three places: empty sig → push 0 and continue; non-empty invalid sig → immediate failure; widget narration updated. tex counterpart (L738's) fixed too. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch13.html",
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -399,7 +399,7 @@
       "status": "fixed",
       "format": "both",
       "location": "ch13.html L724 vs L798",
-      "description": "Pop-order enumeration ('a public key, a signature, and a running counter') contradicts the file's own JS comment (pubkey, counter, signature \u2014 pubkey on top).",
+      "description": "Pop-order enumeration ('a public key, a signature, and a running counter') contradicts the file's own JS comment (pubkey, counter, signature — pubkey on top).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Pops pubkey, then counter, then signature.",
       "fix": "Pop-order enumeration corrected: pubkey, then counter, then signature. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -448,7 +448,7 @@
       "description": "Dead ternary in shipped widget: c.s ? \"c0\" : \"c0\".",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Single value \"c0\" (or intended alternative).",
-      "fix": "Dead ternary 'c.s ? \"c0\" : \"c0\"' \u2192 '\"c0\"'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Dead ternary 'c.s ? \"c0\" : \"c0\"' → '\"c0\"'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch13.html"
       ],
@@ -470,7 +470,7 @@
       "description": "Exercises/Solutions demoted to bare <p> (ch14 uses <h2>).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "<h2> headings.",
-      "fix": "Exercises/Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Exercises/Solutions → <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch13.html"
       ],
@@ -480,12 +480,34 @@
       "learning_promoted": false,
       "verified": false,
       "verified_at": null
+    },
+    {
+      "id": "ch13-022",
+      "location": "tools/specimen-hex.js L608 (rendered in ch13)",
+      "category": "content-protocol",
+      "dimension": "content",
+      "severity": "low",
+      "format": "html",
+      "status": "fixed",
+      "description": "Specimen widget title claims 'First Tapscript Spend'. Transaction verified real (block 709,635) but the 'first' claim is chain-wide unverifiable.",
+      "evidence": "tools/specimen-hex.js:608",
+      "expected": "'Early Tapscript Spend'.",
+      "created": "2026-07-18T17:14:16Z",
+      "updated": "2026-07-18T17:24:41Z",
+      "fix": "Widget title changed to 'Early Tapscript Spend'.",
+      "fix_files": [
+        "tools/specimen-hex.js"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": null,
+      "learning_promoted": false
     }
   ],
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 15,
+    "fixed": 22,
     "verified": 0
   }
 }

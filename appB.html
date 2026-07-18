@@ -19,9 +19,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
  function initKaTeX() {
@@ -45,14 +45,95 @@ document.addEventListener('DOMContentLoaded', function() {
 <body>
 <header class="site-header">
  <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
- <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a></nav>
+ <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a><a href="appA.html" title="Appendix A">A</a><a href="appB.html" title="Appendix B" class="active">B</a><a href="appC.html" title="Appendix C">C</a><a href="appD.html" title="Appendix D">D</a><a href="appE.html" title="Appendix E">E</a><a href="appF.html" title="Appendix F">F</a><a href="appG.html" title="Appendix G">G</a></nav>
 </header>
 <div class="content-wrap">
  <span class="chapter-label">Appendices</span>
  <span class="chapter-number">Appendix B</span>
  <h1>Transaction Size Calculator</h1>
 <div class="epigraph">A transaction's weight is base_size \(\times\) 3 + total_size.<span class="source">—<a href="https://bips.magicinternetmath.com/#/section/16" target="_blank" style="color:var(--bitcoin)" title="Study BIP 141 on Magic Internet Math">BIP 141</a></span></div>
-<p class="lettrine">Fee estimation requires knowing a transaction's virtual size (<em>vsize</em>) before broadcasting. This appendix provides closed-form formulas for every transaction type covered in this book. All formulas assume compressed public keys (33 bytes) and standard DER-encoded ECDSA signatures (72 bytes average, 73 bytes worst case) or 64-byte Schnorr signatures where applicable.</p>
+<p class="lettrine">Fee estimation requires knowing a transaction's virtual size (<em>vsize</em>) before broadcasting. This appendix provides closed-form formulas for every transaction type covered in this book. All formulas assume compressed public keys (33 bytes) and standard DER-encoded ECDSA signatures (72 bytes average, 73 bytes worst case) or 64-byte Schnorr signatures where applicable. The interactive calculator below applies them to any input/output mix.</p>
+<style>
+.calc{border:1px solid var(--warm-gray,#807669);border-radius:8px;padding:1.25rem 1.5rem;margin:1.5rem 0;background:rgba(128,118,105,0.06)}
+.calc-controls{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:flex-end;margin-bottom:1rem}
+.calc-field{display:flex;flex-direction:column;gap:0.25rem}
+.calc-field label{font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--warm-gray,#807669);font-family:Inter,sans-serif}
+.calc-field select,.calc-field input{font-family:ui-monospace,Menlo,monospace;font-size:0.9rem;padding:0.4rem 0.5rem;border:1px solid var(--warm-gray,#807669);border-radius:4px;background:#fff}
+.calc-field input{width:5.5rem}
+.calc-field select{min-width:15rem}
+.calc-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr));gap:0.6rem;margin:1rem 0}
+.calc-cell{border:1px solid var(--warm-gray,#807669);border-radius:6px;padding:0.5rem 0.6rem;text-align:center;background:#fff}
+.calc-cell .calc-k{font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--warm-gray,#807669);font-family:Inter,sans-serif}
+.calc-cell .calc-v{font-family:ui-monospace,Menlo,monospace;font-size:1.15rem;font-weight:700;color:var(--midnight,#191970)}
+.calc-cell.calc-hl .calc-v{color:var(--bitcoin,#f7931a)}
+.calc-formula{font-family:ui-monospace,Menlo,monospace;font-size:0.8rem;color:var(--warm-gray,#807669);border-top:1px dashed var(--warm-gray,#807669);padding-top:0.6rem;line-height:1.7}
+.calc-formula strong{color:var(--midnight,#191970)}
+</style>
+<h2 id="the-calculator">The Calculator</h2>
+<div class="calc">
+  <div class="calc-controls">
+    <div class="calc-field"><label for="calc-type">Transaction type</label>
+      <select id="calc-type">
+        <option value="p2pkh">P2PKH (legacy)</option>
+        <option value="p2sh">P2SH 2-of-3 multisig (legacy)</option>
+        <option value="p2wpkh" selected>P2WPKH (native SegWit)</option>
+        <option value="p2wsh">P2WSH 2-of-3 multisig</option>
+        <option value="p2tr">P2TR (key path)</option>
+        <option value="wrapped">P2SH-P2WPKH (wrapped SegWit)</option>
+      </select></div>
+    <div class="calc-field"><label for="calc-n">Inputs (n)</label><input id="calc-n" type="number" min="1" max="252" value="1"></div>
+    <div class="calc-field"><label for="calc-m">Outputs (m)</label><input id="calc-m" type="number" min="1" max="252" value="2"></div>
+    <div class="calc-field"><label for="calc-r">Feerate (sat/vB)</label><input id="calc-r" type="number" min="1" max="10000" value="10"></div>
+  </div>
+  <div class="calc-results">
+    <div class="calc-cell"><div class="calc-k">Stripped size</div><div class="calc-v" id="calc-s">–</div></div>
+    <div class="calc-cell"><div class="calc-k">Total size</div><div class="calc-v" id="calc-t">–</div></div>
+    <div class="calc-cell"><div class="calc-k">Weight</div><div class="calc-v" id="calc-w">–</div></div>
+    <div class="calc-cell calc-hl"><div class="calc-k">vsize</div><div class="calc-v" id="calc-v">–</div></div>
+    <div class="calc-cell calc-hl"><div class="calc-k">Fee</div><div class="calc-v" id="calc-f">–</div></div>
+  </div>
+  <div class="calc-formula" id="calc-trace"></div>
+</div>
+<script>
+(function(){
+  // Formulas from this appendix (B.2-B.4): overhead assumes one-byte varints (n, m <= 252).
+  var TYPES = {
+    p2pkh:   {segwit:false, label:'P2PKH',        inB:148, outB:34, witN:0,   trace:'T = 10 + 148n + 34m'},
+    p2sh:    {segwit:false, label:'P2SH 2-of-3',  inB:297, outB:34, witN:0,   trace:'T = 10 + 297n + 34m'},
+    p2wpkh:  {segwit:true,  label:'P2WPKH',       inB:41,  outB:31, witN:108, trace:'S = 10 + 41n + 31m,  T = S + 2 + 108n'},
+    p2wsh:   {segwit:true,  label:'P2WSH 2-of-3', inB:41,  outB:43, witN:254, trace:'S = 10 + 41n + 43m,  T = S + 2 + 254n'},
+    p2tr:    {segwit:true,  label:'P2TR',         inB:41,  outB:43, witN:66,  trace:'S = 10 + 41n + 43m,  T = S + 2 + 66n'},
+    wrapped: {segwit:true,  label:'P2SH-P2WPKH',  inB:64,  outB:34, witN:108, trace:'S = 10 + 64n + 34m,  T = S + 2 + 108n'}
+  };
+  function clamp(x){ x = Math.floor(Number(x)); return (isFinite(x) && x >= 1) ? Math.min(x, 252) : 1; }
+  function compute(){
+    var ty = TYPES[document.getElementById('calc-type').value];
+    var n = clamp(document.getElementById('calc-n').value);
+    var m = clamp(document.getElementById('calc-m').value);
+    var r = Math.max(1, Math.floor(Number(document.getElementById('calc-r').value)) || 1);
+    var S = 10 + ty.inB*n + ty.outB*m;
+    var T = ty.segwit ? S + 2 + ty.witN*n : S;
+    var W = S*3 + T;
+    var V = Math.ceil(W/4);
+    document.getElementById('calc-s').textContent = S + ' B';
+    document.getElementById('calc-t').textContent = T + ' B';
+    document.getElementById('calc-w').textContent = W + ' WU';
+    document.getElementById('calc-v').textContent = V + ' vB';
+    document.getElementById('calc-f').textContent = (r*V).toLocaleString('en-US') + ' sats';
+    document.getElementById('calc-trace').innerHTML =
+      '<strong>' + ty.label + '</strong> &nbsp; ' + ty.trace +
+      ' &nbsp;&rarr;&nbsp; S = 10 + ' + (ty.inB*n) + ' + ' + (ty.outB*m) + ' = ' + S +
+      (ty.segwit ? ',  T = ' + S + ' + 2 + ' + (ty.witN*n) + ' = ' + T : '') +
+      ',  W = ' + S + ' \u00d7 3 + ' + T + ' = ' + W +
+      ',  vsize = \u2308' + W + ' / 4\u2309 = <strong>' + V + ' vB</strong>' +
+      ',  fee = ' + r + ' \u00d7 ' + V + ' = <strong>' + (r*V).toLocaleString('en-US') + ' sats</strong>';
+  }
+  ['calc-type','calc-n','calc-m','calc-r'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', compute);
+  });
+  compute();
+})();
+</script>
 <h2 id="core-formulas"><span style="color:var(--warm-gray,#807669);margin-right:0.4em">B.1</span>Core Formulas</h2>
 <div class="box insight">
 <div class="box-title">Weight and Virtual Size</div>
@@ -137,8 +218,8 @@ document.addEventListener('DOMContentLoaded', function() {
 <p>For a transaction with \(n\) inputs and \(m\) outputs at feerate \(r\) sat/vB: \[ \text{Fee} = r \times \text{vsize}(n, m) \text{ sats} \] At 10 sat/vB, a P2WPKH 1-in-2-out transaction costs \(10 \times 141 = 1,410\) sats (\(\approx\) $1.41 at $100k/BTC). A P2TR key-path spend costs \(10 \times 154 = 1,540\) sats—about 9% more, the price of Taproot's larger 43-byte outputs (vs. 31 bytes for P2WPKH).</p>
 </div>
  <div class="chapter-nav">
- <a href="appA.html">← Previous</a>
- <a href="appC.html">Next →</a>
+ <a href="appA.html">← Appendix A</a>
+ <a href="appC.html">Appendix C →</a>
  </div>
 </div>
 <footer style="text-align:center;padding:2rem;color:var(--warm-gray);font-size:0.8rem;">

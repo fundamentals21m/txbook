@@ -16,7 +16,7 @@
   "issues": [
     {
       "id": "ch16-001",
-      "location": "ch16.html \u00a716 (nSequence/RBF intro)",
+      "location": "ch16.html §16 (nSequence/RBF intro)",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "med",
@@ -26,7 +26,7 @@
       "evidence": "HTML/LaTeX both state nSequence < 0xFFFFFFFE signals RBF but neither mentions inheritance.",
       "expected": "Brief foreshadowing note: any nSequence < 0xFFFFFFFE on at least one input signals RBF; so does being a descendant of a signaling transaction (BIP 125).",
       "created": "2026-04-17T20:56:09Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "HTML edit (prior) + LaTeX L9986 added paragraph after nSequence summary table explaining BIP 125 inherited signaling. PDF rebuilt.",
       "fix_files": [
         "ch* .html (prior)",
@@ -35,23 +35,23 @@
       ],
       "verified": false,
       "verified_at": null,
-      "learning": "When citing a BIP, surface its full mechanic. BIP 125 has Rules 1\u20135; the inherited-signaling rule (descendants of a signaling tx are themselves considered signaling) is essential for understanding RBF and was missing from initial coverage.",
-      "learning_promoted": false
+      "learning": "When citing a BIP, surface its full mechanic. BIP 125 has Rules 1–5; the inherited-signaling rule (descendants of a signaling tx are themselves considered signaling) is essential for understanding RBF and was missing from initial coverage.",
+      "learning_promoted": true
     },
     {
       "id": "ch16-002",
-      "location": "ch16.html \u00a716.1.4 / LaTeX L10202",
+      "location": "ch16.html §16.1.4 / LaTeX L10202",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "med",
       "format": "both",
       "status": "verified",
-      "description": "Anti-fee-sniping section described the attack abstractly as 'theoretical' with no worked example. User flagged that \u00a716.1.4 needed a concrete fee-sniping example.",
-      "evidence": "Original prose: 'Fee sniping is a theoretical attack where a miner re-mines a previous block to steal its fees.' \u2014 no numbers, no scenario.",
+      "description": "Anti-fee-sniping section described the attack abstractly as 'theoretical' with no worked example. User flagged that §16.1.4 needed a concrete fee-sniping example.",
+      "evidence": "Original prose: 'Fee sniping is a theoretical attack where a miner re-mines a previous block to steal its fees.' — no numbers, no scenario.",
       "expected": "",
       "created": "2026-04-25T11:32:51Z",
-      "updated": "2026-04-25T11:48:24Z",
-      "fix": "Added insight callout 'Worked Example: The Whale-Fee Block': block 840k contains a whale tx paying 2 BTC fee \u2192 block worth 5.125 BTC; block 840,001 mempool thin (0.2 BTC fees). Strategy table: honest miner 3.325 BTC vs sniper 5.125 BTC = 1.8 BTC per-block incentive. Explained how nLockTime=840,000 on the whale tx blocks the re-mine attempt. Closed with probabilistic-not-absolute framing. Tightened existing 'theoretical attack' \u2192 'game-theoretic attack'. Pair-edited LaTeX, rebuilt PDF (2-pass), deployed.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Added insight callout 'Worked Example: The Whale-Fee Block': block 840k contains a whale tx paying 2 BTC fee → block worth 5.125 BTC; block 840,001 mempool thin (0.2 BTC fees). Strategy table: honest miner 3.325 BTC vs sniper 5.125 BTC = 1.8 BTC per-block incentive. Explained how nLockTime=840,000 on the whale tx blocks the re-mine attempt. Closed with probabilistic-not-absolute framing. Tightened existing 'theoretical attack' → 'game-theoretic attack'. Pair-edited LaTeX, rebuilt PDF (2-pass), deployed.",
       "fix_files": [
         "txbook/ch16.html",
         "hermes/study-guides/drafts/bitcoin-transactions/bitcoin-transactions.tex"
@@ -59,34 +59,34 @@
       "verified": true,
       "verified_at": "2026-04-25T11:32:51Z",
       "learning": "For game-theoretic attacks, an abstract one-line description is a placeholder, not pedagogy. Provide a concrete numeric example with a strategy comparison table and the exact extra incentive computed (e.g., 'sniper earns 1.8 BTC more for the same hashing effort'). The attack lands when the math is there.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch16-003",
-      "location": "ch16.html \u00a716.2.1 / LaTeX L10260",
+      "location": "ch16.html §16.2.1 / LaTeX L10260",
       "category": "content-protocol",
       "dimension": "content",
       "severity": "med",
       "format": "both",
       "status": "verified",
-      "description": "Sign-bit rule for Script numbers explained abstractly with no worked example. Also: existing prose said encoder appends 'a leading 00' \u2014 incorrect for little-endian (in LE the high-order byte is at the END, so the 00 is trailing).",
+      "description": "Sign-bit rule for Script numbers explained abstractly with no worked example. Also: existing prose said encoder appends 'a leading 00' — incorrect for little-endian (in LE the high-order byte is at the END, so the 00 is trailing).",
       "evidence": "...the encoder would append a leading 00 to preserve the positive sign...",
       "expected": "",
       "created": "2026-04-25T11:32:51Z",
-      "updated": "2026-04-25T11:48:24Z",
-      "fix": "Corrected wording: 'leading 00' \u2192 'trailing 00 byte' (the high-order byte sits at the end of the LE sequence). Added insight callout 'Worked Example: When the Sign Bit Fires' showing block 8,388,608 = 2^23 = 0x800000 \u2014 the smallest height where the rule actually fires. Side-by-side comparison table: Case A (block 900,000, top byte 0x0d, sign clear, 4-byte push) vs Case B (block 8,388,608, top byte 0x80, sign set, fails CLTV without padding, 5-byte push after appending 00). Pair-edited LaTeX, rebuilt PDF, deployed.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Corrected wording: 'leading 00' → 'trailing 00 byte' (the high-order byte sits at the end of the LE sequence). Added insight callout 'Worked Example: When the Sign Bit Fires' showing block 8,388,608 = 2^23 = 0x800000 — the smallest height where the rule actually fires. Side-by-side comparison table: Case A (block 900,000, top byte 0x0d, sign clear, 4-byte push) vs Case B (block 8,388,608, top byte 0x80, sign set, fails CLTV without padding, 5-byte push after appending 00). Pair-edited LaTeX, rebuilt PDF, deployed.",
       "fix_files": [
         "txbook/ch16.html",
         "hermes/study-guides/drafts/bitcoin-transactions/bitcoin-transactions.tex"
       ],
       "verified": true,
       "verified_at": "2026-04-25T11:32:51Z",
-      "learning": "When citing byte-level encoding rules, prose endian-direction must match the byte sequence being described. In LE, the high-order byte is at the END \u2014 so the sign-pad byte is 'trailing' in LE form, even though it's the most-significant byte conceptually. 'Leading' vs 'trailing' is a layout statement, not a numeric one.",
-      "learning_promoted": false
+      "learning": "When citing byte-level encoding rules, prose endian-direction must match the byte sequence being described. In LE, the high-order byte is at the END — so the sign-pad byte is 'trailing' in LE form, even though it's the most-significant byte conceptually. 'Leading' vs 'trailing' is a layout statement, not a numeric one.",
+      "learning_promoted": true
     },
     {
       "id": "ch16-004",
-      "location": "ch16.html \u00a716.3.1 / LaTeX L10401",
+      "location": "ch16.html §16.3.1 / LaTeX L10401",
       "category": "ux-katex",
       "dimension": "ux-deploy",
       "severity": "med",
@@ -96,8 +96,8 @@
       "evidence": "<table><tr><th>nSequence</th><th>Encoding</th><th>Meaning</th></tr><tr><td><code>0x00000001</code></td>...",
       "expected": "",
       "created": "2026-04-25T11:32:51Z",
-      "updated": "2026-04-25T11:35:30Z",
-      "fix": "Replaced 3-column table with 5-column version: nSequence | Bit 31 (disable) | Bit 22 (type) | Value (bits 0\u201315) | Meaning. Each row shows the actual bit value (0/1) color-coded to match the diagram (red=bit31, purple=bit22, blue=value), with '(ignored)' for bits irrelevant when bit 31 set. Added 'Reading the hex by eye' tip explaining how to spot bit 31 (high bit of digit 0) and bit 22 (second-highest bit of digit 2) without manual conversion. Added 'Tracing the Bits in 0x004000A9' callout with full 32-bit colored binary expansion. Also clarified 0xFFFFFFFF does NOT signal RBF (max sequence) vs 0xFFFFFFFD which does. Pair-edited LaTeX (using InputRed/WitnessViolet/VersionBlue defined colors), rebuilt PDF, deployed.",
+      "updated": "2026-07-18T17:54:56Z",
+      "fix": "Replaced 3-column table with 5-column version: nSequence | Bit 31 (disable) | Bit 22 (type) | Value (bits 0–15) | Meaning. Each row shows the actual bit value (0/1) color-coded to match the diagram (red=bit31, purple=bit22, blue=value), with '(ignored)' for bits irrelevant when bit 31 set. Added 'Reading the hex by eye' tip explaining how to spot bit 31 (high bit of digit 0) and bit 22 (second-highest bit of digit 2) without manual conversion. Added 'Tracing the Bits in 0x004000A9' callout with full 32-bit colored binary expansion. Also clarified 0xFFFFFFFF does NOT signal RBF (max sequence) vs 0xFFFFFFFD which does. Pair-edited LaTeX (using InputRed/WitnessViolet/VersionBlue defined colors), rebuilt PDF, deployed.",
       "fix_files": [
         "txbook/ch16.html",
         "hermes/study-guides/drafts/bitcoin-transactions/bitcoin-transactions.tex"
@@ -105,7 +105,7 @@
       "verified": true,
       "verified_at": "2026-04-25T11:32:51Z",
       "learning": "When a hex value carries multiple control bits, raw hex alone is insufficient pedagogy. Surface each control bit in its own table column AND show one fully expanded colored binary for the most complex example.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch16-005",
@@ -115,10 +115,10 @@
       "status": "fixed",
       "format": "html",
       "location": "ch16.html L845,847,926,928,929",
-      "description": "Unescaped <timeout>, <recipient_pubkey>, <sender_pubkey>, <alice_pub>, <bob_pub>, <900000> parse as tags and vanish \u2014 the HTLC and escrow scripts lose their operands on the rendered page.",
+      "description": "Unescaped <timeout>, <recipient_pubkey>, <sender_pubkey>, <alice_pub>, <bob_pub>, <900000> parse as tags and vanish — the HTLC and escrow scripts lose their operands on the rendered page.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Escape all as &lt;\u2026&gt; (L845 already does for <hash>).",
-      "fix": "Escaped all placeholder tokens in the HTLC/escrow scripts AND in the widget JS strings rendered via innerHTML (labels 'push <900000>'/'push <pubkey>', SCRIPT_TOKENS '<900000>'/'<144>'/'<pubkey>' \u2014 these vanished in the widget display too). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "Escape all as &lt;…&gt; (L845 already does for <hash>).",
+      "fix": "Escaped all placeholder tokens in the HTLC/escrow scripts AND in the widget JS strings rendered via innerHTML (labels 'push <900000>'/'push <pubkey>', SCRIPT_TOKENS '<900000>'/'<144>'/'<pubkey>' — these vanished in the widget display too). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch16.html"
       ],
@@ -137,10 +137,10 @@
       "status": "fixed",
       "format": "both",
       "location": "ch16.html L153",
-      "description": "'The smallest block height where the sign-bit rule actually forces an extra byte is 8,388,608' \u2014 it's 128 (0x80 \u2192 80 00); 0x800000 is only the smallest 3-byte case.",
+      "description": "'The smallest block height where the sign-bit rule actually forces an extra byte is 8,388,608' — it's 128 (0x80 → 80 00); 0x800000 is only the smallest 3-byte case.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "128 (0x80 \u2192 80 00); optionally note per-width thresholds 128 / 32,768 / 8,388,608.",
-      "fix": "Sign-bit rule: smallest value is 128 (0x80 \u2192 80 00); 0x800000 kept as the smallest three-byte case so the following comparison still works. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "128 (0x80 → 80 00); optionally note per-width thresholds 128 / 32,768 / 8,388,608.",
+      "fix": "Sign-bit rule: smallest value is 128 (0x80 → 80 00); 0x800000 kept as the smallest three-byte case so the following comparison still works. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch16.html",
         "bitcoin-transactions.tex"
@@ -156,20 +156,20 @@
       "id": "ch16-007",
       "category": "content-math",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch16.html L148",
       "description": "0x0DBBA003 stated as 230,498,307; it equals 230,400,003.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "230,400,003.",
-      "fix": "230,498,307 \u2192 230,400,003. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "230,498,307 → 230,400,003. Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch16.html",
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -179,20 +179,20 @@
       "id": "ch16-008",
       "category": "content-protocol",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch16.html L89,95 (vs L129)",
-      "description": "nLockTime off-by-one: 'could not be included in any block with height <709,631' (also table row 'valid at block \u2265 nLockTime') \u2014 finality requires nLockTime < height, i.e. earliest valid block is 709,632, as L129 says.",
+      "description": "nLockTime off-by-one: 'could not be included in any block with height <709,631' (also table row 'valid at block ≥ nLockTime') — finality requires nLockTime < height, i.e. earliest valid block is 709,632, as L129 says.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Invalid at heights \u2264 nLockTime; earliest inclusion nLockTime+1. Fix sentence and table row.",
+      "expected": "Invalid at heights ≤ nLockTime; earliest inclusion nLockTime+1. Fix sentence and table row.",
       "fix": "Off-by-one fixed in the prose ('709,631 or below; earliest valid 709,632') and the dual-interpretation table row ('block height > nLockTime'). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch16.html",
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -202,19 +202,19 @@
       "id": "ch16-009",
       "category": "parity",
       "dimension": "parity",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "html",
       "location": "ch16.html L934",
       "description": "Route arrows dropped: 'if the payment is A B C' / '(C B A)'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "A \u2192 B \u2192 C / (C \u2192 B \u2192 A).",
-      "fix": "Restored route arrows A \u2192 B \u2192 C / (C \u2192 B \u2192 A). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "A → B → C / (C → B → A).",
+      "fix": "Restored route arrows A → B → C / (C → B → A). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch16.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -224,19 +224,19 @@
       "id": "ch16-010",
       "category": "parity",
       "dimension": "parity",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "html",
       "location": "ch16.html L867,899",
       "description": "Literal '*Exercises' / '*Solutions'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "<h2> headings.",
-      "fix": "*Exercises/*Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "*Exercises/*Solutions → <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch16.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -253,7 +253,7 @@
       "description": "Stray underscore: 'ff d3 0a 00</code>_nLockTime = 709,631'.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Space/arrow instead of underscore.",
-      "fix": "Fused underscore \u2192 em-dash. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Fused underscore → em-dash. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch16.html"
       ],
@@ -272,10 +272,10 @@
       "status": "fixed",
       "format": "html",
       "location": "ch16.html L696 vs L746",
-      "description": "CSV widget narration: 'Five sub-checks now run\u2026' vs verdict 'All four CSV sub-checks passed.'",
+      "description": "CSV widget narration: 'Five sub-checks now run…' vs verdict 'All four CSV sub-checks passed.'",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "Consistent count (match the actual steps).",
-      "fix": "Verdict now 'All five CSV sub-checks passed' (the widget pushes 5 checks \u2014 counted). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Verdict now 'All five CSV sub-checks passed' (the widget pushes 5 checks — counted). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch16.html"
       ],
@@ -290,7 +290,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 1,
+    "fixed": 9,
     "verified": 3
   }
 }

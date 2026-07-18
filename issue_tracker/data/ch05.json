@@ -26,7 +26,7 @@
       "evidence": "LaTeX ends at HASH160 (5 nodes). HTML ends at Base58Check encoding (5 nodes). Different final destinations.",
       "expected": "Decide canonical scope. Most likely LaTeX is correct for §5 Hash160 Pipeline (the address encoding happens in a later section); update HTML to end at HASH160 and show Base58Check in a separate diagram for §5's address-encoding subsection.",
       "created": "2026-04-18T12:17:35Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "Shortened HTML §5.5.1 Hash160 Pipeline visual to 3 steps (Public Key → SHA-256 → RIPEMD-160), ending at the 20-byte HASH160 to match LaTeX §5.5.1 TikZ. Removed Version+Checksum and Base58Check steps from this visual — those belong to §5.5.2 Base58Check Encoding which already has them.",
       "fix_files": [
         "ch*.html"
@@ -34,7 +34,7 @@
       "verified": false,
       "verified_at": null,
       "learning": "When a LaTeX visualization shows a specific number of pipeline stages (e.g., 3 steps for Hash160), the HTML version must match the same step count. Adding extra stages in HTML drifts from the LaTeX semantics.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch05-002",
@@ -62,7 +62,7 @@
       "id": "ch05-003",
       "category": "parity",
       "dimension": "parity",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "html",
       "location": "ch05.html L359,391",
@@ -74,7 +74,7 @@
         "ch05.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,

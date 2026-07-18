@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SIGHASH_ALL|ANYONECANPAY — Interactive Demo</title>
+<meta name="description" content="The real Block 207,733 assurance contract — how SIGHASH_ALL|ANYONECANPAY (0x81) crowdfunding works, byte by byte.">
+<meta property="og:title" content="SIGHASH_ALL|ANYONECANPAY — Interactive Demo">
+<meta property="og:description" content="The real Block 207,733 assurance contract — how SIGHASH_ALL|ANYONECANPAY (0x81) crowdfunding works, byte by byte.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://txbook.magicinternetmath.com/anyonecanpay-demo/index.html">
+<meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
+<meta property="og:site_name" content="Magic Internet Math">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="SIGHASH_ALL|ANYONECANPAY — Interactive Demo">
+<meta name="twitter:description" content="The real Block 207,733 assurance contract — how SIGHASH_ALL|ANYONECANPAY (0x81) crowdfunding works, byte by byte.">
+<meta name="twitter:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
 <style>
   :root {
     --midnight: #191970;
@@ -509,7 +520,7 @@ const STEPS = [
   {
     title: 'Step 4: Broadcast — Block 207,733',
     narrative: `<p>The coordinator broadcasts. Both signatures verify. Both inputs are spent atomically. Block 207,733 confirms it on <span class="key-point">November 13, 2012</span> — five months after Gregory Maxwell proposed the mechanism on BitcoinTalk.</p>
-    <p>This is the <span class="key-point">earliest confirmed SIGHASH_ALL|ANYONECANPAY transaction</span> on Bitcoin mainnet. Two parties, two UTXOs, one destination — a real assurance contract on the blockchain.</p>
+    <p>This is <span class="key-point">one of the earliest confirmed SIGHASH_ALL|ANYONECANPAY transactions</span> on Bitcoin mainnet. Two parties, two UTXOs, one destination — a real assurance contract on the blockchain.</p>
     <p>Had the coordinator tried to <em>change</em> the output — redirect the sats, alter the amount — <span style="color:var(--danger);font-weight:700">both signatures would have broken</span>. The <code>ALL</code> half of <code>0x81</code> ensures every pledger trusts the destination. The <code>ANYONECANPAY</code> half ensures they don't need to trust each other.</p>`,
   },
 ];

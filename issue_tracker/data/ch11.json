@@ -23,13 +23,13 @@
       "evidence": "grep -nE \"^\\\\chapter\\{|^\\\\appendix\" bitcoin-transactions.tex returns 19 \\chapter{} before \\appendix at line 12018. HTML has ch11.html (Wrapped SegWit).",
       "expected": "LaTeX should contain a \\chapter{Wrapped SegWit: The Backward-Compatible Bridge} between ch10 (P2WSH, L7490) and what is currently ch11 Taproot (L7491), so LaTeX and HTML chapter numbers align.",
       "created": "2026-04-17T20:49:23Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "No source change required. Original claim was based on a flawed initial grep. After reverting my 9 earlier edits that were based on the false premise, LaTeX is back in correct state: grep -c Chapter~11 returns 9 (all valid refs pointing to the real Ch 11), and the file has 24 \\chapter entries when the pattern ^\\chapter([|{) is used.",
       "fix_files": [],
       "verified": false,
       "verified_at": null,
       "learning": "[FALSE POSITIVE PATTERN] grep '^\\\\chapter{' misses '\\\\chapter[Short]{Full}'. Always grep '^\\\\chapter(\\[|\\{)' or read the PDF TOC. This one grep error generated 9 false-positive findings before being caught.",
-      "learning_promoted": false
+      "learning_promoted": true
     },
     {
       "id": "ch11-002",
@@ -43,13 +43,13 @@
       "evidence": "L5755: \"\\textbf{Chapter~11} explores P2SH-P2WPKH and P2SH-P2WSH, the backward-compatible wrappers that bridged the old and new worlds.\"; L6061: \"Chapter~11 explores the backward-compatible wrappers (P2SH-P2WPKH and P2SH-P2WSH)\"",
       "expected": "Either (a) add the missing Wrapped SegWit chapter in LaTeX at the line 7490/7491 boundary, or (b) update all Chapter~11 refs in LaTeX to point to wherever Wrapped SegWit coverage actually lives.",
       "created": "2026-04-17T20:49:23Z",
-      "updated": "2026-04-25T11:53:05Z",
+      "updated": "2026-07-18T17:54:56Z",
       "fix": "No source change required. Original claim was based on a flawed initial grep. After reverting my 9 earlier edits that were based on the false premise, LaTeX is back in correct state: grep -c Chapter~11 returns 9 (all valid refs pointing to the real Ch 11), and the file has 24 \\chapter entries when the pattern ^\\chapter([|{) is used.",
       "fix_files": [],
       "verified": false,
       "verified_at": null,
-      "learning": "Same root cause as ch11-001 \u2014 flawed grep pattern. Audit findings must be verified against the actual document structure, not just grep output, before being logged as parity issues.",
-      "learning_promoted": false
+      "learning": "Same root cause as ch11-001 — flawed grep pattern. Audit findings must be verified against the actual document structure, not just grep output, before being logged as parity issues.",
+      "learning_promoted": true
     },
     {
       "id": "ch11-003",
@@ -59,10 +59,10 @@
       "status": "fixed",
       "format": "html",
       "location": "ch11.html L134 (rendered via L148)",
-      "description": "Widget step string contains raw HTML anchor markup but is rendered with textContent \u2014 step 8 displays literal '<a href=\u2026>BIP 143</a>' text in the widget.",
+      "description": "Widget step string contains raw HTML anchor markup but is rendered with textContent — step 8 displays literal '<a href=…>BIP 143</a>' text in the widget.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "Plain text 'OP_CHECKSIG (BIP 143 digest) \u2192 TRUE' in the step string.",
-      "fix": "Removed raw HTML anchor from the widget step string (textContent-rendered); now plain 'OP_CHECKSIG (BIP 143 digest) \u2192 TRUE'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "Plain text 'OP_CHECKSIG (BIP 143 digest) → TRUE' in the step string.",
+      "fix": "Removed raw HTML anchor from the widget step string (textContent-rendered); now plain 'OP_CHECKSIG (BIP 143 digest) → TRUE'. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch11.html"
       ],
@@ -77,11 +77,11 @@
       "id": "ch11-004",
       "category": "content-math",
       "dimension": "content",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "both",
       "location": "ch11.html L206,214",
-      "description": "Legacy P2SH 2-of-3 row: 370 B unreachable (105-byte redeem script needs OP_PUSHDATA1 \u2192 371 B; 3-byte varint); derived '156 vbytes' gap inherits the error. Also L214's '23 or 35 vbytes' wrapped-vs-native gap contradicts the tables it cites (25/13 with type-matched outputs).",
+      "description": "Legacy P2SH 2-of-3 row: 370 B unreachable (105-byte redeem script needs OP_PUSHDATA1 → 371 B; 3-byte varint); derived '156 vbytes' gap inherits the error. Also L214's '23 or 35 vbytes' wrapped-vs-native gap contradicts the tables it cites (25/13 with type-matched outputs).",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "371 B / 157 vB gap; reconcile the gap sentence with the tables' output assumptions.",
       "fix": "Legacy 2-of-3 row corrected to 371 B / 1,484 WU / 371 vB (OP_PUSHDATA1 for the 105-byte redeem script); gap sentence now cites the tables' real gaps (25/13 wrapped-vs-native, 60/157 legacy-vs-wrapped). Both formats (PDF rebuilt, 3 passes, verified via pdftotext). Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
@@ -90,7 +90,7 @@
         "bitcoin-transactions.tex"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -100,19 +100,19 @@
       "id": "ch11-005",
       "category": "parity",
       "dimension": "parity",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "html",
       "location": "ch11.html L239",
-      "description": "Dropped arrows: 'P2SH hash check witness program detected SegWit rules apply' \u2014 three stages run together.",
+      "description": "Dropped arrows: 'P2SH hash check witness program detected SegWit rules apply' — three stages run together.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "P2SH hash check \u2192 witness program detected \u2192 SegWit rules apply.",
-      "fix": "Restored '\u2192' between the three validation stages. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "P2SH hash check → witness program detected → SegWit rules apply.",
+      "fix": "Restored '→' between the three validation stages. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch11.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -122,19 +122,19 @@
       "id": "ch11-006",
       "category": "ux-katex",
       "dimension": "ux-deploy",
-      "severity": "medium",
+      "severity": "med",
       "status": "fixed",
       "format": "html",
       "location": "ch11.html L200-201,207-208,241",
-      "description": "Unescaped % inside KaTeX inline math: \\(-27%\\) etc. \u2014 % starts a TeX comment, the sign is swallowed (renders '\u221227'). Six instances.",
+      "description": "Unescaped % inside KaTeX inline math: \\(-27%\\) etc. — % starts a TeX comment, the sign is swallowed (renders '−27'). Six instances.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "\\(-27\\%\\) or plain text \u221227%.",
-      "fix": "Escaped % inside KaTeX math (\\%) \u2014 6 instances; percent signs render again. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "\\(-27\\%\\) or plain text −27%.",
+      "fix": "Escaped % inside KaTeX math (\\%) — 6 instances; percent signs render again. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch11.html"
       ],
       "created": "2026-07-03T12:00:00Z",
-      "updated": "2026-07-04T16:15:00Z",
+      "updated": "2026-07-18T17:48:42Z",
       "learning": "",
       "learning_promoted": false,
       "verified": false,
@@ -150,8 +150,8 @@
       "location": "ch11.html L299",
       "description": "Dropped connective between payload and address: two code spans butted together.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
-      "expected": "'\u2026a68f4</code> \u2192 <code>3JvL\u2026' (arrow/yields restored).",
-      "fix": "Restored \u2192 between payload and address. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "expected": "'…a68f4</code> → <code>3JvL…' (arrow/yields restored).",
+      "fix": "Restored → between payload and address. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch11.html"
       ],
@@ -173,7 +173,7 @@
       "description": "Exercises/Solutions demoted to bare <p>.",
       "evidence": "See audit report issue_tracker/AUDIT_2026-07-03_full_book.md (verbatim quotes verified in-file).",
       "expected": "<h2> headings.",
-      "fix": "Exercises/Solutions \u2192 <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
+      "fix": "Exercises/Solutions → <h2> headings. Deployed 2026-07-04: https://txbook.magicinternetmath.com (live-verified).",
       "fix_files": [
         "ch11.html"
       ],
@@ -188,7 +188,7 @@
   "summary": {
     "open": 0,
     "in_progress": 0,
-    "fixed": 2,
+    "fixed": 8,
     "verified": 0
   }
 }
