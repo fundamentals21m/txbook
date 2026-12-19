@@ -6,7 +6,7 @@
 <title>Ch. 0: Preface — Every Byte Tells a Story</title>
 <meta name="description" content="Preface for Every Byte Tells a Story — an interactive web book that parses real Bitcoin transactions byte by byte.">
 <meta property="og:title" content="Preface — Every Byte Tells a Story">
-<meta property="og:description" content="Interactive web book: parse real Bitcoin transactions byte by byte. 20 chapters, 13 real blockchain specimens, 24 interactive tools.">
+<meta property="og:description" content="Interactive web book: parse real Bitcoin transactions byte by byte. 21 chapters, 13 real blockchain specimens, 24 interactive tools.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://txbook.magicinternetmath.com/frontmatter.html">
 <meta property="og:image" content="https://txbook.magicinternetmath.com/images/mim_logo.png">
@@ -25,7 +25,7 @@
 <body>
 <header class="site-header">
   <div class="logo"><a href="index.html" style="color:white;text-decoration:none">Every Byte Tells a Story</a><span class="accent"> ₿</span></div>
-  <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a><a href="appA.html" title="Appendix A">A</a><a href="appB.html" title="Appendix B">B</a><a href="appC.html" title="Appendix C">C</a><a href="appD.html" title="Appendix D">D</a><a href="appE.html" title="Appendix E">E</a><a href="appF.html" title="Appendix F">F</a><a href="appG.html" title="Appendix G">G</a></nav>
+  <nav><a href="https://magicinternetmath.com" title="Magic Internet Math Hub" style="font-size:1rem">🧮</a><a href="index.html" title="Home" style="font-size:1rem">🏠</a><a href="ch01.html" title="The Raw Transaction">1</a><a href="ch02.html" title="The Script Machine">2</a><a href="ch03.html" title="Hashing and Signing">3</a><a href="ch04.html" title="P2PK">4</a><a href="ch05.html" title="P2PKH">5</a><a href="ch06.html" title="P2SH">6</a><a href="ch07.html" title="Multisig">7</a><a href="ch08.html" title="SegWit">8</a><a href="ch09.html" title="P2WPKH">9</a><a href="ch10.html" title="P2WSH">10</a><a href="ch11.html" title="Wrapped SegWit">11</a><a href="ch12.html" title="Taproot">12</a><a href="ch13.html" title="Tapscript">13</a><a href="ch14.html" title="Coinbase">14</a><a href="ch15.html" title="OP_RETURN">15</a><a href="ch16.html" title="Timelocks">16</a><a href="ch17.html" title="RBF &amp; CPFP">17</a><a href="ch18.html" title="Lightning">18</a><a href="ch19.html" title="Ordinals">19</a><a href="ch20.html" title="Runes">20</a><a href="ch21.html" title="SHRINCS + secp256k1 / P-521">21</a><a href="appA.html" title="Appendix A">A</a><a href="appB.html" title="Appendix B">B</a><a href="appC.html" title="Appendix C">C</a><a href="appD.html" title="Appendix D">D</a><a href="appE.html" title="Appendix E">E</a><a href="appF.html" title="Appendix F">F</a><a href="appG.html" title="Appendix G">G</a></nav>
 </header>
 <div class="content-wrap">
   <span class="chapter-label">Front Matter</span>
@@ -49,7 +49,7 @@
 </ul>
 <p>If you've read <em>The Quantum Threat</em> (the companion volume on quantum computing and Bitcoin cryptography), you'll find the mathematical background for Chapters 3, 12, and 18 already familiar.  But neither book requires the other.</p>
 <h2>How This Book Is Organized</h2>
-<p>The six parts follow Bitcoin's chronological evolution.  Each part introduces a new era of transaction types, building on the parsing skills established in earlier parts.</p>
+<p>The seven parts follow Bitcoin's chronological evolution.  Each part introduces a new era of transaction types, building on the parsing skills established in earlier parts.</p>
 <div style="margin:1.5rem auto;max-width:700px;padding:1rem 0">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem 2.5rem">
     <!-- Left column -->
@@ -88,11 +88,17 @@
         <div style="font-size:0.8rem;color:#807669;margin-top:0.15rem">Ch 18–20 · Lightning, Ordinals, Runes</div>
         <div style="font-size:0.68rem;color:#e68214;font-style:italic;margin-top:0.3rem">← Requires all previous parts</div>
       </div>
+      <div style="text-align:center;color:#191970;font-size:1.2rem;line-height:1">↓</div>
+      <div style="background:rgba(15,123,108,0.06);border:2px solid #0f7b6c;border-radius:8px;padding:0.8rem 1rem;text-align:center">
+        <div style="font-weight:700;color:#191970;font-size:0.95rem">Part VII: Proposed Upgrades</div>
+        <div style="font-size:0.8rem;color:#807669;margin-top:0.15rem">Ch 21 · SHRINCS with secp256k1 and P-521</div>
+        <div style="font-size:0.68rem;color:#0f7b6c;font-style:italic;margin-top:0.3rem">← Requires Part IV</div>
+      </div>
     </div>
   </div>
 </div>
 <h2>Reading Paths</h2>
-<p><strong>The linear path</strong> (recommended): Read Parts I through VI in order.  Each chapter builds on the previous one, and the progression mirrors Bitcoin's own evolution.  This is the path that gives you the deepest understanding.</p>
+<p><strong>The linear path</strong> (recommended): Read Parts I through VII in order.  Each chapter builds on the previous one, and the progression mirrors Bitcoin's own evolution.  This is the path that gives you the deepest understanding.</p>
 <p><strong>The practitioner's path</strong>: If you already understand Bitcoin Script and just want to parse modern transactions, start at Part I (Chapters 1–3 for the fundamentals), then skip to Part III (SegWit) and continue forward.</p>
 <p><strong>The protocol path</strong>: If you're building on Bitcoin (Lightning, Ordinals, Runes), read Part I, then jump to Part VI.  Refer back to earlier parts as needed when the protocol-layer chapters reference specific transaction types.</p>
 <h2>The Specimens</h2>
