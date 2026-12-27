@@ -8,7 +8,7 @@ Issue tracker for the complete audit of "Bitcoin Transactions: Every Byte Tells 
 
 ```
 cd /Users/brianhirschfield/Claude/txbook/issue_tracker
-python3 server.py     # http://localhost:8766
+python3 server.py     # http://127.0.0.1:19246
 ```
 
 Re-seed empty data files (idempotent):

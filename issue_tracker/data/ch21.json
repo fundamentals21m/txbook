@@ -26,17 +26,12 @@
       "evidence": "Phase 1 of approved ch21 GitHub development plan (spec, verifier & task issues first; chapter prose unchanged in Phase 1).",
       "expected": "",
       "created": "2026-12-27T15:24:14Z",
-      "updated": "2026-12-27T15:24:49Z",
-      "fix": "Local Phase 1 files written and verified; branch/PR push pending Rule 2 git approval.",
+      "updated": "2026-12-27T15:46:03Z",
+      "fix": "Phase 1 infrastructure pushed on branches and opened as PRs (unmerged, awaiting maintainer review): txbook PR #1 (https://github.com/fundamentals21m/txbook/pull/1) and txbook-source PR #1 (https://github.com/fundamentals21m/txbook-source/pull/1). Both repos made public after noreply commit-email scrub; task board live at https://github.com/fundamentals21m/txbook-source/issues/9. Tracker ch21 unit added and logged here in real time. Pending: PR merges and Track 1 question submission. Local issue tracker moved to http://127.0.0.1:19246/ (and http://txbook.localhost:19246/) per Brian instruction after localhost host collision with curve dashboard; bound loopback-only, config PORT=19246.",
       "fix_files": [
-        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/docs/ch21-development.md",
-        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/scripts/ch21_fixtures.json",
-        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/scripts/build_ch21_fixtures.py",
-        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/scripts/ch21_specimens.py",
-        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/scripts/vendor/shrincs_ref.py",
-        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/scripts/vendor/README.md",
-        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/README.md",
-        "/Users/brianhirschfield/Claude/txbook/README.md"
+        "https://github.com/fundamentals21m/txbook/pull/1",
+        "https://github.com/fundamentals21m/txbook-source/pull/1",
+        "https://github.com/fundamentals21m/txbook-source/issues/9"
       ],
       "verified": false,
       "verified_at": null,

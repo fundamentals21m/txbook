@@ -27,7 +27,7 @@ LATEX_SOURCE = Path(
 HTML_ROOT = PROJECT_DIR
 LIVE_SITE = "https://txbook.magicinternetmath.com"
 
-PORT = 8766
+PORT = 19246
 
 DIMENSIONS = ["content", "parity", "links-tools", "ux-deploy"]
 
