@@ -1,7 +1,7 @@
 """
 Configuration for the txbook issue tracker.
 
-25 audit units: 20 chapters (ch01-ch20) + 4 appendices (appA-appD) + 1
+29 audit units: 21 chapters (ch01-ch21) + 7 appendices (appA-appG) + 1
 cross-cutting infra unit for deployment, OG tags, tool health, and
 live-site checks.
 
@@ -27,7 +27,7 @@ LATEX_SOURCE = Path(
 HTML_ROOT = PROJECT_DIR
 LIVE_SITE = "https://txbook.magicinternetmath.com"
 
-PORT = 8766
+PORT = 19246
 
 DIMENSIONS = ["content", "parity", "links-tools", "ux-deploy"]
 
@@ -218,6 +218,14 @@ UNITS = {
         "latex_chapter": 19,
         "latex_line_range": [11655, 12017],
         "order": 20,
+        "kind": "chapter",
+    },
+    "ch21": {
+        "title": "Ch. 21: SHRINCS with secp256k1 and P-521",
+        "html_file": "ch21.html",
+        "latex_chapter": 21,
+        "latex_line_range": [12938, 13395],
+        "order": 20.5,
         "kind": "chapter",
     },
     "appA": {

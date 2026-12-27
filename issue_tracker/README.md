@@ -2,13 +2,13 @@
 
 Issue tracker for the complete audit of "Bitcoin Transactions: Every Byte Tells a Story".
 
-28 units: 20 chapters (`ch01`–`ch20`) + 7 appendices (`appA`–`appG`) + 1 `infra` unit for cross-cutting deployment / OG / tool-health findings.
+29 units: 21 chapters (`ch01`–`ch21`) + 7 appendices (`appA`–`appG`) + 1 `infra` unit for cross-cutting deployment / OG / tool-health findings.
 
 ## Run
 
 ```
 cd /Users/brianhirschfield/Claude/txbook/issue_tracker
-python3 server.py     # http://localhost:8766
+python3 server.py     # http://127.0.0.1:19246
 ```
 
 Re-seed empty data files (idempotent):

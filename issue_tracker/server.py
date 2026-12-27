@@ -487,8 +487,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    server = HTTPServer(("", PORT), Handler)
-    print(f"txbook Issue Tracker running at http://localhost:{PORT}")
+    server = HTTPServer(("127.0.0.1", PORT), Handler)
+    print("txbook Issue Tracker running at http://127.0.0.1:19246")
     print(f"Data directory: {DATA_DIR}")
     print("Press Ctrl+C to stop")
     try:

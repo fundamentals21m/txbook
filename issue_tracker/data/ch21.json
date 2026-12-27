@@ -1,0 +1,48 @@
+{
+  "unit": "ch21",
+  "title": "Ch. 21: SHRINCS with secp256k1 and P-521",
+  "kind": "chapter",
+  "html_file": "ch21.html",
+  "latex_chapter": 21,
+  "latex_line_range": [
+    12938,
+    13395
+  ],
+  "note": null,
+  "audit_status": "pending",
+  "audit_started": null,
+  "audit_completed": null,
+  "auditor_agent": null,
+  "issues": [
+    {
+      "id": "ch21-001",
+      "location": "Ch. 21 public dev setup \u2014 docs, scripts, README, issue-tracker ch21 unit",
+      "category": "deploy",
+      "dimension": "ux-deploy",
+      "severity": "low",
+      "format": "both",
+      "status": "in_progress",
+      "description": "Prepare public Chapter 21 development infrastructure: self-contained regtest fixtures and offline verifier, development spec with fixed numbering/anchor map and HashCover reconciliation, contributor READMEs, and ch21 issue-tracker unit.",
+      "evidence": "Phase 1 of approved ch21 GitHub development plan (spec, verifier & task issues first; chapter prose unchanged in Phase 1).",
+      "expected": "",
+      "created": "2026-12-27T15:24:14Z",
+      "updated": "2026-12-27T15:46:03Z",
+      "fix": "Phase 1 infrastructure pushed on branches and opened as PRs (unmerged, awaiting maintainer review): txbook PR #1 (https://github.com/fundamentals21m/txbook/pull/1) and txbook-source PR #1 (https://github.com/fundamentals21m/txbook-source/pull/1). Both repos made public after noreply commit-email scrub; task board live at https://github.com/fundamentals21m/txbook-source/issues/9. Tracker ch21 unit added and logged here in real time. Pending: PR merges and Track 1 question submission. Local issue tracker moved to http://127.0.0.1:19246/ (and http://txbook.localhost:19246/) per Brian instruction after localhost host collision with curve dashboard; bound loopback-only, config PORT=19246.",
+      "fix_files": [
+        "https://github.com/fundamentals21m/txbook/pull/1",
+        "https://github.com/fundamentals21m/txbook-source/pull/1",
+        "https://github.com/fundamentals21m/txbook-source/issues/9"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Chapter 21 was missing from issue_tracker/config.py and parity_scan.py; add a ch21 unit before shipping ch21 edits. For public offline verification of segwit/taproot-family regtest transactions, store full raw tx hex (parents included) and compute txid from non-witness serialization (hashing full witness bytes yields wtxid, not txid).",
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 1,
+    "fixed": 0,
+    "verified": 0
+  }
+}
