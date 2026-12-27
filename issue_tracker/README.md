@@ -2,7 +2,7 @@
 
 Issue tracker for the complete audit of "Bitcoin Transactions: Every Byte Tells a Story".
 
-28 units: 20 chapters (`ch01`–`ch20`) + 7 appendices (`appA`–`appG`) + 1 `infra` unit for cross-cutting deployment / OG / tool-health findings.
+29 units: 21 chapters (`ch01`–`ch21`) + 7 appendices (`appA`–`appG`) + 1 `infra` unit for cross-cutting deployment / OG / tool-health findings.
 
 ## Run
 

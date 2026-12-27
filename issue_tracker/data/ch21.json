@@ -1,0 +1,53 @@
+{
+  "unit": "ch21",
+  "title": "Ch. 21: SHRINCS with secp256k1 and P-521",
+  "kind": "chapter",
+  "html_file": "ch21.html",
+  "latex_chapter": 21,
+  "latex_line_range": [
+    12938,
+    13395
+  ],
+  "note": null,
+  "audit_status": "pending",
+  "audit_started": null,
+  "audit_completed": null,
+  "auditor_agent": null,
+  "issues": [
+    {
+      "id": "ch21-001",
+      "location": "Ch. 21 public dev setup \u2014 docs, scripts, README, issue-tracker ch21 unit",
+      "category": "deploy",
+      "dimension": "ux-deploy",
+      "severity": "low",
+      "format": "both",
+      "status": "in_progress",
+      "description": "Prepare public Chapter 21 development infrastructure: self-contained regtest fixtures and offline verifier, development spec with fixed numbering/anchor map and HashCover reconciliation, contributor READMEs, and ch21 issue-tracker unit.",
+      "evidence": "Phase 1 of approved ch21 GitHub development plan (spec, verifier & task issues first; chapter prose unchanged in Phase 1).",
+      "expected": "",
+      "created": "2026-12-27T15:24:14Z",
+      "updated": "2026-12-27T15:24:49Z",
+      "fix": "Local Phase 1 files written and verified; branch/PR push pending Rule 2 git approval.",
+      "fix_files": [
+        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/docs/ch21-development.md",
+        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/scripts/ch21_fixtures.json",
+        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/scripts/build_ch21_fixtures.py",
+        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/scripts/ch21_specimens.py",
+        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/scripts/vendor/shrincs_ref.py",
+        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/scripts/vendor/README.md",
+        "/Users/brianhirschfield/hermes/study-guides/drafts/bitcoin-transactions/README.md",
+        "/Users/brianhirschfield/Claude/txbook/README.md"
+      ],
+      "verified": false,
+      "verified_at": null,
+      "learning": "Chapter 21 was missing from issue_tracker/config.py and parity_scan.py; add a ch21 unit before shipping ch21 edits. For public offline verification of segwit/taproot-family regtest transactions, store full raw tx hex (parents included) and compute txid from non-witness serialization (hashing full witness bytes yields wtxid, not txid).",
+      "learning_promoted": false
+    }
+  ],
+  "summary": {
+    "open": 0,
+    "in_progress": 1,
+    "fixed": 0,
+    "verified": 0
+  }
+}
